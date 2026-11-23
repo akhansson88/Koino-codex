@@ -31,7 +31,7 @@ const freshState = () => ({
 });
 const notify = () => h.listeners.forEach(listener => listener());
 const rootNames = ["index", "reset-password", "(tabs)", "identity", "room-details", "bible-plans", "donation-amount",
-  "donation-confirm", "donation-thank-you", "home/[groupId]/prayer", "community/[groupId]/prayers/[prayerRequestId]",
+  "donation-confirm", "donation-thank-you", "giving", "home/[groupId]/prayer", "community/[groupId]/prayers/[prayerRequestId]",
   "feed/[targetType]/[id]", "notifications", "notification-settings", "encryption", "me/history", "me/[id]",
   "native-search-check", "native-encryption-check", "_sitemap", "+not-found"];
 h.rootNames = rootNames;
@@ -112,6 +112,7 @@ const mocks = {
   "@/ui/notification-runtime": 'export const NotificationRuntime=()=>null;',
   "@/ui/encryption": 'export const EncryptionBoundary=({children})=>children;',
   "@/ui/use-reduced-motion": 'export const useReducedMotion=()=>false;',
+  "@/ui/ambient-background": 'export const AmbientBackground=()=>null;',
   "expo-image-picker": `
     export const requestMediaLibraryPermissionsAsync=async()=>{const h=globalThis.__identityInteractions;h.permissionCalls++;return{granted:h.permissionGranted};};
     export const launchImageLibraryAsync=async()=>{const h=globalThis.__identityInteractions;h.pickerCalls++;return h.pickerResult;};
@@ -232,6 +233,7 @@ try {
 
   for (const os of ["ios", "android"]) {
     await mount(os);
+    assert.equal(tree.root.findAllByType("SupportKoinoCard").length, 1, "Production keeps the existing support card");
     assert.equal(tree.root.findAllByType(SettingsRow).some(node => ["Appearance", "Utseende"].includes(node.props.title)), false, "Appearance choices are absent");
     for (let repeat = 0; repeat < 3; repeat++) {
       await pressRow("settings.language.title"); assert.ok(sheet("settings.language.sheetTitle")); await closeSheet("settings.language.sheetTitle");
@@ -330,6 +332,9 @@ try {
       assert.equal(h.actions.length, 0, "Even direct handler calls must not dispatch disabled Dev actions");
       await closeSheet("identity.security.title");
     }
+    assert.equal(tree.root.findAllByType("SupportKoinoCard").length, 0, "KOINO Dev does not mount the production payment card");
+    await pressRow("giving.intro.title");
+    assert.equal(h.history.at(-1), "/giving", "KOINO Dev opens Giving from Identity");
   }
 
   // Real language provider restores its successfully stored choice on remount.

@@ -44,6 +44,7 @@
     "validate:pagination": "node scripts/validate-firebase-pagination.mjs",
     "validate:database-emulator": "npx firebase-tools emulators:exec --config firebase.emulator-test.json --only auth,database --project demo-koino \"node scripts/validate-database-emulator.mjs\"",
     "test:donations": "node --test scripts/donation-api.test.cjs",
+    "test:giving": "node --test scripts/donation-api.test.cjs scripts/giving-client.test.cjs scripts/validate-giving-staging.test.cjs && node scripts/validate-giving-ui.mjs && node scripts/prepare-giving-staging.cjs --verify-local",
     "typecheck": "tsc --noEmit",
     "typecheck:functions": "npm --prefix functions run build",
     "test:functions": "npm --prefix functions test",

@@ -16,7 +16,7 @@ import { Platform } from "react-native";
 import { useEffect, useState } from "react";
 
 import { KoinoProvider, useKoinoFields } from "@/state/koino-store";
-import { auth } from "@/state/store/firebase";
+import { auth, developmentMode } from "@/state/store/firebase";
 import { BibleDatabaseProvider } from "@/features/bible-database-provider";
 import { AppLanguageProvider } from "@/ui/app-language";
 import { NotificationRuntime } from "@/ui/notification-runtime";
@@ -99,6 +99,9 @@ function RootNavigator() {
           <Stack.Screen name="donation-amount" options={{ headerShown: false }} />
           <Stack.Screen name="donation-confirm" options={{ headerShown: false }} />
           <Stack.Screen name="donation-thank-you" options={{ headerShown: false }} />
+          <Stack.Protected guard={developmentMode}>
+            <Stack.Screen name="giving" options={{ headerShown: false }} />
+          </Stack.Protected>
           <Stack.Screen name="home/[groupId]/prayer" options={{ headerBackButtonMenuEnabled: false, headerShown: false }} />
           <Stack.Screen name="community/[groupId]/prayers/[prayerRequestId]" options={{ headerBackButtonMenuEnabled: false, headerShown: false }} />
           <Stack.Screen name="feed/[targetType]/[id]" options={{ headerBackButtonMenuEnabled: false, headerShown: false }} />

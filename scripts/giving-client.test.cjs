@@ -185,6 +185,25 @@ test("invalid status snapshots and redirected responses cannot become donor stat
   assert.equal((await client.getGivingStatus("stage-token")).recipientName, "Sandbox recipient");
 });
 
+test("recent history preserves Stripe-confirmed refund amounts in minor SEK units", async () => {
+  const refund = {
+    id: "fixture", amountSek: 25, frequency: "one_time", status: "refunded",
+    date: "2026-11-23T09:00:00.000Z", refundedAmountSek: 16.01,
+  };
+  const donorStatus = {
+    recipientName: "Sandbox recipient", canStartMonthly: true, subscription: null,
+    pendingAttempt: null, hasBillingPortal: true,
+  };
+  const { client } = fixture({
+    responses: [
+      { body: { ...donorStatus, history: [refund] } },
+      { body: { ...donorStatus, history: [{ ...refund, refundedAmountSek: 25.01 }] } },
+    ],
+  });
+  assert.equal((await client.getGivingStatus("stage-token")).history[0].refundedAmountSek, 16.01);
+  await assert.rejects(client.getGivingStatus("stage-token"), { code: "invalid_response" });
+});
+
 test("pending attempt storage is account scoped and a stale completion cannot clear a newer attempt", async () => {
   const { client, store, saved } = fixture();
   const first = store.newGivingAttempt(50, "monthly");

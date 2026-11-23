@@ -43,7 +43,7 @@ export function IdentitySupportScreen({ presentation = "screen" }: { presentatio
   const { state, dispatch } = useKoino();
   const { language, setLanguage, t } = useAppTranslation();
   const identitySheetRef = useRef<AppSheetHandle>(null);
-  const navigateFromIdentity = (path: "/room-details" | "/donation-amount") => {
+  const navigateFromIdentity = (path: "/room-details" | "/donation-amount" | "/giving") => {
     if (presentation === "sheet") identitySheetRef.current?.dismiss(() => router.push(path));
     else router.push(path);
   };
@@ -224,7 +224,16 @@ export function IdentitySupportScreen({ presentation = "screen" }: { presentatio
         />
       </SettingsSection>
 
-      <SupportKoinoCard onPress={() => navigateFromIdentity("/donation-amount")} />
+      {developmentMode ? (
+        <SettingsRow
+          icon="heart"
+          onPress={() => navigateFromIdentity("/giving")}
+          subtitle={t("giving.intro.entry")}
+          title={t("giving.intro.title")}
+        />
+      ) : (
+        <SupportKoinoCard onPress={() => navigateFromIdentity("/donation-amount")} />
+      )}
     </>
   );
 

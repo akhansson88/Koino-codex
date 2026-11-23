@@ -21,6 +21,7 @@ export type GivingStatus = {
     frequency: GivingFrequency;
     status: "paid" | "failed" | "refunded";
     date: string;
+    refundedAmountSek?: number;
   }>;
   pendingAttempt: GivingAttempt | null;
   hasBillingPortal: boolean;
@@ -71,6 +72,11 @@ function isDate(value: unknown): value is string {
   return typeof value === "string" && Number.isFinite(Date.parse(value));
 }
 
+function isHistoryAmount(value: unknown): value is number {
+  return typeof value === "number" && value >= 0 && value <= 100_000 &&
+    Math.round(value * 100) / 100 === value;
+}
+
 function isSandboxUrl(value: unknown, pattern: RegExp): value is string {
   return typeof value === "string" && !/[\s\\]/.test(value) && pattern.test(value);
 }
@@ -86,9 +92,11 @@ function isGivingStatus(value: unknown): value is GivingStatus {
     (subscription.nextPaymentAt === null || isDate(subscription.nextPaymentAt)) &&
     (subscription.cancelAt === null || isDate(subscription.cancelAt)))) &&
     Array.isArray(history) && history.every(item => isRecord(item) &&
-      typeof item.id === "string" && item.id.length > 0 && isGivingAmount(item.amountSek) &&
+      typeof item.id === "string" && item.id.length > 0 && isHistoryAmount(item.amountSek) &&
       isGivingFrequency(item.frequency) && isDate(item.date) &&
-      ["paid", "failed", "refunded"].some(status => item.status === status));
+      ["paid", "failed", "refunded"].some(status => item.status === status) &&
+      (item.refundedAmountSek === undefined || (item.status === "refunded" &&
+        isHistoryAmount(item.refundedAmountSek) && item.refundedAmountSek > 0 && item.refundedAmountSek <= item.amountSek)));
 }
 
 function responseError(status: number, payload: unknown): GivingApiError {
