@@ -1,6 +1,7 @@
 node_modules/
 functions/lib/
 functions/.secret.local
+/.giving-staging-build/
 .expo/
 /android/
 /ios/

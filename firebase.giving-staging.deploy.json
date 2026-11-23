@@ -1,0 +1,12 @@
+{
+  "functions": [
+    {
+      "source": ".giving-staging-build/functions",
+      "codebase": "koino-giving-staging",
+      "runtime": "nodejs22",
+      "disallowLegacyRuntimeConfig": true,
+      "ignore": ["node_modules", ".env*", ".secret.local"],
+      "predeploy": "node scripts/prepare-giving-staging.cjs"
+    }
+  ]
+}

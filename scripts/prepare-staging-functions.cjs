@@ -21,6 +21,10 @@ for (const name of [
   if (process.env[name]) throw new Error(`Staging deploy requires a clean shell without ${name}.`);
 }
 if (process.argv.length === 3 && process.argv[2] === "--check-target") return;
+if (process.argv.length === 3 && process.argv[2] === "--prepare-rules") {
+  require("./prepare-giving-rules.cjs").prepareGivingRules(deploy.database[0]);
+  return;
+}
 if (process.argv.length !== 2) throw new Error("Unexpected staging preparation argument.");
 
 const root = path.resolve(__dirname, "..");

@@ -1,0 +1,11 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmitOnError": true,
+    "rootDir": "giving-src",
+    "outDir": "../.giving-staging-build/functions",
+    "sourceMap": false
+  },
+  "include": ["giving-src/**/*.ts"],
+  "exclude": ["giving-src/**/*.test.ts"]
+}

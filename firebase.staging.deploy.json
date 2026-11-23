@@ -2,8 +2,8 @@
   "database": [
     {
       "instance": "koino-staging-default-rtdb",
-      "rules": "firebase.rules.json",
-      "predeploy": "node scripts/prepare-staging-functions.cjs --check-target"
+      "rules": ".giving-staging-build/database.rules.json",
+      "predeploy": "node scripts/prepare-staging-functions.cjs --prepare-rules"
     }
   ],
   "functions": [
