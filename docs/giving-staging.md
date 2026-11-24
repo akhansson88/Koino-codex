@@ -27,6 +27,8 @@ The approved Stripe Sandbox is **New business-sandlåda** (`acct_1U7CyjLgihzA4Jy
 
 The sandbox's default Billing Portal configuration already enables invoice history, payment-method updates, and cancellation. Subscription updates are disabled. The existing **KOINO donations test** key has broader billing write permissions and lacks required payment reads. Use the narrowly scoped Giving key prepared for this service.
 
+The 24 November continuation verified an authenticated Firebase CLI session for `koino-staging` and enabled version 1 of both Giving secrets. The staging Realtime Database rules were published after comparing the active default-deny rules with the local baseline. The runtime identity and its IAM bindings require separate approval before Functions deployment.
+
 Sign in locally with a staging-authorized Google account and list Functions for this project before provisioning or deploying. Always pass the explicit project ID because the repository's default Firebase project is production. [Firebase CLI reference](https://firebase.google.com/docs/cli)
 
 ```sh
@@ -38,15 +40,15 @@ Copy the restricted key and endpoint signing secret directly into the correspond
 
 ### Deployment procedure
 
-1. In `koino-staging`, use `koino-giving-runtime@koino-staging.iam.gserviceaccount.com` with staging-only permissions for Firebase Auth user lookups, access to the default staging Realtime Database, and Secret Accessor limited to the two Giving secrets. The runtime uses an RTDB auth override for the server-owned `/givingSandbox` path. The staging rules build adds just this path to the shared rules, matching the reserved service UID and claim. Verify a normal staging account cannot directly access it.
-2. In the approved Stripe Sandbox, scope the restricted key to the account check, Customers, Checkout Sessions, Billing Portal sessions, Subscriptions, Invoices and Invoice Payments, Charges, and PaymentIntents. Store it as `GIVING_STRIPE_RESTRICTED_KEY` in staging Secret Manager. Register a sandbox snapshot event destination at `/api/donations/webhook` under the expected HTTPS base and bind its signing secret separately as `GIVING_STRIPE_WEBHOOK_SECRET`. Match the event destination API version to the one pinned by the Stripe SDK. Keep both values out of shell variables, command arguments, logs, and Expo configuration.
+1. In `koino-staging`, use the keyless `koino-giving-runtime@koino-staging.iam.gserviceaccount.com` with `roles/firebaseauth.viewer` and `roles/firebasedatabase.admin` on the staging project. Bind `roles/secretmanager.secretAccessor` directly to each of the two Giving secrets. The runtime uses an RTDB auth override for the server-owned `/givingSandbox` path. Verify a normal staging account cannot directly access it.
+2. In the approved Stripe Sandbox, scope the restricted key to the account check, Customers, Checkout Sessions, Billing Portal sessions, Subscriptions, Invoices and Invoice Payments, Charges, and PaymentIntents. The monthly amount route requires **Subscriptions Write**. Store the key as `GIVING_STRIPE_RESTRICTED_KEY` in staging Secret Manager. Bind the sandbox snapshot destination signing secret as `GIVING_STRIPE_WEBHOOK_SECRET`. Match the destination API version to the one pinned by the Stripe SDK. Keep both values out of shell variables, command arguments, logs, and Expo configuration.
 3. Set these three nonsecret values in the approved deploy shell. The predeploy step copies them into the generated staging Functions configuration.
 
    | Setting | Expected value |
    | --- | --- |
    | `GIVING_STAGING_ORIGIN` | `https://europe-west1-koino-staging.cloudfunctions.net/giving` |
    | `GIVING_STRIPE_SANDBOX_ACCOUNT` | Account ID confirmed against the approved KOINO sandbox |
-   | `GIVING_RECIPIENT_NAME` | Owner-approved recipient name to display in the staging confirmation |
+   | `GIVING_RECIPIENT_NAME` | `KOINO` for provisional staging display |
 
 4. Read the currently deployed staging Realtime Database rules before applying the overlay. Compare them semantically with the generated rules and reconcile any differences outside `/givingSandbox` before publishing. Then apply the staging rules and deploy just the Giving codebase. The database predeploy hook builds the rules from source. The Giving predeploy hook rejects other Firebase projects, conflicting endpoints, and Stripe credentials supplied through the shell. [Realtime Database rules REST API](https://firebase.google.com/docs/database/rest/app-management)
 
@@ -58,11 +60,20 @@ Copy the restricted key and endpoint signing secret directly into the correspond
 5. Enable sandbox Billing Portal invoice history, payment-method updates, and cancellation. Compare the deployed function URL to the pinned base and verify signed webhook delivery in the sandbox. The app uses `/api/donations/checkout`, `/verify`, `/status`, and `/portal` under the same donations path. The HTTPS return bridge relays to the existing `koino-dev` scheme.
 6. Start approved Dev Metro with `EXPO_PUBLIC_KOINO_GIVING_ENABLED=true npm run ios:dev -- --metro-only`. Verify the staging account, hosted Checkout, return and resumed payment verification, sandbox renewal and cancellation, refunded or failed payments, and Portal return. Use the installed Dev app and Fast Refresh for JavaScript changes. If a native change requires a build, use the verified Dev-only launcher in the README.
 
-Portal supports billing actions enabled in its sandbox configuration. Verify whether the recurring price setup allows preset price switches before adding an amount-change action. If the Portal cannot accept an arbitrary amount, the smallest extension is one authenticated endpoint that validates the amount in SEK and updates the donor's existing sandbox subscription item after checking ownership. Use a stable idempotency key and confirm whether the change should apply at the next renewal without proration. [Stripe Customer Portal configuration](https://docs.stripe.com/customer-management/configure-portal)
+The Portal handles payment details, invoice history, and cancellation. For custom amounts, `/api/donations/monthly-amount` requires an authenticated donor, a current subscription version from `/status`, and explicit confirmation. It updates the existing eligible SEK subscription item, keeps the billing date, and disables prorations so the new amount applies at the next renewal. Reuse the original request ID if the result is uncertain. Reopen the confirmation if Stripe state changed. [Stripe Customer Portal configuration](https://docs.stripe.com/customer-management/configure-portal)
 
 Subscribe the sandbox event destination to `checkout.session.completed`, `checkout.session.expired`, `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed`, `customer.subscription.created`, `customer.subscription.updated`, `customer.subscription.deleted`, `customer.subscription.paused`, `customer.subscription.resumed`, `invoice.paid`, `invoice.payment_failed`, `invoice.voided`, and `charge.refunded`.
 
 Production launch requires a separately reviewed promotion plan, a verified legal recipient, and decisions on Apple and Google fundraising eligibility.
+
+## iPhone acceptance
+
+Connect and unlock the paired iPhone, confirm the existing Dev bundle is `com.akhansson.koino.dev`, and start the verified staging-only Metro command above after the endpoint passes authenticated and unsigned-webhook probes. Open the Metro URL from the Dev Client.
+
+1. Open Giving from Identity & Support and check all six screens against Branding Guide v2. Verify Montserrat headings, Inter body text, warm canvas, deep navy type, white cards, and the guide's accent colors.
+2. Complete one test SEK gift and one monthly gift in hosted Checkout with sandbox test payment details. Verify the return to KOINO Dev, confirmed thanks, and account-specific history. Test a declined payment and interrupted return using distinct attempts.
+3. On the active monthly gift, review a new custom amount and the verified renewal date. Confirm the change and verify the existing subscription reflects the new amount without an immediate invoice or a second subscription. Check cancellation and return through Billing Portal.
+4. Use authenticated staging fixtures to verify same-attempt retry, second-account denial, and duplicate-monthly prevention. Check webhook delivery and replay, then use a sandbox test clock for renewal and a sandbox refund for history reconciliation. Record API, simulator, and physical iPhone results independently.
 
 ## Indeterminate Checkout requests
 
