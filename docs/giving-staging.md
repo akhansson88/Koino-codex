@@ -21,6 +21,23 @@ Local verification exercises the staging client, screens, payment service, Strip
 
 Obtain explicit approval for the KOINO Stripe Sandbox and the staging deployment before applying any changes below.
 
+### Activation checkpoint
+
+The approved Stripe Sandbox is **New business-sandlåda** (`acct_1U7CyjLgihzA4Jyk`). On 24 November 2026, the Secret Manager API was enabled in `koino-staging` and the sandbox snapshot destination **KOINO Giving staging** was created with API version `2026-07-29.dahlia`. The staging Functions inventory still listed only `encryptedAccount`, and the planned Giving endpoint returned HTTP 404. [Stripe Sandbox dashboard](https://dashboard.stripe.com/acct_1U7CyjLgihzA4Jyk/test/dashboard) · [Staging Secret Manager](https://console.cloud.google.com/security/secret-manager?project=koino-staging)
+
+The sandbox's default Billing Portal configuration already enables invoice history, payment-method updates, and cancellation. Subscription updates are disabled. The existing **KOINO donations test** key has broader billing write permissions and lacks required payment reads. Use the narrowly scoped Giving key prepared for this service.
+
+Sign in locally with a staging-authorized Google account and list Functions for this project before provisioning or deploying. Always pass the explicit project ID because the repository's default Firebase project is production. [Firebase CLI reference](https://firebase.google.com/docs/cli)
+
+```sh
+npm exec --yes --package=firebase-tools@15.37.0 -- firebase login --project koino-staging
+npm exec --yes --package=firebase-tools@15.37.0 -- firebase functions:list --project koino-staging
+```
+
+Copy the restricted key and endpoint signing secret directly into the corresponding Secret Manager secrets in the staging project. Verify names and enabled versions in the console or with `firebase functions:secrets:get NAME --project koino-staging`. Perform all value entry in the secure prompt or console field. [Firebase secret parameters](https://firebase.google.com/docs/functions/config-env#secret-parameters)
+
+### Deployment procedure
+
 1. In `koino-staging`, use `koino-giving-runtime@koino-staging.iam.gserviceaccount.com` with staging-only permissions for Firebase Auth user lookups, access to the default staging Realtime Database, and Secret Accessor limited to the two Giving secrets. The runtime uses an RTDB auth override for the server-owned `/givingSandbox` path. The staging rules build adds just this path to the shared rules, matching the reserved service UID and claim. Verify a normal staging account cannot directly access it.
 2. In the approved Stripe Sandbox, scope the restricted key to the account check, Customers, Checkout Sessions, Billing Portal sessions, Subscriptions, Invoices and Invoice Payments, Charges, and PaymentIntents. Store it as `GIVING_STRIPE_RESTRICTED_KEY` in staging Secret Manager. Register a sandbox snapshot event destination at `/api/donations/webhook` under the expected HTTPS base and bind its signing secret separately as `GIVING_STRIPE_WEBHOOK_SECRET`. Match the event destination API version to the one pinned by the Stripe SDK. Keep both values out of shell variables, command arguments, logs, and Expo configuration.
 3. Set these three nonsecret values in the approved deploy shell. The predeploy step copies them into the generated staging Functions configuration.
@@ -31,7 +48,7 @@ Obtain explicit approval for the KOINO Stripe Sandbox and the staging deployment
    | `GIVING_STRIPE_SANDBOX_ACCOUNT` | Account ID confirmed against the approved KOINO sandbox |
    | `GIVING_RECIPIENT_NAME` | Owner-approved recipient name to display in the staging confirmation |
 
-4. Apply the staging database rules and deploy just the Giving codebase. The database predeploy hook builds the rules from source. The Giving predeploy hook rejects other Firebase projects, conflicting endpoints, and Stripe credentials supplied through the shell.
+4. Read the currently deployed staging Realtime Database rules before applying the overlay. Compare them semantically with the generated rules and reconcile any differences outside `/givingSandbox` before publishing. Then apply the staging rules and deploy just the Giving codebase. The database predeploy hook builds the rules from source. The Giving predeploy hook rejects other Firebase projects, conflicting endpoints, and Stripe credentials supplied through the shell. [Realtime Database rules REST API](https://firebase.google.com/docs/database/rest/app-management)
 
    ```sh
    firebase deploy --project koino-staging --config firebase.staging.deploy.json --only database
