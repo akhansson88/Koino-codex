@@ -5,7 +5,7 @@ import { defineSecret, defineString } from "firebase-functions/params";
 import { onRequest } from "firebase-functions/v2/https";
 import Stripe from "stripe";
 import { requireStagingRuntime, validateGivingConfig } from "./config";
-import { bodyRecord, checkoutInput, GivingError, invalidRequest, returnLink, runtimeIdentity, stagingDatabase, stagingProject, unavailable, verificationInput } from "./domain";
+import { bodyRecord, checkoutInput, GivingError, invalidRequest, monthlyAmountInput, returnLink, runtimeIdentity, stagingDatabase, stagingProject, unavailable, verificationInput } from "./domain";
 import { GivingService } from "./service";
 import { databaseStore } from "./store";
 import { sandboxWebhook } from "./webhook";
@@ -89,7 +89,7 @@ export const giving = onRequest({
       response.type("html").send(bridgeDocument(link));
       return;
     }
-    if (!["/api/donations/checkout", "/api/donations/verify", "/api/donations/status", "/api/donations/portal", "/api/donations/webhook"].includes(path)) {
+    if (!["/api/donations/checkout", "/api/donations/verify", "/api/donations/status", "/api/donations/portal", "/api/donations/monthly-amount", "/api/donations/webhook"].includes(path)) {
       throw new GivingError("not_found", 404);
     }
     if (request.method !== "POST") throw new GivingError("method_not_allowed", 405);
@@ -113,6 +113,8 @@ export const giving = onRequest({
     } else if (path === "/api/donations/status") {
       bodyRecord(request.body, []);
       response.json(await service.status(uid));
+    } else if (path === "/api/donations/monthly-amount") {
+      response.json(await service.changeMonthlyAmount(uid, monthlyAmountInput(request.body)));
     } else {
       if (bodyRecord(request.body, ["platform"]).platform !== "native") invalidRequest();
       response.json(await service.portal(uid));

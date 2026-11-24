@@ -11,11 +11,13 @@ export type AttemptState = "pending" | "paid" | "failed" | "canceled" | "refunde
 export type AttemptInput = { attemptId: string; amountSek: number; frequency: Frequency };
 export type AttemptResult = AttemptInput & { state: AttemptState };
 export type Attempt = AttemptResult & { reservedAt: number; creationStarted?: true; sessionId?: string };
+export type MonthlyAmountInput = { requestId: string; amountSek: number; expectedVersion: string };
 export type Subscription = {
   status: "active" | "failed" | "canceled" | "pending";
   amountSek: number;
   nextPaymentAt: string | null;
   cancelAt: string | null;
+  amountChangeVersion?: string | null;
 };
 export type HistoryRow = {
   id: string;
@@ -53,9 +55,20 @@ export function bodyRecord(value: unknown, allowed: readonly string[]): Record<s
 
 export function checkoutInput(value: unknown): AttemptInput {
   const { attemptId, amountSek, frequency, platform } = bodyRecord(value, ["attemptId", "amountSek", "frequency", "platform"]);
-  if (!isAttemptId(attemptId) || typeof amountSek !== "number" || !Number.isSafeInteger(amountSek) || amountSek < minimumSek || amountSek > maximumSek ||
+  if (!isAttemptId(attemptId) || !isAmountSek(amountSek) ||
       (frequency !== "one_time" && frequency !== "monthly") || platform !== "native") invalidRequest();
   return { attemptId, amountSek, frequency };
+}
+
+export function isAmountSek(value: unknown): value is number {
+  return typeof value === "number" && Number.isSafeInteger(value) && value >= minimumSek && value <= maximumSek;
+}
+
+export function monthlyAmountInput(value: unknown): MonthlyAmountInput {
+  const { requestId, amountSek, expectedVersion, confirmed } = bodyRecord(value, ["requestId", "amountSek", "expectedVersion", "confirmed"]);
+  if (!isAttemptId(requestId) || !isAmountSek(amountSek) || confirmed !== true ||
+      typeof expectedVersion !== "string" || expectedVersion.length !== 64 || !/^[0-9a-f]{64}$/.test(expectedVersion)) invalidRequest();
+  return { requestId, amountSek, expectedVersion };
 }
 
 export function verificationInput(value: unknown) {

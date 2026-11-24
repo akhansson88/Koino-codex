@@ -1,12 +1,25 @@
 import type Stripe from "stripe";
-import { type Attempt, type AttemptInput, attemptResult, GivingError, givingMetadata, isAttemptId, stableIdTime, stripeUrl, unavailable } from "./domain";
+import { type Attempt, type AttemptInput, type MonthlyAmountInput, attemptResult, GivingError, givingMetadata, invalidRequest, isAttemptId, stableIdTime, stripeUrl, unavailable } from "./domain";
 import {
   accountMetadata, assertCustomer, assertSession, assertTestObject, blocksMonthly, checkoutState, customerSubscriptions, donationHistory,
-  hashId, invoiceSummary, objectId, owns, paymentSummary, subscriptionSummary,
+  hashId, invoiceSummary, monthlyAmountCandidate, objectId, owns, paymentSummary, subscriptionSummary,
 } from "./provider";
-import { type DonorStore, type Observation, cancelUnstartedCheckout, markCheckoutStarted, recordAttempt, recordObservation, rememberCustomer, reserveAttempt, reserveCustomer } from "./store";
+import {
+  type DonorStore, type Observation, cancelUnstartedCheckout, finishMonthlyAmount, markCheckoutStarted, markMonthlyAmountStarted,
+  recordAttempt, recordObservation, releaseUnstartedMonthlyAmount, rememberCustomer, reserveAttempt, reserveCustomer, reserveMonthlyAmount, sameMonthlyAmount,
+} from "./store";
 
 type Options = { stripe: Stripe; store: DonorStore; origin: string; recipientName: string; now?: () => number };
+
+function monthlyAmountMarker(donorId: string, input: MonthlyAmountInput) {
+  return hashId(JSON.stringify([donorId, input.requestId, input.expectedVersion, input.amountSek]));
+}
+
+function monthlyAmountApplied(subscription: Stripe.Subscription, donorId: string, input: MonthlyAmountInput) {
+  return subscription.metadata.koino_monthly_change === monthlyAmountMarker(donorId, input) &&
+    !subscription.items.has_more && subscription.items.data.length === 1 &&
+    subscription.items.data[0]?.price.unit_amount === input.amountSek * 100;
+}
 
 export class GivingService {
   constructor(private readonly options: Options) {}
@@ -14,6 +27,13 @@ export class GivingService {
   private get stripe() { return this.options.stripe; }
   private get store() { return this.options.store; }
   private now() { return (this.options.now ?? Date.now)(); }
+
+  private monthlySummary(subscription: Stripe.Subscription, editable: boolean) {
+    return {
+      ...subscriptionSummary(subscription),
+      amountChangeVersion: editable ? monthlyAmountCandidate(subscription, this.now())?.version ?? null : null,
+    };
+  }
 
   private async customer(donorId: string) {
     const reservation = await reserveCustomer(this.store, donorId, this.now());
@@ -159,14 +179,85 @@ export class GivingService {
       customerSubscriptions(this.stripe, customerId),
       donationHistory(this.stripe, donorId, customerId, donor.attempts ?? {}),
     ]);
+    const blockingSubscriptions = allSubscriptions.filter(blocksMonthly);
     const ownedSubscriptions = allSubscriptions.filter(subscription => owns(subscription.metadata, donorId));
     const subscription = ownedSubscriptions.find(blocksMonthly) ?? ownedSubscriptions[0];
     return {
       recipientName, pendingAttempt,
-      canStartMonthly: !pendingAttempt && !allSubscriptions.some(blocksMonthly),
-      subscription: subscription ? subscriptionSummary(subscription) : null,
+      canStartMonthly: !pendingAttempt && !blockingSubscriptions.length,
+      subscription: subscription ? this.monthlySummary(subscription, blockingSubscriptions.length === 1) : null,
       history, hasBillingPortal: Boolean(subscription || history.some(row => row.status !== "failed")),
     };
+  }
+
+  async changeMonthlyAmount(uid: string, input: MonthlyAmountInput) {
+    const donorId = hashId(uid);
+    const donor = await this.store.read(donorId);
+    const customerId = donor.customer?.stripeId;
+    if (!customerId) throw new GivingError("amount_change_unavailable", 409);
+    assertCustomer(await this.stripe.customers.retrieve(customerId), donorId);
+    const subscriptions = (await customerSubscriptions(this.stripe, customerId)).filter(blocksMonthly);
+    const subscription = subscriptions[0];
+    if (subscriptions.length !== 1 || !subscription || !owns(subscription.metadata, donorId)) {
+      throw new GivingError("amount_change_unavailable", 409);
+    }
+
+    const previous = donor.monthlyAmountChange;
+    if (previous?.requestId === input.requestId && !sameMonthlyAmount(previous, input)) invalidRequest();
+    if (previous && monthlyAmountApplied(subscription, donorId, previous)) {
+      await finishMonthlyAmount(this.store, donorId, previous);
+      if (sameMonthlyAmount(previous, input)) return this.monthlySummary(subscription, true);
+    }
+
+    const candidate = monthlyAmountCandidate(subscription, this.now());
+    if (!candidate) throw new GivingError("amount_change_unavailable", 409);
+    if (candidate.version !== input.expectedVersion) throw new GivingError("amount_change_stale", 409);
+    if (candidate.item.price.unit_amount === input.amountSek * 100) invalidRequest();
+
+    const change = await reserveMonthlyAmount(this.store, donorId, input, this.now());
+    if (change.applied) throw new GivingError("amount_change_stale", 409);
+    // Check Stripe again after taking the donor lock, including when a retry
+    // follows an ambiguous provider response.
+    const current = await this.stripe.subscriptions.retrieve(subscription.id);
+    assertTestObject(current);
+    if (current.id !== subscription.id || objectId(current.customer) !== customerId || !owns(current.metadata, donorId)) unavailable();
+    if (monthlyAmountApplied(current, donorId, change)) {
+      await finishMonthlyAmount(this.store, donorId, change);
+      return this.monthlySummary(current, true);
+    }
+    const latest = monthlyAmountCandidate(current, this.now());
+    if (!latest || latest.version !== change.expectedVersion) {
+      await releaseUnstartedMonthlyAmount(this.store, donorId, change);
+      throw new GivingError("amount_change_stale", 409);
+    }
+    stableIdTime(this.now(), change.reservedAt);
+    await markMonthlyAmountStarted(this.store, donorId, change);
+
+    const marker = monthlyAmountMarker(donorId, change);
+    const updated = await this.stripe.subscriptions.update(current.id, {
+      items: [{
+        id: latest.item.id,
+        quantity: 1,
+        price_data: {
+          currency: "sek",
+          product: latest.productId,
+          unit_amount: change.amountSek * 100,
+          recurring: { interval: "month", interval_count: 1 },
+          tax_behavior: latest.item.price.tax_behavior ?? undefined,
+        },
+      }],
+      billing_cycle_anchor: "unchanged",
+      proration_behavior: "none",
+      metadata: { koino_monthly_change: marker },
+    }, { idempotencyKey: `giving-monthly-amount-${marker}` });
+    assertTestObject(updated);
+    const updatedItem = updated.items.data[0];
+    if (updated.id !== current.id || objectId(updated.customer) !== customerId || !owns(updated.metadata, donorId) ||
+        !monthlyAmountApplied(updated, donorId, change) || !updatedItem || updatedItem.id !== latest.item.id ||
+        updatedItem.current_period_end !== latest.item.current_period_end || updated.billing_cycle_anchor !== current.billing_cycle_anchor) unavailable();
+    const summary = this.monthlySummary(updated, true);
+    await finishMonthlyAmount(this.store, donorId, change);
+    return summary;
   }
 
   async portal(uid: string) {

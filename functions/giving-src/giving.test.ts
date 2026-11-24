@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import Stripe from "stripe";
 import { requireStagingRuntime, validateGivingConfig } from "./config";
-import { checkoutInput, GivingError, returnLink, stagingDatabase, stagingOrigin, stagingProject } from "./domain";
+import { checkoutInput, GivingError, monthlyAmountInput, returnLink, stagingDatabase, stagingOrigin, stagingProject } from "./domain";
 import { accountMetadata, hashId, invoiceSummary, subscriptionSummary } from "./provider";
 import { GivingService } from "./service";
 import { type Donor, type DonorStore, recordAttempt } from "./store";
@@ -40,9 +40,12 @@ function fixture() {
   let expireFailsAfterPay = false;
   let failCustomer = false;
   let loseResponse = false;
+  let loseMonthlyResponse = false;
+  let beforeMonthlyRetrieve: (() => void) | undefined;
   let mode: { livemode: boolean } = { livemode: false };
   let stripeRetrieves = 0;
   const requests: { params: Stripe.Checkout.SessionCreateParams; key: string }[] = [];
+  const monthlyUpdates: { id: string; params: Stripe.SubscriptionUpdateParams; key: string }[] = [];
   const stripe = {
     customers: {
       async create(params: { metadata: Stripe.Metadata }) {
@@ -92,8 +95,28 @@ function fixture() {
       return { livemode: false, status: "succeeded", latest_charge: { livemode: false, status: "succeeded", amount_refunded: refundAmount } };
     } },
     subscriptions: {
-      list: async function* () { yield* subscriptions; },
-      async retrieve(id: string) { return subscriptions.find(subscription => subscription.id === id); },
+      list: async function* ({ customer }: { customer: string }) {
+        yield* structuredClone(subscriptions.filter(subscription => subscription.customer === customer));
+      },
+      async retrieve(id: string) {
+        beforeMonthlyRetrieve?.();
+        return structuredClone(subscriptions.find(subscription => subscription.id === id));
+      },
+      async update(id: string, params: Stripe.SubscriptionUpdateParams, options: { idempotencyKey: string }) {
+        monthlyUpdates.push({ id, params, key: options.idempotencyKey });
+        const subscription = subscriptions.find(row => row.id === id)!;
+        const item = subscription.items.data.find(row => row.id === params.items?.[0]?.id)!;
+        assert.ok(item);
+        const amount = params.items?.[0]?.price_data?.unit_amount;
+        assert.equal(typeof amount, "number");
+        item.price.id = `price_updated_${monthlyUpdates.length}`;
+        item.price.unit_amount = amount!;
+        const marker = params.metadata && typeof params.metadata === "object" && params.metadata.koino_monthly_change;
+        assert.equal(typeof marker, "string");
+        subscription.metadata.koino_monthly_change = marker as string;
+        if (loseMonthlyResponse) throw new Error("Monthly response lost");
+        return structuredClone(subscription);
+      },
     },
     charges: {
       async list() { return { data: charges }; },
@@ -114,15 +137,39 @@ function fixture() {
   const session = () => Array.from(sessions.values())[0]!;
   const send = (id: string, type: Stripe.Event.Type, object: object, livemode = false) =>
     service.observe({ id, type, livemode, data: { object: structuredClone(object) } } as Stripe.Event);
-  return { service, store, begin, session, send, requests, charges, invoices, subscriptions, sessions,
+  return { service, store, begin, session, send, requests, charges, invoices, subscriptions, sessions, monthlyUpdates,
     failCustomer(offline: boolean) { failCustomer = offline; },
     loseResponse() { loseResponse = true; },
+    loseMonthlyResponse() { loseMonthlyResponse = true; },
+    beforeMonthlyRetrieve(callback: () => void) { beforeMonthlyRetrieve = callback; },
     changeMode(livemode: boolean) { mode = { livemode }; },
     advance(ms: number) { now += ms; },
     refund(minor: number) { refundAmount = minor; },
     payDuringCancel() { expireFailsAfterPay = true; },
     stripeRetrieves() { return stripeRetrieves; },
   };
+}
+
+async function monthlyFixture() {
+  const context = fixture();
+  await context.begin(firstId, "monthly");
+  context.session().status = "complete";
+  context.session().payment_status = "paid";
+  const subscription = {
+    id: "sub_Monthly", livemode: false, customer: customerId,
+    status: "active", collection_method: "charge_automatically", billing_cycle_anchor: attemptedAt / 1000,
+    metadata: accountMetadata(hashId(uid), firstId),
+    items: { has_more: false, data: [{ id: "si_Monthly", quantity: 1, current_period_start: attemptedAt / 1000,
+      current_period_end: attemptedAt / 1000 + 30 * 24 * 60 * 60,
+      price: { id: "price_before", product: "prod_Koino", livemode: false, billing_scheme: "per_unit", currency: "sek", unit_amount: 5000,
+        recurring: { interval: "month", interval_count: 1, usage_type: "licensed" } } }] },
+  } as unknown as Stripe.Subscription;
+  context.subscriptions.push(subscription);
+  const initial = (await context.service.status(uid)).subscription;
+  const expectedVersion = initial?.amountChangeVersion;
+  assert.ok(expectedVersion);
+  const input = { requestId: secondId, amountSek: 84, expectedVersion };
+  return { ...context, subscription, initial, input };
 }
 
 test("staging runtime rejects production, emulator overrides, mismatched origin, and non-restricted credentials", () => {
@@ -150,6 +197,86 @@ test("the API rejects unexpected fields and invalid SEK amounts and returns only
   assert.equal(returnLink("success", `evil&redirect=${firstId}`), null);
   assert.equal(returnLink("cancel", [firstId, secondId]), null);
   assert.equal(returnLink("cancel", `${firstId}\n`), null);
+});
+
+test("custom monthly updates require explicit confirmation, a current version and no client-supplied billing identifiers", () => {
+  const change = { requestId: firstId, amountSek: 89, expectedVersion: "a".repeat(64) };
+  assert.deepEqual(monthlyAmountInput({ ...change, confirmed: true }), change);
+  for (const body of [
+    change, { ...change, confirmed: false }, { ...change, confirmed: "true" },
+    { ...change, confirmed: true, expectedVersion: "invalid" }, { ...change, confirmed: true, amountSek: 10.5 },
+    { ...change, confirmed: true, amountSek: 100001 }, { ...change, confirmed: true, subscriptionId: "sub_other" },
+    { ...change, confirmed: true, nextPaymentAt: "tomorrow" },
+  ]) assert.throws(() => monthlyAmountInput(body), errorCode("invalid_request"));
+});
+
+test("a confirmed payment change replaces only the owned sandbox item without proration or a new renewal date", async () => {
+  const { service, input, initial, monthlyUpdates, subscriptions } = await monthlyFixture();
+  const summary = await service.changeMonthlyAmount(uid, input);
+  assert.equal(summary.amountSek, 84);
+  assert.equal(summary.nextPaymentAt, initial?.nextPaymentAt);
+  assert.ok(summary.amountChangeVersion && summary.amountChangeVersion !== input.expectedVersion);
+  assert.equal(subscriptions.length, 1);
+  assert.equal(monthlyUpdates.length, 1);
+  assert.equal(monthlyUpdates[0]?.id, "sub_Monthly");
+  assert.deepEqual(monthlyUpdates[0]?.params.items, [{ id: "si_Monthly", quantity: 1, price_data: {
+    currency: "sek", product: "prod_Koino", unit_amount: 8400, recurring: { interval: "month", interval_count: 1 },
+    tax_behavior: undefined,
+  } }]);
+  assert.equal(monthlyUpdates[0]?.params.proration_behavior, "none");
+  assert.equal(monthlyUpdates[0]?.params.billing_cycle_anchor, "unchanged");
+  assert.match(monthlyUpdates[0]?.key ?? "", /^giving-monthly-amount-[a-f0-9]{64}$/);
+});
+
+test("monthly updates reject another account, stale review and unsupported subscription states", async () => {
+  const { service, input, monthlyUpdates, subscription } = await monthlyFixture();
+  await assert.rejects(service.changeMonthlyAmount("other-donor", input), errorCode("amount_change_unavailable"));
+  await assert.rejects(service.changeMonthlyAmount(uid, { ...input, expectedVersion: "a".repeat(64) }), errorCode("amount_change_stale"));
+  subscription.cancel_at_period_end = true;
+  assert.equal((await service.status(uid)).subscription?.amountChangeVersion, null);
+  await assert.rejects(service.changeMonthlyAmount(uid, input), errorCode("amount_change_unavailable"));
+  subscription.cancel_at_period_end = false;
+  subscription.status = "trialing";
+  await assert.rejects(service.changeMonthlyAmount(uid, input), errorCode("amount_change_unavailable"));
+  subscription.status = "active";
+  subscription.items.data[0]!.current_period_end = attemptedAt / 1000 + 30;
+  await assert.rejects(service.changeMonthlyAmount(uid, input), errorCode("amount_change_unavailable"));
+  assert.equal(monthlyUpdates.length, 0);
+});
+
+test("monthly amount updates re-check Stripe state after reserving the donor operation and release an unstarted stale request", async () => {
+  const { service, input, monthlyUpdates, subscription, beforeMonthlyRetrieve, store } = await monthlyFixture();
+  beforeMonthlyRetrieve(() => {
+    subscription.items.data[0]!.current_period_end += 60 * 60;
+    beforeMonthlyRetrieve(() => undefined);
+  });
+  await assert.rejects(service.changeMonthlyAmount(uid, input), errorCode("amount_change_stale"));
+  assert.equal(monthlyUpdates.length, 0);
+  assert.equal((await store.read(hashId(uid))).monthlyAmountChange, undefined);
+  const refreshed = (await service.status(uid)).subscription?.amountChangeVersion;
+  assert.ok(refreshed && refreshed !== input.expectedVersion);
+  assert.equal((await service.changeMonthlyAmount(uid, { ...input, requestId: thirdId, expectedVersion: refreshed })).amountSek, 84);
+});
+
+test("monthly amount retry recovers a lost response without repeating the Stripe mutation", async () => {
+  const { service, input, monthlyUpdates, loseMonthlyResponse, advance } = await monthlyFixture();
+  loseMonthlyResponse();
+  await assert.rejects(service.changeMonthlyAmount(uid, input), /Monthly response lost/);
+  advance(24 * 60 * 60_000);
+  assert.equal((await service.changeMonthlyAmount(uid, input)).amountSek, 84);
+  await assert.rejects(service.changeMonthlyAmount(uid, { ...input, amountSek: 23 }), errorCode("invalid_request"));
+  assert.equal(monthlyUpdates.length, 1);
+});
+
+test("two distinct new monthly amounts cannot update one subscription concurrently", async () => {
+  const { service, input, monthlyUpdates } = await monthlyFixture();
+  const outcomes = await Promise.allSettled([
+    service.changeMonthlyAmount(uid, input),
+    service.changeMonthlyAmount(uid, { ...input, requestId: thirdId, amountSek: 95 }),
+  ]);
+  assert.equal(outcomes.filter(outcome => outcome.status === "fulfilled").length, 1);
+  assert.equal(outcomes.filter(outcome => outcome.status === "rejected" && errorCode("amount_change_in_progress")(outcome.reason)).length, 1);
+  assert.equal(monthlyUpdates.length, 1);
 });
 
 test("checkout locks concurrent different attempts and reuses the same Stripe session for retries", async () => {

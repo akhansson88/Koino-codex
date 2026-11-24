@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import type Stripe from "stripe";
-import { type Attempt, type AttemptState, type HistoryRow, type Subscription, givingMetadata, unavailable } from "./domain";
+import { type Attempt, type AttemptState, type HistoryRow, type Subscription, givingMetadata, isAmountSek, unavailable } from "./domain";
 
 export function hashId(value: string) {
   return createHash("sha256").update(value).digest("hex");
@@ -99,6 +99,29 @@ export async function customerSubscriptions(stripe: Stripe, customerId: string) 
 
 export function isoDate(seconds: number | null | undefined) {
   return typeof seconds === "number" && Number.isFinite(seconds) ? new Date(seconds * 1000).toISOString() : null;
+}
+
+export function monthlyAmountCandidate(subscription: Stripe.Subscription, now: number) {
+  const item = subscription.items.data[0];
+  const price = item?.price;
+  const productId = objectId(price?.product);
+  // Leave room for the request and retries before the confirmed renewal. Other
+  // billing paths or discounts can invalidate the confirmation shown to donors.
+  if (subscription.livemode !== false || subscription.status !== "active" ||
+      subscription.collection_method !== "charge_automatically" || subscription.cancel_at ||
+      subscription.cancel_at_period_end || subscription.pause_collection || subscription.schedule ||
+      subscription.pending_update || subscription.billing_thresholds ||
+      subscription.automatic_tax?.enabled || subscription.default_tax_rates?.length || subscription.discounts?.length ||
+      subscription.items.has_more || subscription.items.data.length !== 1 || !item?.id ||
+      !Number.isSafeInteger(item.current_period_end) || item.current_period_end * 1000 <= now + 5 * 60_000 ||
+      item.quantity !== 1 || item.billing_thresholds || item.discounts?.length || item.tax_rates?.length ||
+      !price?.id || price.livemode !== false || price.currency !== "sek" || !productId ||
+      price.billing_scheme !== "per_unit" || price.recurring?.usage_type !== "licensed" ||
+      price.recurring.interval !== "month" || price.recurring.interval_count !== 1 ||
+      typeof price.unit_amount !== "number" || !isAmountSek(price.unit_amount / 100)) return null;
+  const version = hashId(JSON.stringify([subscription.id, item.id, price.id, price.unit_amount,
+    subscription.billing_cycle_anchor, item.current_period_start, item.current_period_end, subscription.metadata.koino_monthly_change ?? null]));
+  return { item, productId, version };
 }
 
 export function subscriptionSummary(subscription: Stripe.Subscription): Subscription {

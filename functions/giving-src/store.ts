@@ -1,14 +1,16 @@
 import type { Reference } from "firebase-admin/database";
 import { randomUUID } from "node:crypto";
-import { type Attempt, type AttemptInput, type AttemptState, canUpdateAttempt, GivingError, unavailable } from "./domain";
+import { type Attempt, type AttemptInput, type AttemptState, type MonthlyAmountInput, canUpdateAttempt, GivingError, unavailable } from "./domain";
 
 export type CustomerRecord = { reservationId: string; reservedAt: number; stripeId?: string };
 export type Observation = { eventId: string; type: string; objectId: string; receivedAt: number };
+export type MonthlyAmountChange = MonthlyAmountInput & { reservedAt: number; started?: true; applied?: true };
 export type Donor = {
   customer?: CustomerRecord;
   activeAttempt?: string;
   attempts?: Record<string, Attempt>;
   events?: Record<string, Observation>;
+  monthlyAmountChange?: MonthlyAmountChange;
 };
 
 export type DonorStore = {
@@ -117,4 +119,51 @@ export async function recordObservation(store: DonorStore, donorId: string, obse
     ...current,
     events: { ...current.events, [observation.eventId]: observation },
   });
+}
+
+export function sameMonthlyAmount(left: MonthlyAmountInput, right: MonthlyAmountInput) {
+  return left.amountSek === right.amountSek && left.expectedVersion === right.expectedVersion;
+}
+
+export async function reserveMonthlyAmount(store: DonorStore, donorId: string, input: MonthlyAmountInput, now: number) {
+  const donor = await store.change(donorId, current => {
+    const existing = current.monthlyAmountChange;
+    if (existing && (!existing.applied || existing.requestId === input.requestId)) return undefined;
+    return { ...current, monthlyAmountChange: { ...input, reservedAt: now } };
+  });
+  const change = donor.monthlyAmountChange;
+  if (!change) unavailable();
+  if (!sameMonthlyAmount(change, input)) {
+    if (change.requestId === input.requestId) throw new GivingError("invalid_request", 400);
+    throw new GivingError("amount_change_in_progress", 409);
+  }
+  return change;
+}
+
+export async function finishMonthlyAmount(store: DonorStore, donorId: string, change: MonthlyAmountChange) {
+  await store.change(donorId, current => {
+    if (current.monthlyAmountChange?.requestId !== change.requestId || current.monthlyAmountChange.applied) return undefined;
+    return { ...current, monthlyAmountChange: { ...current.monthlyAmountChange, applied: true } };
+  });
+}
+
+export async function releaseUnstartedMonthlyAmount(store: DonorStore, donorId: string, change: MonthlyAmountChange) {
+  await store.change(donorId, current => {
+    const existing = current.monthlyAmountChange;
+    if (existing?.requestId !== change.requestId || existing.started || existing.applied) return undefined;
+    const { monthlyAmountChange: _unstarted, ...rest } = current;
+    return rest;
+  });
+}
+
+export async function markMonthlyAmountStarted(store: DonorStore, donorId: string, change: MonthlyAmountChange) {
+  const donor = await store.change(donorId, current => {
+    const existing = current.monthlyAmountChange;
+    if (existing?.requestId !== change.requestId || existing.started || existing.applied) return undefined;
+    return { ...current, monthlyAmountChange: { ...existing, started: true } };
+  });
+  const existing = donor.monthlyAmountChange;
+  if (existing?.requestId !== change.requestId || existing.applied || !existing.started) {
+    throw new GivingError("amount_change_stale", 409);
+  }
 }
