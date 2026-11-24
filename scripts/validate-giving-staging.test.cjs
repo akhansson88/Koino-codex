@@ -45,16 +45,39 @@ test("Giving deployment guard requires the exact staging project, origin and san
   assert.equal(result.status, 0, result.stderr);
 });
 
-test("the staging RTDB overlay grants access only to the Giving service identity", () => {
+test("the staging RTDB overlay confines the Giving identity and preserves other rule behavior", () => {
   const original = JSON.parse(fs.readFileSync(path.join(root, "firebase.rules.json"), "utf8"));
+  const before = structuredClone(original);
   const next = stagingRules(original);
   const { givingSandbox, ...baseRules } = next.rules;
-  assert.deepEqual(baseRules, original.rules);
+  const prefix = "(auth == null || auth.uid !== 'koino-giving-runtime') && (";
+  function unwrap(node) {
+    for (const [key, value] of Object.entries(node)) {
+      if ((key === ".read" || key === ".write") && typeof value === "string") {
+        assert.ok(value.startsWith(prefix) && value.endsWith(")"), `Missing Giving exclusion on ${key}`);
+        node[key] = value.slice(prefix.length, -1);
+      } else if (value !== null && typeof value === "object" && !Array.isArray(value)) unwrap(value);
+    }
+  }
+  const unwrapped = structuredClone(baseRules);
+  unwrap(unwrapped);
+  assert.deepEqual(unwrapped, original.rules);
+  assert.deepEqual(original, before);
   assert.equal(Object.hasOwn(original.rules, "givingSandbox"), false);
+  assert.equal(baseRules.e2eePolicy[".read"], prefix + "auth != null)");
+  assert.equal(baseRules.profiles.$uid[".read"], prefix + "auth != null && auth.uid == $uid)");
   assert.deepEqual(givingSandbox, {
     ".read": "auth != null && auth.uid === 'koino-giving-runtime' && auth.token.koinoGivingRuntime === true",
     ".write": "auth != null && auth.uid === 'koino-giving-runtime' && auth.token.koinoGivingRuntime === true",
   });
   assert.throws(() => stagingRules(next), /default-deny base rules/);
   assert.throws(() => stagingRules({ rules: { ".read": true, ".write": false } }), /default-deny base rules/);
+});
+
+test("the staging RTDB overlay restricts a public child grant without removing other access", () => {
+  const base = { rules: { ".read": false, ".write": false, public: { ".read": true, ".write": false, ".indexOn": ["name"] } } };
+  const { public: projected } = stagingRules(base).rules;
+  assert.equal(projected[".read"], "(auth == null || auth.uid !== 'koino-giving-runtime') && (true)");
+  assert.equal(projected[".write"], false);
+  assert.deepEqual(projected[".indexOn"], ["name"]);
 });

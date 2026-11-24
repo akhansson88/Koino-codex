@@ -3,7 +3,22 @@ const path = require("node:path");
 
 const root = path.resolve(__dirname, "..");
 const output = ".giving-staging-build/database.rules.json";
-const identity = "auth != null && auth.uid === 'koino-giving-runtime' && auth.token.koinoGivingRuntime === true";
+const runtimeUid = "koino-giving-runtime";
+const identity = `auth != null && auth.uid === '${runtimeUid}' && auth.token.koinoGivingRuntime === true`;
+const outsideGiving = `(auth == null || auth.uid !== '${runtimeUid}')`;
+
+function restrictNonGivingRules(rules) {
+  return Object.fromEntries(Object.entries(rules).map(([key, value]) => {
+    // A child grant can still allow access when the parent rule is false.
+    if ((key === ".read" || key === ".write") && (typeof value === "string" || value === true)) {
+      return [key, `${outsideGiving} && (${value})`];
+    }
+    if (value !== null && typeof value === "object" && !Array.isArray(value)) {
+      return [key, restrictNonGivingRules(value)];
+    }
+    return [key, value];
+  }));
+}
 
 function stagingRules(base) {
   if (base.rules?.[".read"] !== false || base.rules?.[".write"] !== false || Object.hasOwn(base.rules, "givingSandbox")) {
@@ -12,7 +27,7 @@ function stagingRules(base) {
   return {
     ...base,
     rules: {
-      ...base.rules,
+      ...restrictNonGivingRules(base.rules),
       givingSandbox: { ".read": identity, ".write": identity },
     },
   };

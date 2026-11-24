@@ -27,7 +27,9 @@ The approved Stripe Sandbox is **New business-sandlåda** (`acct_1U7CyjLgihzA4Jy
 
 The sandbox's default Billing Portal configuration already enables invoice history, payment-method updates, and cancellation. Subscription updates are disabled. The existing **KOINO donations test** key has broader billing write permissions and lacks required payment reads. Use the narrowly scoped Giving key prepared for this service.
 
-The 24 November continuation verified an authenticated Firebase CLI session for `koino-staging` and enabled version 1 of both Giving secrets. The staging Realtime Database rules were published after comparing the active default-deny rules with the local baseline. The runtime identity and its IAM bindings require separate approval before Functions deployment.
+The 24 November continuation verified an authenticated Firebase CLI session for `koino-staging` and enabled version 1 of both Giving secrets. The dedicated keyless runtime identity has the two approved staging project roles and access to each Giving secret through its own IAM policy. The live staging Realtime Database rules were compared and republished with a guard against non-Giving grants for that runtime UID.
+
+The dedicated Functions deployment is active at [the staging Giving endpoint](https://europe-west1-koino-staging.cloudfunctions.net/giving). Live probes returned HTTP 401 for unauthenticated status, 400 for unsigned webhook traffic, and the expected KOINO Dev return link. Authenticated payment requests remained unavailable because the configured webhook value failed the Stripe signing-secret format check and the bound restricted test key returned 403 on the account identity check. Add correct versions of the two staging secrets, redeploy this codebase, and verify authenticated status before attempting Checkout.
 
 Sign in locally with a staging-authorized Google account and list Functions for this project before provisioning or deploying. Always pass the explicit project ID because the repository's default Firebase project is production. [Firebase CLI reference](https://firebase.google.com/docs/cli)
 
@@ -65,6 +67,15 @@ The Portal handles payment details, invoice history, and cancellation. For custo
 Subscribe the sandbox event destination to `checkout.session.completed`, `checkout.session.expired`, `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed`, `customer.subscription.created`, `customer.subscription.updated`, `customer.subscription.deleted`, `customer.subscription.paused`, `customer.subscription.resumed`, `invoice.paid`, `invoice.payment_failed`, `invoice.voided`, and `charge.refunded`.
 
 Production launch requires a separately reviewed promotion plan, a verified legal recipient, and decisions on Apple and Google fundraising eligibility.
+
+## Staging access boundary
+
+- `roles/firebaseauth.viewer` is the narrow predefined Firebase Auth role that supplies the user lookup for revoked-token checks. It also permits reading staging Auth configuration and user records.
+- `roles/firebasedatabase.admin` is the predefined Realtime Database role that supports the runtime's writes. The IAM grant remains project-wide and includes access to list, create, and update staging database instances. Database Viewer omits update access. [Firebase product-level roles](https://firebase.google.com/docs/projects/iam/roles-predefined-product)
+- The function pins the staging database URL and uses `databaseAuthVariableOverride` with a reserved UID and claim. Its database reference starts at `/givingSandbox/donors`. The staging rules exclude this UID from every other read and write grant. These controls constrain the configured SDK. The underlying database administrator credential retains its broader IAM authority outside that configuration. [Limited-privilege Admin SDK](https://firebase.google.com/docs/database/admin/start#authenticate-with-limited-privileges)
+- The runtime has no user-managed service account keys. Its Secret Accessor role is bound separately on the two Giving secrets.
+
+The live staging probe used the same SDK override with an already-authorized operator credential. A fresh Giving donor read succeeded. Fresh E2EE, group and profile reads were denied. A conditional write to a fresh profile path was denied, and an unrelated UID could not read Giving. This verifies the rules applied to the scoped SDK.
 
 ## iPhone acceptance
 
