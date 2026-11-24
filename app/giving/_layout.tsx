@@ -1,9 +1,9 @@
 import { Redirect, Stack } from "expo-router";
 
+import { donationColors } from "@/features/donation/colors";
 import { GivingFlowProvider } from "@/features/giving/ui/flow-context";
 import { useKoinoFields } from "@/state/koino-store";
 import { auth, developmentMode } from "@/state/store/firebase";
-import { colors } from "@/ui/theme";
 
 export default function GivingLayout() {
   const { authReady, currentUserId } = useKoinoFields(["authReady", "currentUserId"]);
@@ -13,7 +13,7 @@ export default function GivingLayout() {
 
   return (
     <GivingFlowProvider key={currentUserId} userId={currentUserId}>
-      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.cream } }} />
+      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: donationColors.warmCanvas } }} />
     </GivingFlowProvider>
   );
 }

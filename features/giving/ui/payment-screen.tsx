@@ -2,12 +2,12 @@ import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { useCallback, useRef, useState } from "react";
 import { AppState } from "react-native";
 
-import { Card, PrimaryButton, SecondaryButton } from "@/ui/app-components";
+import { PrimaryButton, SecondaryButton } from "@/ui/app-components";
 import { useAppTranslation } from "@/ui/app-language";
 import {
   createGivingCheckout, GivingApiError, givingConfigured, isGivingAttemptId, openGivingBrowser, type GivingVerification, verifyGivingAttempt,
 } from "../client";
-import { GivingCopy, GivingHeading, GivingNotice, GivingScreen, givingAmount, givingErrorKey, openGivingPayment } from "./components";
+import { GivingCard, GivingCopy, GivingHeading, GivingNotice, GivingScreen, givingAmount, givingErrorKey, openGivingPayment } from "./components";
 import { useGivingFlow } from "./flow-context";
 
 type ReturnResult = "success" | "cancel" | undefined;
@@ -144,7 +144,7 @@ function PaymentExperience({ attemptId, result }: { attemptId: string; result: R
 
   return (
     <GivingScreen title={t("giving.payment.title")}>
-      <Card>
+      <GivingCard>
         {gift ? (
           <>
             <GivingHeading>{givingAmount(language, gift.amountSek)}</GivingHeading>
@@ -152,7 +152,7 @@ function PaymentExperience({ attemptId, result }: { attemptId: string; result: R
           </>
         ) : null}
         <GivingCopy muted>{t("giving.payment.checkoutCopy")}</GivingCopy>
-      </Card>
+      </GivingCard>
       {!givingConfigured() ? <GivingNotice>{t("giving.unavailable")}</GivingNotice> : null}
       {result === "cancel" && !terminal && !cancellationPending ? <GivingNotice>{t("giving.payment.returned")}</GivingNotice> : null}
       {cancellationPending ? <GivingNotice>{t("giving.payment.cancellationPending")}</GivingNotice> : null}

@@ -2,12 +2,13 @@ import { Redirect, router } from "expo-router";
 import { useRef, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
+import { donationColors } from "@/features/donation/colors";
 import { DonationEntryIllustration } from "@/features/donation/illustrations";
-import { Card, PrimaryButton, SecondaryButton, TextInputField } from "@/ui/app-components";
+import { PrimaryButton, SecondaryButton, TextInputField } from "@/ui/app-components";
 import { useAppTranslation } from "@/ui/app-language";
-import { colors, radius, shadcn, typography } from "@/ui/theme";
+import { radius, typography } from "@/ui/theme";
 import { givingConfigured } from "../client";
-import { GivingCopy, GivingHeading, GivingNotice, GivingScreen, GivingStatusFeedback, givingAmount, openGivingPayment, useGivingStatusOnFocus } from "./components";
+import { GivingCard, GivingCopy, GivingHeading, GivingNotice, GivingScreen, GivingStatusFeedback, givingAmount, openGivingPayment, useGivingStatusOnFocus } from "./components";
 import { draftAmount, suggestedAmounts, useGivingFlow } from "./flow-context";
 
 export function GivingIntroScreen() {
@@ -18,14 +19,14 @@ export function GivingIntroScreen() {
 
   return (
     <GivingScreen intro title={t("giving.intro.title")}>
-      <Card style={styles.hero}>
+      <GivingCard style={styles.hero}>
         <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={styles.illustration}>
           <DonationEntryIllustration />
         </View>
         <GivingHeading>{t("giving.intro.heading")}</GivingHeading>
         <GivingCopy>{t("giving.intro.purpose")}</GivingCopy>
         <GivingCopy muted>{t("giving.intro.voluntary")}</GivingCopy>
-      </Card>
+      </GivingCard>
       {pending && givingConfigured() ? (
         <PrimaryButton icon="arrow-right" onPress={() => openGivingPayment(pending.attemptId)}>{t("giving.resumePayment")}</PrimaryButton>
       ) : (
@@ -60,7 +61,7 @@ export function GivingAmountScreen() {
 
   return (
     <GivingScreen title={t("giving.amount.title")}>
-      <Card>
+      <GivingCard>
         <GivingHeading>{t("giving.frequency")}</GivingHeading>
         <View accessibilityRole="radiogroup" style={styles.options}>
           <GivingChoice label={t("giving.oneTime")} selected={draft.frequency === "one_time"} onPress={() => setDraft({ ...draft, frequency: "one_time" })} />
@@ -75,8 +76,8 @@ export function GivingAmountScreen() {
         {monthlyBlocked ? (
           <GivingNotice>{t(status?.pendingAttempt ? "giving.attemptInProgress" : "giving.monthlyExists")}</GivingNotice>
         ) : null}
-      </Card>
-      <Card>
+      </GivingCard>
+      <GivingCard>
         <GivingHeading>{t("giving.amount.label")}</GivingHeading>
         <View accessibilityRole="radiogroup" style={styles.options}>
           {suggestedAmounts.map((value) => (
@@ -96,11 +97,12 @@ export function GivingAmountScreen() {
             maxLength={10}
             onChangeText={(customAmount) => setDraft((current) => ({ ...current, customAmount }))}
             placeholder={t("giving.amount.customLabel")}
+            style={styles.input}
             value={draft.customAmount}
           />
         ) : null}
         {showInvalid ? <GivingNotice danger>{t("giving.amount.invalid")}</GivingNotice> : null}
-      </Card>
+      </GivingCard>
       <PrimaryButton
         disabled={amount === null || (draft.frequency === "monthly" && monthlyBlocked)}
         icon="arrow-right"
@@ -142,13 +144,13 @@ export function GivingConfirmScreen() {
   if (amount === null) return <Redirect href="/giving/amount" />;
   return (
     <GivingScreen title={t("giving.confirm.title")}>
-      <Card>
+      <GivingCard>
         <GivingHeading>{givingAmount(language, amount)}</GivingHeading>
         <GivingCopy>{t(draft.frequency === "monthly" ? "giving.monthly" : "giving.oneTime")}</GivingCopy>
         {status?.recipientName ? <GivingCopy>{t("giving.confirm.recipient", { name: status.recipientName })}</GivingCopy> : null}
         <GivingCopy muted>{t("giving.confirm.purpose")}</GivingCopy>
         <GivingCopy>{t(draft.frequency === "monthly" ? "giving.monthlyTerms" : "giving.oneTimeTerms")}</GivingCopy>
-      </Card>
+      </GivingCard>
       <GivingStatusFeedback />
       {storageError ? (
         <>
@@ -181,8 +183,9 @@ const styles = StyleSheet.create({
   hero: { padding: 20 },
   illustration: { alignSelf: "center" },
   options: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  choice: { alignItems: "center", backgroundColor: shadcn.card, borderColor: shadcn.border, borderRadius: radius.lg, borderWidth: 1, justifyContent: "center", minHeight: 48, paddingHorizontal: 16, paddingVertical: 10 },
-  choiceSelected: { backgroundColor: shadcn.brandSoft, borderColor: shadcn.brand },
+  choice: { alignItems: "center", backgroundColor: donationColors.surfaceWhite, borderColor: donationColors.softBorder, borderRadius: radius.lg, borderWidth: 1, justifyContent: "center", minHeight: 48, paddingHorizontal: 16, paddingVertical: 10 },
+  choiceSelected: { backgroundColor: donationColors.warmTintStrong, borderColor: donationColors.deepNavy },
   choiceDimmed: { opacity: 0.6 },
-  choiceLabel: { ...typography.button, color: colors.ink, flexShrink: 1, textAlign: "center" },
+  choiceLabel: { ...typography.button, color: donationColors.deepNavy, flexShrink: 1, textAlign: "center" },
+  input: { color: donationColors.deepNavy },
 });

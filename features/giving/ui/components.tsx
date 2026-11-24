@@ -2,19 +2,22 @@ import { Feather } from "@expo/vector-icons";
 import { router, useFocusEffect } from "expo-router";
 import type { PropsWithChildren } from "react";
 import { useCallback } from "react";
-import { ActivityIndicator, AppState, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, AppState, StyleSheet, Text, View, type StyleProp, type ViewStyle } from "react-native";
 
-import { AppScreen, IconButton, SecondaryButton } from "@/ui/app-components";
+import { donationColors } from "@/features/donation/colors";
+import { AppScreen, Card, IconButton, SecondaryButton } from "@/ui/app-components";
 import { useAppTranslation } from "@/ui/app-language";
 import type { AppLanguage } from "@/ui/localization";
-import { colors, radius, shadcn, typography } from "@/ui/theme";
+import { radius, shadcn, typography } from "@/ui/theme";
 import { GivingApiError, givingConfigured } from "../client";
 import { useGivingFlow } from "./flow-context";
+
+const mutedNavy = "#273247";
 
 export function GivingScreen({ children, intro = false, title }: PropsWithChildren<{ intro?: boolean; title: string }>) {
   const { t } = useAppTranslation();
   return (
-    <AppScreen>
+    <AppScreen solidBackgroundColor={donationColors.warmCanvas}>
       <View style={styles.content}>
         <View style={styles.header}>
           <IconButton
@@ -34,6 +37,10 @@ export function GivingScreen({ children, intro = false, title }: PropsWithChildr
   );
 }
 
+export function GivingCard({ children, style }: PropsWithChildren<{ style?: StyleProp<ViewStyle> }>) {
+  return <Card style={[styles.card, style]}>{children}</Card>;
+}
+
 export function GivingCopy({ children, muted = false }: PropsWithChildren<{ muted?: boolean }>) {
   return <Text style={[styles.copy, muted && styles.muted]}>{children}</Text>;
 }
@@ -45,7 +52,7 @@ export function GivingHeading({ children }: PropsWithChildren) {
 export function GivingNotice({ children, danger = false }: PropsWithChildren<{ danger?: boolean }>) {
   return (
     <View style={[styles.notice, danger && styles.noticeDanger]}>
-      <Feather accessible={false} color={danger ? shadcn.destructive : shadcn.brand} name={danger ? "alert-circle" : "info"} size={18} />
+      <Feather accessible={false} color={danger ? shadcn.destructive : mutedNavy} name={danger ? "alert-circle" : "info"} size={18} />
       <Text accessibilityLiveRegion="polite" style={[styles.noticeText, danger && styles.dangerText]}>{children}</Text>
     </View>
   );
@@ -63,7 +70,7 @@ export function GivingStatusFeedback() {
   );
   if (!status && statusLoading) return (
     <View style={styles.loading}>
-      <ActivityIndicator color={shadcn.brand} />
+      <ActivityIndicator color={mutedNavy} />
       <GivingCopy>{t("giving.loading")}</GivingCopy>
     </View>
   );
@@ -111,13 +118,14 @@ export function openGivingPayment(attemptId: string) {
 const styles = StyleSheet.create({
   content: { alignSelf: "center", gap: 16, maxWidth: 540, width: "100%" },
   header: { alignItems: "center", flexDirection: "row", gap: 12 },
-  title: { ...typography.heading, color: colors.ink, flex: 1, fontSize: 23 },
-  heading: { ...typography.heading, color: colors.ink },
-  copy: { ...typography.body, color: colors.ink, flexShrink: 1 },
-  muted: { color: colors.muted },
-  notice: { alignItems: "flex-start", backgroundColor: shadcn.brandSoft, borderRadius: radius.md, flexDirection: "row", gap: 8, padding: 12 },
-  noticeDanger: { backgroundColor: shadcn.card, borderColor: shadcn.destructive, borderWidth: 1 },
-  noticeText: { ...typography.body, color: colors.ink, flex: 1 },
+  title: { ...typography.screenTitle, color: donationColors.deepNavy, flex: 1 },
+  heading: { ...typography.heading, color: donationColors.deepNavy },
+  copy: { ...typography.body, color: donationColors.deepNavy, flexShrink: 1 },
+  muted: { color: donationColors.stone },
+  card: { backgroundColor: donationColors.surfaceWhite, borderColor: donationColors.softBorder },
+  notice: { alignItems: "flex-start", backgroundColor: donationColors.lavenderTint, borderRadius: radius.md, flexDirection: "row", gap: 8, padding: 12 },
+  noticeDanger: { backgroundColor: donationColors.surfaceWhite, borderColor: shadcn.destructive, borderWidth: 1 },
+  noticeText: { ...typography.body, color: donationColors.deepNavy, flex: 1 },
   dangerText: { color: shadcn.destructive },
   loading: { alignItems: "center", flexDirection: "row", gap: 10 },
   feedback: { gap: 10 },

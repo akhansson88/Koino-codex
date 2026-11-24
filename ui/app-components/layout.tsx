@@ -23,6 +23,7 @@ export function AppScreen({
   scroll = true,
   scrollEventThrottle,
   scrollRef,
+  solidBackgroundColor,
   topInset = true,
 }: PropsWithChildren<{
   onContentSizeChange?: ComponentProps<typeof ScrollView>["onContentSizeChange"];
@@ -31,27 +32,32 @@ export function AppScreen({
   scroll?: boolean;
   scrollEventThrottle?: number;
   scrollRef?: Ref<ScrollView>;
+  solidBackgroundColor?: string;
   topInset?: boolean;
 }>) {
   const insets = useSafeAreaInsets();
+  const backgroundColor = solidBackgroundColor ?? colors.cream;
   const [ambientActive, setAmbientActive] = useState(true);
   useFocusEffect(useCallback(() => {
+    if (solidBackgroundColor) return;
     setAmbientActive(true);
     return () => setAmbientActive(false);
-  }, []));
+  }, [solidBackgroundColor]));
+
+  const ambient = solidBackgroundColor ? null : <AmbientBackground active={ambientActive} />;
 
   if (!scroll) {
     return (
-      <View style={{ backgroundColor: colors.cream, flex: 1, paddingTop: topInset ? insets.top : 0 }}>
-        <AmbientBackground active={ambientActive} />
+      <View style={{ backgroundColor, flex: 1, paddingTop: topInset ? insets.top : 0 }}>
+        {ambient}
         {children}
       </View>
     );
   }
 
   return (
-    <View style={{ backgroundColor: colors.cream, flex: 1 }}>
-      <AmbientBackground active={ambientActive} />
+    <View style={{ backgroundColor, flex: 1 }}>
+      {ambient}
       <ScrollView
         contentInsetAdjustmentBehavior="never"
         keyboardShouldPersistTaps="handled"

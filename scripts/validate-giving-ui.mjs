@@ -103,7 +103,7 @@ try {
   const entry = `
     export { default as GivingLayout } from "./app/giving/_layout";
     export { GivingFlowProvider } from "./features/giving/ui/flow-context";
-    export { GivingAmountScreen, GivingConfirmScreen } from "./features/giving/ui/selection-screens";
+    export { GivingIntroScreen, GivingAmountScreen, GivingConfirmScreen } from "./features/giving/ui/selection-screens";
     export { GivingPaymentScreen } from "./features/giving/ui/payment-screen";
     export { GivingHistoryScreen, GivingThanksScreen } from "./features/giving/ui/history-screens";
     export { refreshDevMode } from "@/state/store/firebase";
@@ -118,14 +118,31 @@ try {
       builder.onLoad({ filter: /.*/, namespace: "mock" }, args => ({ contents: mocks[args.path], loader: "tsx", resolveDir: process.cwd() }));
     } }],
   });
-  const { GivingLayout, GivingFlowProvider, GivingAmountScreen, GivingConfirmScreen, GivingPaymentScreen, GivingHistoryScreen, GivingThanksScreen, refreshDevMode } = require(outfile);
+  const { GivingLayout, GivingFlowProvider, GivingIntroScreen, GivingAmountScreen, GivingConfirmScreen, GivingPaymentScreen, GivingHistoryScreen, GivingThanksScreen, refreshDevMode } = require(outfile);
   const element = React.createElement;
   const wrapped = Screen => element(GivingFlowProvider, { key: fixture.user.uid, userId: fixture.user.uid }, element(Screen));
+  const brandedScreens = new Set();
   let tree;
-  const draw = Screen => act(async () => {
-    if (tree) tree.update(wrapped(Screen));
-    else tree = create(wrapped(Screen));
-  });
+  const draw = async Screen => {
+    await act(async () => {
+      if (tree) tree.update(wrapped(Screen));
+      else tree = create(wrapped(Screen));
+    });
+    const [frame] = tree.root.findAllByType("AppScreen");
+    if (!frame) return;
+    assert.equal(frame.props.solidBackgroundColor, "#FAF8F4");
+    const text = frame.findAllByType("Text");
+    const [title] = text.filter(node => node.props.accessibilityRole === "header");
+    assert.equal(title.props.style.color, "#0B1220");
+    assert.equal(title.props.style.fontFamily, "Montserrat_600SemiBold");
+    assert.ok(text.some(node => [node.props.style].flat(Infinity).some(style => style?.fontFamily === "Inter_400Regular")));
+    for (const card of frame.findAllByType("Card")) {
+      const [surface] = card.props.style;
+      assert.equal(surface.backgroundColor, "#FFFFFF");
+      assert.equal(surface.borderColor, "#E9E4DC");
+    }
+    brandedScreens.add(Screen);
+  };
   const findButton = (elementType, label) => tree.root.findAllByType(elementType).find(node => textContent(node) === label);
   const hasCopy = value => tree.root.findAllByType("Text").some(node => textContent(node) === value);
 
@@ -148,6 +165,17 @@ try {
       return json({ ...fixture.attempt, state: fixture.verification });
     }
     if (name === "portal") return json({ portalUrl: testPortalUrl });
+    if (name === "monthly-amount") {
+      if (fixture.failMonthlyResponse) {
+        fixture.failMonthlyResponse = false;
+        fixture.status = {
+          ...fixture.status,
+          subscription: { ...fixture.status.subscription, amountSek: body.amountSek, amountChangeVersion: "c".repeat(64) },
+        };
+        throw new TypeError("Confirmation response lost");
+      }
+      return json(fixture.status.subscription);
+    }
     throw new Error("Unexpected endpoint");
   };
 
@@ -161,6 +189,10 @@ try {
   refreshDevMode();
 
   delete process.env.EXPO_PUBLIC_KOINO_GIVING_ENABLED;
+  await draw(GivingIntroScreen);
+  assert.ok(hasCopy("Help KOINO grow"));
+  assert.ok(findButton("PrimaryButton", "Choose a gift"));
+  assert.ok(tree.root.findByType("GivingIllustration"));
   await draw(GivingAmountScreen);
   assert.equal(findButton("PrimaryButton", "Review gift").props.disabled, true);
   const choice = label => tree.root.findAllByType("Pressable").find(node => textContent(node) === label);
@@ -224,6 +256,45 @@ try {
   assert.ok(hasCopy("Partially refunded: SEK 25.50 · 23 Nov 2026"));
   await act(async () => findButton("SecondaryButton", "Open Stripe Billing Portal").props.onPress());
   assert.deepEqual(fixture.browser, [testCheckoutUrl, testPortalUrl]);
+  assert.equal(findButton("SecondaryButton", "Change monthly amount"), undefined);
+
+  const renewal = "2026-12-23T10:00:00.000Z";
+  const amountRequests = () => fixture.requests.filter(item => item.name === "monthly-amount");
+  fixture.status = { ...fixture.status,
+    subscription: { status: "active", amountSek: 147, nextPaymentAt: renewal, cancelAt: null, amountChangeVersion: "a".repeat(64) },
+  };
+  await setAppState("background");
+  await setAppState("active");
+  await act(async () => findButton("SecondaryButton", "Change monthly amount").props.onPress());
+  await act(async () => tree.root.findByType("TextInputField").props.onChangeText("149.9"));
+  assert.equal(findButton("PrimaryButton", "Review change").props.disabled, true);
+  await act(async () => tree.root.findByType("TextInputField").props.onChangeText("155"));
+  await act(async () => findButton("PrimaryButton", "Review change").props.onPress());
+  assert.ok(hasCopy("Change from SEK 147 to SEK 155 per month."));
+  assert.ok(hasCopy("No payment will be taken now. Your next monthly payment on 23 Dec 2026 will be SEK 155."));
+  assert.equal(amountRequests().length, 0);
+
+  fixture.status = { ...fixture.status, subscription: { ...fixture.status.subscription, amountChangeVersion: "b".repeat(64) } };
+  await setAppState("background");
+  await setAppState("active");
+  assert.equal(findButton("PrimaryButton", "Confirm SEK 155 per month").props.disabled, true);
+  assert.equal(amountRequests().length, 0);
+  await act(async () => findButton("SecondaryButton", "Edit amount").props.onPress());
+  await act(async () => findButton("PrimaryButton", "Review change").props.onPress());
+  fixture.failMonthlyResponse = true;
+  await act(async () => findButton("PrimaryButton", "Confirm SEK 155 per month").props.onPress());
+  assert.deepEqual(amountRequests()[0].body, {
+    requestId: amountRequests()[0].body.requestId,
+    amountSek: 155, expectedVersion: "b".repeat(64), confirmed: true,
+  });
+  assert.match(amountRequests()[0].body.requestId, /^[a-f0-9-]{36}$/);
+  assert.ok(hasCopy("We couldn’t verify the change. Retry to check the same request."));
+  await setAppState("background");
+  await setAppState("active");
+  await act(async () => findButton("PrimaryButton", "Try again").props.onPress());
+  assert.deepEqual(amountRequests()[1].body, amountRequests()[0].body);
+  assert.ok(hasCopy("Monthly gift updated to SEK 155."));
+
   fixture.status = { ...fixture.status, subscription: { ...fixture.status.subscription, status: "canceled" } };
   await setAppState("background");
   await setAppState("active");
@@ -257,8 +328,11 @@ try {
   assert.equal(fixture.requests.filter(item => item.name === "verify").at(-1).body.cancel, true);
   assert.ok(hasCopy("The payment was canceled. Your gift selection is still available."));
   assert.equal(fixture.stored.size, 0);
+  assert.deepEqual(brandedScreens, new Set([
+    GivingIntroScreen, GivingAmountScreen, GivingConfirmScreen, GivingPaymentScreen, GivingThanksScreen, GivingHistoryScreen,
+  ]));
   await act(async () => { tree.unmount(); });
-  console.log("Giving UI passed: Dev routing, bilingual screens, accessible choices, validation, draft preservation, staging payment recovery, verified confirmation, explicit cancellation, billing and account isolation.");
+  console.log("Giving UI passed: Dev routing, bilingual screens, accessible choices, validation, draft preservation, staging payment recovery, verified confirmation, explicit cancellation, reviewed monthly changes and retries, billing and account isolation.");
 } finally {
   globalThis.fetch = originalFetch;
   if (originalEnabled === undefined) delete process.env.EXPO_PUBLIC_KOINO_GIVING_ENABLED;

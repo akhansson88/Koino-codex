@@ -204,6 +204,41 @@ test("recent history preserves Stripe-confirmed refund amounts in minor SEK unit
   await assert.rejects(client.getGivingStatus("stage-token"), { code: "invalid_response" });
 });
 
+test("monthly amount changes require confirmation and use the same staging request on transport retry", async () => {
+  const change = {
+    requestId: attempt.attemptId, amountSek: 61, expectedVersion: "a".repeat(64), confirmed: true,
+  };
+  const subscription = {
+    status: "active", amountSek: 61, nextPaymentAt: "2026-12-23T10:00:00.000Z",
+    cancelAt: null, amountChangeVersion: "b".repeat(64),
+  };
+  const { client, requests } = fixture({ responses: [new TypeError("disconnected"), { body: subscription }] });
+  await assert.rejects(client.changeGivingMonthlyAmount("stage-token", { ...change, confirmed: false }), { code: "invalid_request" });
+  await assert.rejects(client.changeGivingMonthlyAmount("stage-token", { ...change, expectedVersion: "forged" }), { code: "invalid_request" });
+  await assert.rejects(client.changeGivingMonthlyAmount(null, change), { code: "unauthorized" });
+  assert.equal(requests.length, 0);
+  await assert.rejects(client.changeGivingMonthlyAmount("stage-token", change), { code: "network" });
+  assert.equal((await client.changeGivingMonthlyAmount("stage-token", change)).amountSek, 61);
+  assert.equal(requests.length, 2);
+  for (const request of requests) {
+    assert.equal(request.url, staging + "/monthly-amount");
+    assert.equal(request.options.headers.Authorization, "Bearer stage-token");
+    assert.deepEqual(JSON.parse(request.options.body), change);
+  }
+});
+
+test("monthly amount changes distinguish a stale review and reject an unrelated successful response", async () => {
+  const change = {
+    requestId: attempt.attemptId, amountSek: 61, expectedVersion: "a".repeat(64), confirmed: true,
+  };
+  const { client } = fixture({ responses: [
+    { status: 409, body: { code: "amount_change_stale" } },
+    { body: { status: "active", amountSek: 25, nextPaymentAt: "2026-12-23T10:00:00.000Z", cancelAt: null } },
+  ] });
+  await assert.rejects(client.changeGivingMonthlyAmount("stage-token", change), { code: "amount_change_stale" });
+  await assert.rejects(client.changeGivingMonthlyAmount("stage-token", change), { code: "invalid_response" });
+});
+
 test("pending attempt storage is account scoped and a stale completion cannot clear a newer attempt", async () => {
   const { client, store, saved } = fixture();
   const first = store.newGivingAttempt(50, "monthly");
