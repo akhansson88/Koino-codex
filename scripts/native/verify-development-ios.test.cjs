@@ -194,6 +194,17 @@ test('checks the built .app identifier, disabled updates, and native Firebase re
   assert.throws(() => verifyBuiltIos(bundle), /native GoogleService-Info.plist is present/);
 });
 
+test('requires Simulator platform metadata when a built app is selected for Simulator', t => {
+  const { bundle, infoPlist } = compiledFixture(t);
+  const verifyBuiltIos = loadArtifactVerifier(filename => path.basename(filename) === 'Info.plist' ? infoPlist : safeUpdates);
+  assert.throws(() => verifyBuiltIos(bundle, 'iphonesimulator'), /built Info.plist must identify the iphonesimulator platform/);
+  infoPlist.DTPlatformName = 'iphoneos';
+  assert.throws(() => verifyBuiltIos(bundle, 'iphonesimulator'), /built Info.plist must identify the iphonesimulator platform/);
+  assert.doesNotThrow(() => verifyBuiltIos(bundle));
+  infoPlist.DTPlatformName = 'iphonesimulator';
+  assert.doesNotThrow(() => verifyBuiltIos(bundle, 'iphonesimulator'));
+});
+
 test('refuses absent Dev URL schemes and case-insensitive Production or Emulator schemes', t => {
   const { bundle, infoPlist } = compiledFixture(t);
   const verifyBuiltIos = loadArtifactVerifier(filename => path.basename(filename) === 'Info.plist' ? infoPlist : safeUpdates);

@@ -30,17 +30,59 @@ storage, push, topic votes, external links and previews are disabled in Dev.
 
 After the staging configuration is approved, use a Mac with Node.js 20.19.4 or
 later, the locked npm dependencies, CocoaPods, and full Xcode 16.1 or later.
-Select full Xcode as the active developer directory. Xcode must support the connected iPhone's iOS
-version and provide `xcrun devicectl`. Pair and unlock the iPhone, enable
-Developer Mode, and put it on a network that can reach the Mac over IPv4.
-The iPhone must run iOS 17 or later.
+Select full Xcode as the active developer directory.
+
+#### iOS Simulator
+
+Use a Dev checkout and a booted iPhone Simulator running iOS 17 or later. List
+the booted simulators with `xcrun simctl list devices booted` and set `SIM_UDID`
+to the UUID of the one you want to use. If `ios/` already exists, verify it
+with `npm run ios:dev:verify` before reconciling it with prebuild. For example,
+the local KOINO iPhone 13 Pro on iOS 18.5 uses the following setup.
+
+```sh
+SIM_UDID=7552548F-BD58-422B-99FB-376690C32C30
+npm ci
+APP_VARIANT=development EXPO_NO_DOTENV=1 EXPO_OFFLINE=1 npx --no-install expo prebuild --platform ios --no-install
+node scripts/native/prepare-development-ios-simulator.cjs
+(cd ios && APP_VARIANT=development EXPO_NO_DOTENV=1 pod install --no-repo-update)
+npm run validate:development-client
+npm run ios:dev:verify
+npm run ios:dev -- --simulator "$SIM_UDID"
+```
+
+The preparation script supplies the missing sqlite-vec Simulator slice on Intel
+Macs. Repeat preparation and CocoaPods installation after reinstalling npm
+dependencies or regenerating the native project.
+
+The launcher verifies the Debug app and staging Metro manifest, installs KOINO
+Dev on the selected simulator, and opens it with a loopback Metro URL. Add
+`--build-only` to print the verified `.app` path and exit before installation
+or Metro. Once the app is installed, use this command for JavaScript and
+TypeScript edits with Fast Refresh.
+
+```sh
+npm run ios:dev -- --simulator "$SIM_UDID" --metro-only
+```
+
+The Metro-only command verifies the installed app and starts Metro on port
+8082. Stop the existing session before starting another. Rebuild when native
+code, native dependencies, or native app configuration changes. To capture a
+screenshot, run `xcrun simctl io "$SIM_UDID" screenshot /tmp/koino-dev.png`.
+
+#### Physical iPhone
+
+Xcode must support the connected iPhone's iOS version and provide
+`xcrun devicectl`. Pair and unlock the iPhone, enable Developer Mode, and put
+it on a network that can reach the Mac over IPv4. The iPhone must run iOS 17
+or later.
 
 Generate the iOS project in a checkout dedicated to Dev, with no existing
 `ios/` directory. This preserves other generated projects and local data.
 
 ```sh
 npm ci
-APP_VARIANT=development npx expo prebuild --platform ios
+APP_VARIANT=development EXPO_NO_DOTENV=1 npx expo prebuild --platform ios
 ```
 
 Set up local development signing in the generated Xcode workspace for

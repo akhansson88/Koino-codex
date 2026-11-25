@@ -13,6 +13,7 @@ const { verifyGeneratedIos, verifyBuiltIos } = require('./verify-development-ios
 
 const xcrun = '/usr/bin/xcrun';
 const iosMetroPort = 8082;
+const loopbackHost = '127.0.0.1';
 
 function isInside(directory, filename) {
   const relative = path.relative(directory, filename);
@@ -78,14 +79,36 @@ function verifyPhone(udid, scratch, options) {
   return hardware.udid;
 }
 
-function appFromBuildSettings(output, derivedData) {
+function verifySimulator(udid, options) {
+  const { devices } = JSON.parse(execFileSync(xcrun, ['simctl', 'list', 'devices', 'booted', '-j'], options));
+  const matches = Object.entries(devices ?? {}).flatMap(([runtime, entries]) => {
+    const version = /^com\.apple\.CoreSimulator\.SimRuntime\.iOS-(\d+)(?:-\d+)+$/.exec(runtime);
+    if (!version || Number(version[1]) < 17 || !Array.isArray(entries)) return [];
+    return entries.filter(device => device.udid?.toUpperCase() === udid.toUpperCase());
+  });
+  const [simulator] = matches;
+  if (matches.length !== 1 || simulator.state !== 'Booted' || simulator.isAvailable !== true ||
+      !simulator.deviceTypeIdentifier?.startsWith('com.apple.CoreSimulator.SimDeviceType.iPhone-')) {
+    throw new Error('Select a booted, available iPhone Simulator running iOS 17 or later.');
+  }
+  return simulator.udid;
+}
+
+function verifyInstalledSimulatorApp(udid, options) {
+  const artifact = execFileSync(xcrun, ['simctl', 'get_app_container', udid, developmentIosId, 'app'], options).trim();
+  if (!path.isAbsolute(artifact)) throw new Error('CoreSimulator did not report the installed KOINO Dev app path.');
+  verifyBuiltIos(artifact, 'iphonesimulator');
+}
+
+function appFromBuildSettings(output, derivedData, platform) {
   const rows = JSON.parse(output);
   const apps = Array.isArray(rows) ? rows.filter(row => row.buildSettings?.WRAPPER_EXTENSION === 'app') : [];
   const settings = apps[0]?.buildSettings;
   if (apps.length !== 1 || settings.PRODUCT_BUNDLE_IDENTIFIER !== developmentIosId ||
-      settings.CONFIGURATION !== 'Debug' || settings.PLATFORM_NAME !== 'iphoneos' ||
+      settings.CONFIGURATION !== 'Debug' || settings.PLATFORM_NAME !== platform ||
+      (platform === 'iphonesimulator' && settings.CODE_SIGNING_ALLOWED !== 'NO') ||
       settings.APP_VARIANT !== 'development') {
-    throw new Error('Effective Xcode settings must identify one KOINO Dev iPhone Debug app.');
+    throw new Error('Effective Xcode settings must identify one KOINO Dev Debug app for ' + platform + '.');
   }
   const { TARGET_BUILD_DIR: directory, FULL_PRODUCT_NAME: name } = settings;
   if (typeof directory !== 'string' || !path.isAbsolute(directory) ||
@@ -135,7 +158,7 @@ function ownsMetroPort(child, port) {
   return true;
 }
 
-async function verifyMetro(child, port, lanHost, root, hasStopped) {
+async function verifyMetro(child, port, host, root, hasStopped) {
   for (let attempt = 0; attempt < 60; attempt++) {
     if (hasStopped()) throw new Error('Dev Metro stopped before verification.');
     if (ownsMetroPort(child, port)) {
@@ -151,7 +174,7 @@ async function verifyMetro(child, port, lanHost, root, hasStopped) {
           manifest.runtimeVersion !== developmentRuntimeVersion ||
           manifest.extra?.expoGo?.developer?.projectRoot !== root ||
           manifest.extra?.expoGo?.packagerOpts?.dev !== true ||
-          launchAsset.origin !== 'http://' + lanHost + ':' + port || launchAsset.username || launchAsset.password ||
+          launchAsset.origin !== 'http://' + host + ':' + port || launchAsset.username || launchAsset.password ||
           launchAsset.searchParams.get('platform') !== 'ios' || launchAsset.searchParams.get('dev') !== 'true' ||
           hasStopped() || !ownsMetroPort(child, port)) {
         throw new Error('Metro did not serve the expected KOINO Dev iOS manifest.');
@@ -163,19 +186,26 @@ async function verifyMetro(child, port, lanHost, root, hasStopped) {
   throw new Error('Timed out waiting for the new KOINO Dev Metro process.');
 }
 
-async function startMetro(root, options, port, install) {
+function lanMetroHost() {
   const interfaces = os.networkInterfaces();
   const lan = [interfaces.en0 ?? [], ...Object.values(interfaces)].flat()
     .find(address => address.family === 'IPv4' && !address.internal && !address.address.startsWith('169.254.'));
   if (!lan) throw new Error('Connect the Mac and iPhone to a reachable local IPv4 network.');
+  return lan.address;
+}
+
+async function startMetro(root, options, port, simulator, onReady) {
+  const host = simulator ? loopbackHost : lanMetroHost();
+  const url = 'http://' + host + ':' + port;
   const env = {
     ...options.env, EXPO_OFFLINE: '1', EXPO_NO_DOTENV: '1',
-    EXPO_PACKAGER_PROXY_URL: '', REACT_NATIVE_PACKAGER_HOSTNAME: lan.address,
+    EXPO_PACKAGER_PROXY_URL: '', REACT_NATIVE_PACKAGER_HOSTNAME: host,
   };
   // Expo disables Metro watching and Fast Refresh when CI is set.
   delete env.CI;
   const child = spawn(process.execPath, [
-    require.resolve('expo/bin/cli'), 'start', '--dev-client', '--lan', '--scheme', developmentScheme, '--port', String(port),
+    require.resolve('expo/bin/cli'), 'start', '--dev-client', simulator ? '--localhost' : '--lan',
+    '--scheme', developmentScheme, '--port', String(port),
   ], { ...options, env, stdio: 'inherit' });
   let result;
   const completed = new Promise(resolve => {
@@ -191,10 +221,11 @@ async function startMetro(root, options, port, install) {
   process.on('SIGTERM', stop);
   try {
     const hasStopped = () => stopping || result !== undefined || child.exitCode !== null || child.signalCode !== null;
-    await verifyMetro(child, port, lan.address, root, hasStopped);
+    await verifyMetro(child, port, host, root, hasStopped);
     if (hasStopped()) throw new Error('Dev Metro stopped after verification.');
-    install?.();
-    console.log('Open your verified KOINO Dev install and enter http://' + lan.address + ':' + port + ' in the Dev Client.');
+    onReady?.(url);
+    console.log(simulator ? 'Verified KOINO Dev Simulator Metro at ' + url + '.' :
+      'Open your verified KOINO Dev install and enter ' + url + ' in the Dev Client.');
     await completed;
     if (result.error) throw result.error;
     if (!stopping && result.code !== 0) throw new Error('Dev Metro exited (' + (result.code ?? result.signal) + ').');
@@ -205,14 +236,22 @@ async function startMetro(root, options, port, install) {
   }
 }
 
+function launchSimulatorApp(udid, metroUrl, options) {
+  // Expo Dev Launcher reads --initialUrl before using any saved Metro URL.
+  run(['simctl', 'launch', '--terminate-running-process', udid, developmentIosId, '--initialUrl', metroUrl], options);
+}
+
 async function main() {
   const [flag, requestedDevice, mode, ...extra] = process.argv.slice(2);
   if (process.platform !== 'darwin') throw new Error('KOINO iOS Dev requires macOS with Xcode.');
-  const metroOnly = flag === '--metro-only' && requestedDevice === undefined;
-  const buildForDevice = flag === '--device' && /^(?:[a-f0-9]{8}-[a-f0-9]{16}|[a-f0-9]{40})$/i.test(requestedDevice ?? '') &&
+  const phoneMetroOnly = flag === '--metro-only' && requestedDevice === undefined;
+  const phone = flag === '--device' && /^(?:[a-f0-9]{8}-[a-f0-9]{16}|[a-f0-9]{40})$/i.test(requestedDevice ?? '') &&
     (mode === undefined || mode === '--build-only') && extra.length === 0;
-  if (!metroOnly && !buildForDevice) {
-    throw new Error('Usage: npm run ios:dev -- --device <iPhone UDID> [--build-only] or npm run ios:dev -- --metro-only');
+  const simulator = flag === '--simulator' && /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(requestedDevice ?? '') &&
+    (mode === undefined || mode === '--build-only' || mode === '--metro-only') && extra.length === 0;
+  if (!phoneMetroOnly && !phone && !simulator) {
+    throw new Error('Usage: npm run ios:dev -- --device <iPhone UDID> [--build-only], --metro-only, ' +
+      'or --simulator <Simulator UDID> [--build-only|--metro-only]');
   }
 
   requireStagingFirebaseConfig();
@@ -224,11 +263,14 @@ async function main() {
       RCT_NO_LAUNCH_PACKAGER: 'true', SKIP_BUNDLING: '1',
     },
   };
-  if (metroOnly) {
+  const simulatorUdid = simulator ? verifySimulator(requestedDevice, options) : undefined;
+  if (phoneMetroOnly || mode === '--metro-only') {
     if (metroListenerPids(iosMetroPort).size) {
       throw new Error('Metro port ' + iosMetroPort + ' is already in use. Stop the existing listener before starting KOINO Dev Metro.');
     }
-    await startMetro(root, options, iosMetroPort);
+    if (simulator) verifyInstalledSimulatorApp(simulatorUdid, options);
+    await startMetro(root, options, iosMetroPort, simulator,
+      simulator ? url => launchSimulatorApp(simulatorUdid, url, options) : undefined);
     return;
   }
 
@@ -237,28 +279,36 @@ async function main() {
   const derivedData = path.join(scratch, 'DerivedData');
   let keepArtifact = false;
   try {
-    const udid = verifyPhone(requestedDevice, scratch, options);
+    const udid = simulator ? simulatorUdid : verifyPhone(requestedDevice, scratch, options);
+    const platform = simulator ? 'iphonesimulator' : 'iphoneos';
     const build = [
       'xcodebuild', '-workspace', workspace, '-scheme', scheme, '-configuration', 'Debug',
-      '-destination', 'id=' + udid, '-derivedDataPath', derivedData, 'APP_VARIANT=development',
+      '-destination', (simulator ? 'platform=iOS Simulator,' : '') + 'id=' + udid,
+      '-derivedDataPath', derivedData, 'APP_VARIANT=development',
+      ...(simulator ? ['-sdk', platform, 'CODE_SIGNING_ALLOWED=NO'] : []),
     ];
     const artifact = appFromBuildSettings(
       execFileSync(xcrun, [...build, '-showBuildSettings', '-json'], { ...options, maxBuffer: 8 * 1024 * 1024 }),
-      derivedData,
+      derivedData, platform,
     );
     run([...build, 'build'], options);
     const realArtifact = fs.realpathSync(artifact);
     if (realArtifact !== artifact || !isInside(derivedData, realArtifact)) {
       throw new Error('The built .app does not resolve to the verified DerivedData output path.');
     }
-    verifyBuiltIos(realArtifact);
+    verifyBuiltIos(realArtifact, simulator ? platform : undefined);
     console.log('Verified iOS Dev artifact: ' + realArtifact);
     if (mode === '--build-only') {
       keepArtifact = true;
       return;
     }
-    await startMetro(root, options, await availablePort(), () => {
-      run(['devicectl', 'device', 'install', 'app', '--device', udid, realArtifact], options);
+    await startMetro(root, options, await availablePort(), simulator, url => {
+      if (simulator) {
+        run(['simctl', 'install', udid, realArtifact], options);
+        launchSimulatorApp(udid, url, options);
+      } else {
+        run(['devicectl', 'device', 'install', 'app', '--device', udid, realArtifact], options);
+      }
     });
   } finally {
     if (!keepArtifact) fs.rmSync(scratch, { recursive: true, force: true });

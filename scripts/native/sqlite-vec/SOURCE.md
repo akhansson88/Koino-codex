@@ -1,4 +1,4 @@
-# sqlite-vec Android source
+# sqlite-vec native source
 
 The C implementation and generated header are unmodified files from the
 [v0.1.7-alpha.2 release amalgamation](https://github.com/asg017/sqlite-vec/releases/download/v0.1.7-alpha.2/sqlite-vec-0.1.7-alpha.2-amalgamation.zip).
@@ -16,3 +16,8 @@ extension API vtable; it does not link a second SQLite engine.
 source for every ABI selected by Gradle. It replaces the package's precompiled
 4 KB-aligned Android extension with a 16 KB-aligned `vec.so`. Android builds
 require the normal SDK/NDK; running npm install for iOS requires neither.
+
+`scripts/native/prepare-development-ios-simulator.cjs` uses the same extension
+source to supply the missing `x86_64` slice for the iOS Simulator on Intel.
+The script combines it with Expo's existing `arm64` simulator binary. CocoaPods
+then uses the combined simulator slice and the original iPhone slice.

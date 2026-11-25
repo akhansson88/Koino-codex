@@ -101,13 +101,16 @@ function verifyEmbeddedConfig(appDirectory, bundleId) {
   if (!validateDevelopmentConfig(config, bundleId)) reject('embedded Expo configuration must identify KOINO Dev.');
 }
 
-function verifyBuiltIos(appDirectory) {
+function verifyBuiltIos(appDirectory, platform) {
   if (path.extname(appDirectory) !== '.app' || !fs.lstatSync(appDirectory).isDirectory()) {
     reject('supply the path to the built .app directory.');
   }
   verifyNoGoogleServicesPlist(appDirectory);
   const infoPlist = readBuiltPlist(path.join(appDirectory, 'Info.plist'));
   verifyBundleId(infoPlist?.CFBundleIdentifier, 'built Info.plist bundle ID');
+  if (platform && infoPlist.DTPlatformName !== platform) {
+    reject('built Info.plist must identify the ' + platform + ' platform.');
+  }
   verifySchemes(infoPlist, 'built Info.plist');
   verifyMetroAccess(infoPlist, 'built Info.plist');
   verifyUpdates(readBuiltPlist(path.join(appDirectory, 'Expo.plist')), 'built Expo.plist');

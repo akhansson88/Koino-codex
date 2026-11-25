@@ -8,6 +8,7 @@ const vm = require('node:vm');
 
 const root = '/checkout';
 const device = '00008110-001234560123401E';
+const simulator = '7552548F-BD58-422B-99FB-376690C32C30';
 const devBundleId = 'com.akhansson.koino.dev';
 const devRuntime = '2.1.0-development';
 const devScheme = 'koino-dev';
@@ -16,8 +17,11 @@ const temp = path.join('/private' + tempAlias, 'koino-ios-dev-test');
 const workspace = 'KOINODev.xcworkspace';
 const port = 49800;
 const lanHost = '192.168.1.16';
+const loopbackHost = '127.0.0.1';
 const productName = 'KOINODev.app';
 const products = path.join('Build', 'Products', 'Debug-iphoneos');
+const simulatorProducts = path.join('Build', 'Products', 'Debug-iphonesimulator');
+const installedApp = '/simulator/containers/KOINODev.app';
 const expectedArtifact = path.join(temp, 'DerivedData', products, productName);
 const aliasedProductsDirectory = path.join(tempAlias, path.basename(temp), 'DerivedData', products);
 const filename = nativePath.join(__dirname, 'run-development-ios.cjs');
@@ -32,24 +36,34 @@ async function launch({
   generatedError,
   xcodeEnvironment = 'export NODE_BINARY=/usr/bin/node',
   builtError,
+  installedError,
   bundleId = devBundleId,
-  buildPlatform = 'iphoneos',
+  buildPlatform = args[0] === '--simulator' ? 'iphonesimulator' : 'iphoneos',
+  signingAllowed = buildPlatform === 'iphonesimulator' ? 'NO' : 'YES',
   buildVariant = 'development',
   deviceModel = 'iPhone17,1',
+  simulatorState = 'Booted',
+  simulatorAvailable = true,
+  simulatorUdid = simulator,
+  simulatorDeviceType = 'com.apple.CoreSimulator.SimDeviceType.iPhone-13-Pro',
+  simulatorRuntime = 'com.apple.CoreSimulator.SimRuntime.iOS-18-5',
+  lanAvailable = true,
   productsDirectory,
   existingArtifact = false,
-  resolvedArtifact = expectedArtifact,
-  listenerPids = args[0] === '--metro-only' ? ['', '42\n'] : ['42\n'],
+  resolvedArtifact,
+  listenerPids = args.includes('--metro-only') ? ['', '42\n'] : ['42\n'],
   manifestConfig = config,
   manifestRoot = root,
   manifestRuntime = devRuntime,
   manifestDevelopment = true,
-  manifestHost = lanHost,
-  manifestPort = args[0] === '--metro-only' ? 8082 : port,
+  manifestHost = args[0] === '--simulator' ? loopbackHost : lanHost,
+  manifestPort = args.includes('--metro-only') ? 8082 : port,
 } = {}) {
   const calls = [];
   const errors = [];
-  const metroOnly = args[0] === '--metro-only';
+  const metroOnly = args.includes('--metro-only');
+  const usesSimulator = args[0] === '--simulator';
+  const buildProducts = usesSimulator ? simulatorProducts : products;
   const fileContents = new Map([[path.join(root, 'ios', '.xcode.env'), xcodeEnvironment]]);
   let builtArtifact;
   const metro = Object.assign(new EventEmitter(), { exitCode: null, signalCode: null, pid: 42 });
@@ -79,6 +93,10 @@ async function launch({
     deviceProperties: { name: 'Fixture iPhone', osVersionNumber: '18.2', developerModeStatus: 'enabled' },
     connectionProperties: { pairingState: 'paired', tunnelState: 'connected' },
   }] } };
+  const simulators = { devices: { [simulatorRuntime]: [{
+    udid: simulatorUdid, state: simulatorState, isAvailable: simulatorAvailable,
+    deviceTypeIdentifier: simulatorDeviceType,
+  }] } };
   const fileSystem = {
     existsSync: filename => filename === builtArtifact || filename.endsWith('.xcworkspace') ||
       fileContents.has(filename) || (existingArtifact && filename === expectedArtifact),
@@ -87,7 +105,7 @@ async function launch({
     mkdtempSync: () => temp,
     realpathSync: value => {
       if (value === tempAlias) return path.dirname(temp);
-      if (value === builtArtifact) return resolvedArtifact;
+      if (value === builtArtifact) return resolvedArtifact ?? path.join(temp, 'DerivedData', buildProducts, productName);
       return value;
     },
     readFileSync: filename => {
@@ -124,25 +142,37 @@ async function launch({
           PRODUCT_TYPE: 'com.apple.product-type.application',
           CONFIGURATION: 'Debug',
           APP_VARIANT: buildVariant,
-          SDK_NAME: 'iphoneos18.2',
+          SDK_NAME: buildPlatform + '18.5',
           SUPPORTED_PLATFORMS: 'iphoneos iphonesimulator',
+          CODE_SIGNING_ALLOWED: signingAllowed,
           INFOPLIST_FILE: 'KOINODev/Info.plist',
           PRODUCT_BUNDLE_IDENTIFIER: bundleId,
           PLATFORM_NAME: buildPlatform,
-          TARGET_BUILD_DIR: productsDirectory || path.join(derivedData, products),
+          TARGET_BUILD_DIR: productsDirectory || path.join(derivedData, buildProducts),
           FULL_PRODUCT_NAME: productName,
           WRAPPER_EXTENSION: 'app',
         },
       }]);
     } else if (params.includes('list') && params.includes('devices')) {
-      step = 'devices';
-      fileContents.set(params[params.indexOf('--json-output') + 1], JSON.stringify(devices));
+      if (params[0] === 'simctl') {
+        step = 'simulators';
+        stdout = JSON.stringify(simulators);
+      } else {
+        step = 'devices';
+        fileContents.set(params[params.indexOf('--json-output') + 1], JSON.stringify(devices));
+      }
     } else if (params.includes('install')) {
       step = 'install';
+      if (params[0] === 'devicectl') queueMicrotask(closeMetro);
+    } else if (params.includes('get_app_container')) {
+      step = 'installed app';
+      stdout = installedApp + '\n';
+    } else if (params[0] === 'simctl' && params[1] === 'launch') {
+      step = 'launch app';
       queueMicrotask(closeMetro);
     } else if (params.includes('build')) {
       step = 'build';
-      builtArtifact = path.join(derivedData, products, productName);
+      builtArtifact = path.join(derivedData, buildProducts, productName);
     } else {
       assert.fail('Unexpected subprocess: ' + command + ' ' + params.join(' '));
     }
@@ -155,7 +185,7 @@ async function launch({
     'node:path': path,
     'node:os': {
       tmpdir: () => tempAlias,
-      networkInterfaces: () => ({ en0: [{ address: lanHost, family: 'IPv4', internal: false }] }),
+      networkInterfaces: () => lanAvailable ? { en0: [{ address: lanHost, family: 'IPv4', internal: false }] } : {},
     },
     'node:net': { createServer: () => {
       const server = new EventEmitter();
@@ -198,8 +228,9 @@ async function launch({
         calls.push({ step: 'verify source' });
         if (generatedError) throw new Error(generatedError);
       },
-      verifyBuiltIos(artifact) {
-        calls.push({ step: 'verify artifact', artifact });
+      verifyBuiltIos(artifact, platform) {
+        calls.push({ step: 'verify artifact', artifact, platform });
+        if (artifact === installedApp && installedError) throw new Error(installedError);
         if (builtError) throw new Error(builtError);
       },
     },
@@ -223,7 +254,7 @@ async function launch({
       log(message) {
         if (message.startsWith('Open your verified KOINO Dev install')) {
           calls.push({ step: 'metro ready', message });
-          if (metroOnly) queueMicrotask(closeMetro);
+          if (metroOnly && !usesSimulator) queueMicrotask(closeMetro);
         }
       },
       error: value => errors.push(value),
@@ -248,6 +279,9 @@ test('refuses unsupported platforms and missing device selection before subproce
     { platform: 'win32' },
     { args: [] },
     { args: ['--device', '--help'] },
+    { args: ['--device', simulator] },
+    { args: ['--simulator', device] },
+    { args: ['--simulator', simulator, '--build-only', '--metro-only'] },
     { args: ['--metro-only', '--build-only'] },
   ]) {
     const result = await launch(options);
@@ -326,6 +360,7 @@ test('builds with isolated settings, verifies the exact artifact and starts Dev 
   assert.ok(build.params.some(value => value === 'id=' + device || value.endsWith(',id=' + device)));
   assert.ok(build.params.includes('APP_VARIANT=development'));
   assert.ok(!build.params.includes('-allowProvisioningUpdates'));
+  assert.ok(!build.params.includes('CODE_SIGNING_ALLOWED=NO'));
   const artifact = result.calls.find(call => call.step === 'verify artifact').artifact;
   assert.ok(artifact.startsWith(result.derivedData + '/'));
   const metro = result.calls.find(call => call.step === 'start metro');
@@ -413,4 +448,112 @@ test('rejects an app that resolves to a different path within DerivedData after 
   assert.ok(steps(result).includes('build'));
   assert.ok(!steps(result).includes('verify artifact'));
   assert.ok(!steps(result).includes('install'));
+});
+
+test('refuses an unavailable, non-booted, unselected or unsupported simulator', async () => {
+  for (const options of [
+    { simulatorAvailable: false },
+    { simulatorState: 'Shutdown' },
+    { simulatorUdid: 'AAAAAAAA-BBBB-CCCC-DDDD-EEEEEEEEEEEE' },
+    { simulatorDeviceType: 'com.apple.CoreSimulator.SimDeviceType.iPad-Pro-11-inch' },
+    { simulatorRuntime: 'com.apple.CoreSimulator.SimRuntime.iOS-16-4' },
+  ]) {
+    const result = await launch({ args: ['--simulator', simulator], ...options });
+    assert.equal(result.exitCode, 1);
+    assert.ok(steps(result).includes('simulators'));
+    for (const step of ['devices', 'settings', 'build', 'start metro', 'install', 'launch app']) {
+      assert.ok(!steps(result).includes(step), step);
+    }
+  }
+});
+
+test('rejects mismatched simulator build settings and never installs an unsafe artifact', async () => {
+  for (const options of [
+    { buildPlatform: 'iphoneos' },
+    { signingAllowed: 'YES' },
+    { builtError: 'Wrong artifact platform or isolation metadata.' },
+  ]) {
+    const result = await launch({ args: ['--simulator', simulator], ...options });
+    assert.equal(result.exitCode, 1);
+    assert.ok(steps(result).includes('settings'));
+    assert.equal(steps(result).includes('build'), Boolean(options.builtError));
+    assert.ok(!steps(result).includes('start metro'));
+    assert.ok(!steps(result).includes('install'));
+    assert.ok(!steps(result).includes('launch app'));
+  }
+});
+
+test('installs the verified simulator Debug app and opens its Dev Client after checking loopback Metro', async () => {
+  const result = await launch({ args: ['--simulator', simulator.toLowerCase()], lanAvailable: false });
+  assert.equal(result.exitCode, undefined, result.errors.join('\n'));
+  const build = result.calls.find(call => call.step === 'build');
+  assert.ok(build.params.includes('platform=iOS Simulator,id=' + simulator));
+  assert.equal(build.params[build.params.indexOf('-sdk') + 1], 'iphonesimulator');
+  assert.ok(build.params.includes('CODE_SIGNING_ALLOWED=NO'));
+  assert.ok(build.params.includes('APP_VARIANT=development'));
+  assert.deepEqual(result.calls.find(call => call.step === 'simulators').params, ['simctl', 'list', 'devices', 'booted', '-j']);
+  assert.ok(!steps(result).includes('devices'));
+  const verify = result.calls.find(call => call.step === 'verify artifact');
+  assert.equal(verify.artifact, path.join(temp, 'DerivedData', simulatorProducts, productName));
+  assert.equal(verify.platform, 'iphonesimulator');
+  const metro = result.calls.find(call => call.step === 'start metro');
+  assert.ok(metro.params.includes('--localhost'));
+  assert.ok(!metro.params.includes('--lan'));
+  assert.equal(metro.options.env.APP_VARIANT, 'development');
+  assert.equal(metro.options.env.EXPO_OFFLINE, '1');
+  assert.equal(Object.hasOwn(metro.options.env, 'CI'), false);
+  assert.deepEqual(result.calls.find(call => call.step === 'install').params, ['simctl', 'install', simulator, verify.artifact]);
+  assert.ok(steps(result).indexOf('verify artifact') < steps(result).indexOf('start metro'));
+  assert.ok(steps(result).indexOf('manifest') < steps(result).indexOf('install'));
+  assert.ok(steps(result).indexOf('install') < steps(result).indexOf('launch app'));
+  assertSimulatorLaunch(result, port);
+});
+
+function assertSimulatorLaunch(result, expectedPort) {
+  const command = result.calls.find(call => call.step === 'launch app').params;
+  assert.deepEqual(command, [
+    'simctl', 'launch', '--terminate-running-process', simulator, devBundleId,
+    '--initialUrl', 'http://' + loopbackHost + ':' + expectedPort,
+  ]);
+}
+
+test('validates the app already installed on the requested simulator before starting Metro-only', async () => {
+  const result = await launch({ args: ['--simulator', simulator, '--metro-only'], generatedError: 'No generated workspace' });
+  assert.equal(result.exitCode, undefined, result.errors.join('\n'));
+  const container = result.calls.find(call => call.step === 'installed app');
+  assert.deepEqual(container.params, ['simctl', 'get_app_container', simulator, devBundleId, 'app']);
+  const verify = result.calls.find(call => call.step === 'verify artifact');
+  assert.equal(verify.artifact, installedApp);
+  assert.equal(verify.platform, 'iphonesimulator');
+  assert.ok(steps(result).indexOf('verify artifact') < steps(result).indexOf('start metro'));
+  assert.ok(steps(result).indexOf('manifest') < steps(result).indexOf('launch app'));
+  for (const step of ['verify source', 'settings', 'build', 'install']) {
+    assert.ok(!steps(result).includes(step), step);
+  }
+  assertSimulatorLaunch(result, 8082);
+});
+
+test('does not open the simulator app with an unsafe installed artifact or a non-loopback manifest', async () => {
+  const unverifiedApp = await launch({
+    args: ['--simulator', simulator, '--metro-only'], installedError: 'Wrong installed app or isolation metadata.',
+  });
+  assert.equal(unverifiedApp.exitCode, 1);
+  assert.ok(steps(unverifiedApp).includes('installed app'));
+  assert.ok(!steps(unverifiedApp).includes('start metro'));
+  assert.ok(!steps(unverifiedApp).includes('launch app'));
+
+  const lanManifest = await launch({ args: ['--simulator', simulator], manifestHost: lanHost });
+  assert.equal(lanManifest.exitCode, 1);
+  assert.match(lanManifest.errors.join('\n'), /expected KOINO Dev iOS manifest/);
+  assert.ok(!steps(lanManifest).includes('install'));
+  assert.ok(!steps(lanManifest).includes('launch app'));
+});
+
+test('simulator build-only verifies the simulator artifact and exits before serving Metro', async () => {
+  const result = await launch({ args: ['--simulator', simulator, '--build-only'], lanAvailable: false });
+  assert.equal(result.exitCode, undefined, result.errors.join('\n'));
+  assert.equal(result.calls.find(call => call.step === 'verify artifact').platform, 'iphonesimulator');
+  for (const step of ['start metro', 'install', 'launch app']) {
+    assert.ok(!steps(result).includes(step), step);
+  }
 });
