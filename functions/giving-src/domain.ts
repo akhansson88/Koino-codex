@@ -10,7 +10,7 @@ export type Frequency = "one_time" | "monthly";
 export type AttemptState = "pending" | "paid" | "failed" | "canceled" | "refunded";
 export type AttemptInput = { attemptId: string; amountSek: number; frequency: Frequency };
 export type AttemptResult = AttemptInput & { state: AttemptState };
-export type Attempt = AttemptResult & { reservedAt: number; creationStarted?: true; sessionId?: string };
+export type Attempt = AttemptResult & { reservedAt: number; creationStarted?: true; sessionId?: string; monthlyProduct?: string };
 export type MonthlyAmountInput = { requestId: string; amountSek: number; expectedVersion: string };
 export type Subscription = {
   status: "active" | "failed" | "canceled" | "pending";

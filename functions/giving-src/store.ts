@@ -4,7 +4,7 @@ import { type Attempt, type AttemptInput, type AttemptState, type MonthlyAmountI
 
 export type CustomerRecord = { reservationId: string; reservedAt: number; stripeId?: string };
 export type Observation = { eventId: string; type: string; objectId: string; receivedAt: number };
-export type MonthlyAmountChange = MonthlyAmountInput & { reservedAt: number; started?: true; applied?: true };
+export type MonthlyAmountChange = MonthlyAmountInput & { reservedAt: number; started?: true; applied?: true; monthlyProduct?: string };
 export type Donor = {
   customer?: CustomerRecord;
   activeAttempt?: string;
@@ -55,11 +55,11 @@ export async function reserveCustomer(store: DonorStore, donorId: string, now: n
   return donor.customer;
 }
 
-export async function markCheckoutStarted(store: DonorStore, donorId: string, attemptId: string) {
+export async function markCheckoutStarted(store: DonorStore, donorId: string, attemptId: string, monthlyProduct?: string) {
   const donor = await store.change(donorId, current => {
     const attempt = current.attempts?.[attemptId];
     if (!attempt || attempt.state !== "pending" || attempt.creationStarted || current.activeAttempt !== attemptId) return undefined;
-    return { ...current, attempts: { ...current.attempts, [attemptId]: { ...attempt, creationStarted: true } } };
+    return { ...current, attempts: { ...current.attempts, [attemptId]: { ...attempt, creationStarted: true, ...(monthlyProduct ? { monthlyProduct } : {}) } } };
   });
   const attempt = donor.attempts?.[attemptId];
   if (!attempt) unavailable();
@@ -156,14 +156,15 @@ export async function releaseUnstartedMonthlyAmount(store: DonorStore, donorId: 
   });
 }
 
-export async function markMonthlyAmountStarted(store: DonorStore, donorId: string, change: MonthlyAmountChange) {
+export async function markMonthlyAmountStarted(store: DonorStore, donorId: string, change: MonthlyAmountChange, monthlyProduct: string) {
   const donor = await store.change(donorId, current => {
     const existing = current.monthlyAmountChange;
-    if (existing?.requestId !== change.requestId || existing.started || existing.applied) return undefined;
-    return { ...current, monthlyAmountChange: { ...existing, started: true } };
+    if (existing?.requestId !== change.requestId || existing.monthlyProduct || existing.applied) return undefined;
+    return { ...current, monthlyAmountChange: { ...existing, started: true, monthlyProduct } };
   });
   const existing = donor.monthlyAmountChange;
   if (existing?.requestId !== change.requestId || existing.applied || !existing.started) {
     throw new GivingError("amount_change_stale", 409);
   }
+  if (existing.monthlyProduct !== monthlyProduct) unavailable();
 }

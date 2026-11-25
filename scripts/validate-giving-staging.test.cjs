@@ -11,6 +11,7 @@ const stage = {
   GCLOUD_PROJECT: "koino-staging",
   GIVING_STAGING_ORIGIN: "https://europe-west1-koino-staging.cloudfunctions.net/giving",
   GIVING_STRIPE_SANDBOX_ACCOUNT: "acct_fixture",
+  GIVING_STRIPE_MONTHLY_PRODUCT: "prod_Fixture",
   GIVING_RECIPIENT_NAME: "KOINO Sandbox",
 };
 
@@ -26,6 +27,9 @@ test("Giving deployment guard requires the exact staging project, origin and san
     [{ GIVING_STAGING_ORIGIN: "https://koino-community.netlify.app" }, /staging HTTPS base URL/],
     [{ GIVING_STAGING_ORIGIN: "https://europe-west1-koino-staging.cloudfunctions.net" }, /staging HTTPS base URL/],
     [{ GIVING_STRIPE_SANDBOX_ACCOUNT: "" }, /GIVING_STRIPE_SANDBOX_ACCOUNT/],
+    [{ GIVING_STRIPE_MONTHLY_PRODUCT: "" }, /GIVING_STRIPE_MONTHLY_PRODUCT/],
+    [{ GIVING_STRIPE_MONTHLY_PRODUCT: "price_Wrong" }, /GIVING_STRIPE_MONTHLY_PRODUCT/],
+    [{ GIVING_STRIPE_MONTHLY_PRODUCT: "prod_Fixture\nEXTRA=value" }, /GIVING_STRIPE_MONTHLY_PRODUCT/],
     [{ GIVING_RECIPIENT_NAME: "KOINO\nSECOND_KEY=fixture" }, /GIVING_RECIPIENT_NAME/],
   ];
   for (const [env, error] of overrides) {

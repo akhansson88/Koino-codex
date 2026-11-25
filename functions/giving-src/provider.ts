@@ -121,7 +121,7 @@ export function monthlyAmountCandidate(subscription: Stripe.Subscription, now: n
       typeof price.unit_amount !== "number" || !isAmountSek(price.unit_amount / 100)) return null;
   const version = hashId(JSON.stringify([subscription.id, item.id, price.id, price.unit_amount,
     subscription.billing_cycle_anchor, item.current_period_start, item.current_period_end, subscription.metadata.koino_monthly_change ?? null]));
-  return { item, productId, version };
+  return { item, version };
 }
 
 export function subscriptionSummary(subscription: Stripe.Subscription): Subscription {

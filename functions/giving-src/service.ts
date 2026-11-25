@@ -9,7 +9,7 @@ import {
   recordAttempt, recordObservation, releaseUnstartedMonthlyAmount, rememberCustomer, reserveAttempt, reserveCustomer, reserveMonthlyAmount, sameMonthlyAmount,
 } from "./store";
 
-type Options = { stripe: Stripe; store: DonorStore; origin: string; recipientName: string; now?: () => number };
+type Options = { stripe: Stripe; store: DonorStore; origin: string; recipientName: string; monthlyProduct: string; now?: () => number };
 
 function monthlyAmountMarker(donorId: string, input: MonthlyAmountInput) {
   return hashId(JSON.stringify([donorId, input.requestId, input.expectedVersion, input.amountSek]));
@@ -123,7 +123,7 @@ export class GivingService {
       }
     }
 
-    const started = await markCheckoutStarted(this.store, donorId, attempt.attemptId);
+    const started = await markCheckoutStarted(this.store, donorId, attempt.attemptId, monthly ? this.options.monthlyProduct : undefined);
     if (started.state !== "pending") return { attemptId: attempt.attemptId, checkoutUrl: null };
     if (started.sessionId) {
       const { checkoutUrl } = await this.refresh(donorId, customer.id, started);
@@ -139,7 +139,10 @@ export class GivingService {
       integration_identifier: "koino-giving-sandbox-yrmflpla",
       line_items: [{ quantity: 1, price_data: {
         currency: "sek", unit_amount: attempt.amountSek * 100,
-        product_data: { name: monthly ? "KOINO Monthly Giving / Månadsgåva" : "KOINO Giving / Gåva" },
+        // A legacy unresolved reservation can only retry with its original parameters.
+        ...(started.monthlyProduct ? { product: started.monthlyProduct } : {
+          product_data: { name: monthly ? "KOINO Monthly Giving / Månadsgåva" : "KOINO Giving / Gåva" },
+        }),
         ...(monthly ? { recurring: { interval: "month" } } : {}),
       } }],
       metadata,
@@ -231,7 +234,8 @@ export class GivingService {
       throw new GivingError("amount_change_stale", 409);
     }
     stableIdTime(this.now(), change.reservedAt);
-    await markMonthlyAmountStarted(this.store, donorId, change);
+    const monthlyProduct = this.options.monthlyProduct;
+    await markMonthlyAmountStarted(this.store, donorId, change, monthlyProduct);
 
     const marker = monthlyAmountMarker(donorId, change);
     const updated = await this.stripe.subscriptions.update(current.id, {
@@ -240,7 +244,7 @@ export class GivingService {
         quantity: 1,
         price_data: {
           currency: "sek",
-          product: latest.productId,
+          product: monthlyProduct,
           unit_amount: change.amountSek * 100,
           recurring: { interval: "month", interval_count: 1 },
           tax_behavior: latest.item.price.tax_behavior ?? undefined,
@@ -249,11 +253,12 @@ export class GivingService {
       billing_cycle_anchor: "unchanged",
       proration_behavior: "none",
       metadata: { koino_monthly_change: marker },
-    }, { idempotencyKey: `giving-monthly-amount-${marker}` });
+    }, { idempotencyKey: `giving-monthly-amount-${hashId(JSON.stringify([marker, monthlyProduct]))}` });
     assertTestObject(updated);
     const updatedItem = updated.items.data[0];
     if (updated.id !== current.id || objectId(updated.customer) !== customerId || !owns(updated.metadata, donorId) ||
         !monthlyAmountApplied(updated, donorId, change) || !updatedItem || updatedItem.id !== latest.item.id ||
+        objectId(updatedItem.price.product) !== monthlyProduct ||
         updatedItem.current_period_end !== latest.item.current_period_end || updated.billing_cycle_anchor !== current.billing_cycle_anchor) unavailable();
     const summary = this.monthlySummary(updated, true);
     await finishMonthlyAmount(this.store, donorId, change);

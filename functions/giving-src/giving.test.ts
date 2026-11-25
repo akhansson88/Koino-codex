@@ -13,6 +13,7 @@ const firstId = "dfb2d173-eaf2-4e65-bb4c-ef54e02db561";
 const secondId = "dfb2d173-eaf2-4e65-bb4c-ef54e02db562";
 const thirdId = "dfb2d173-eaf2-4e65-bb4c-ef54e02db563";
 const customerId = "cus_TestCustomer";
+const configuredMonthlyProduct = "prod_ActiveKoino";
 const attemptedAt = Date.UTC(2026, 11, 17);
 const paymentId = "pi_TestPayment";
 
@@ -108,9 +109,12 @@ function fixture() {
         const item = subscription.items.data.find(row => row.id === params.items?.[0]?.id)!;
         assert.ok(item);
         const amount = params.items?.[0]?.price_data?.unit_amount;
+        const product = params.items?.[0]?.price_data?.product;
         assert.equal(typeof amount, "number");
+        assert.equal(product, configuredMonthlyProduct, "Stripe rejects new prices on the inactive legacy product");
         item.price.id = `price_updated_${monthlyUpdates.length}`;
         item.price.unit_amount = amount!;
+        item.price.product = product!;
         const marker = params.metadata && typeof params.metadata === "object" && params.metadata.koino_monthly_change;
         assert.equal(typeof marker, "string");
         subscription.metadata.koino_monthly_change = marker as string;
@@ -131,7 +135,7 @@ function fixture() {
       return { customer, livemode: false, url: "https://billing.stripe.com/p/session/test_fixture" };
     } } },
   } as unknown as Stripe;
-  const service = new GivingService({ stripe, store, origin: stagingOrigin, recipientName: "Test recipient", now: () => now });
+  const service = new GivingService({ stripe, store, origin: stagingOrigin, recipientName: "Test recipient", monthlyProduct: configuredMonthlyProduct, now: () => now });
   const begin = (attemptId = firstId, frequency: "one_time" | "monthly" = "one_time", amountSek = 50) =>
     service.checkout(uid, { attemptId, amountSek, frequency });
   const session = () => Array.from(sessions.values())[0]!;
@@ -161,7 +165,7 @@ async function monthlyFixture() {
     metadata: accountMetadata(hashId(uid), firstId),
     items: { has_more: false, data: [{ id: "si_Monthly", quantity: 1, current_period_start: attemptedAt / 1000,
       current_period_end: attemptedAt / 1000 + 30 * 24 * 60 * 60,
-      price: { id: "price_before", product: "prod_Koino", livemode: false, billing_scheme: "per_unit", currency: "sek", unit_amount: 5000,
+      price: { id: "price_before", product: "prod_LegacyInactive", livemode: false, billing_scheme: "per_unit", currency: "sek", unit_amount: 5000,
         recurring: { interval: "month", interval_count: 1, usage_type: "licensed" } } }] },
   } as unknown as Stripe.Subscription;
   context.subscriptions.push(subscription);
@@ -181,10 +185,13 @@ test("staging runtime rejects production, emulator overrides, mismatched origin,
   ]) assert.throws(() => requireStagingRuntime(env), errorCode("service_unavailable"));
   const restrictedFixture = ["rk", "test", "fixture"].join("_");
   const signingFixture = ["whsec", "fixture"].join("_");
-  assert.equal(validateGivingConfig(stagingOrigin, "  Test recipient ", "acct_fixture", restrictedFixture, signingFixture).recipientName, "Test recipient");
-  assert.throws(() => validateGivingConfig("https://koino-community.netlify.app", "Test recipient", "acct_fixture", restrictedFixture, signingFixture));
-  assert.throws(() => validateGivingConfig(stagingOrigin, "Test recipient", "acct_fixture", restrictedFixture.replace("test", "live"), signingFixture));
-  assert.throws(() => validateGivingConfig(stagingOrigin, "Test recipient", "acct_fixture", restrictedFixture.replace("rk", "sk"), signingFixture));
+  assert.equal(validateGivingConfig(stagingOrigin, "  Test recipient ", "acct_fixture", configuredMonthlyProduct, restrictedFixture, signingFixture).recipientName, "Test recipient");
+  assert.throws(() => validateGivingConfig("https://koino-community.netlify.app", "Test recipient", "acct_fixture", configuredMonthlyProduct, restrictedFixture, signingFixture));
+  assert.throws(() => validateGivingConfig(stagingOrigin, "Test recipient", "acct_fixture", configuredMonthlyProduct, restrictedFixture.replace("test", "live"), signingFixture));
+  assert.throws(() => validateGivingConfig(stagingOrigin, "Test recipient", "acct_fixture", configuredMonthlyProduct, restrictedFixture.replace("rk", "sk"), signingFixture));
+  for (const product of ["", "price_Wrong", "prod_Test\nEXTRA=value"]) {
+    assert.throws(() => validateGivingConfig(stagingOrigin, "Test recipient", "acct_fixture", product, restrictedFixture, signingFixture), errorCode("service_unavailable"));
+  }
 });
 
 test("the API rejects unexpected fields and invalid SEK amounts and returns only to the Dev app", () => {
@@ -210,8 +217,13 @@ test("custom monthly updates require explicit confirmation, a current version an
   ]) assert.throws(() => monthlyAmountInput(body), errorCode("invalid_request"));
 });
 
-test("a confirmed payment change replaces only the owned sandbox item without proration or a new renewal date", async () => {
-  const { service, input, initial, monthlyUpdates, subscriptions } = await monthlyFixture();
+test("a confirmed amount change migrates an inactive legacy product on the same item without disturbing renewal", async () => {
+  const { service, input, initial, monthlyUpdates, subscriptions, store, requests } = await monthlyFixture();
+  assert.equal(requests[0]?.params.line_items?.[0]?.price_data?.product, configuredMonthlyProduct);
+  assert.equal(requests[0]?.params.line_items?.[0]?.price_data?.product_data, undefined);
+  await store.change(hashId(uid), donor => ({
+    ...donor, monthlyAmountChange: { ...input, reservedAt: attemptedAt, started: true },
+  }));
   const summary = await service.changeMonthlyAmount(uid, input);
   assert.equal(summary.amountSek, 84);
   assert.equal(summary.nextPaymentAt, initial?.nextPaymentAt);
@@ -220,12 +232,30 @@ test("a confirmed payment change replaces only the owned sandbox item without pr
   assert.equal(monthlyUpdates.length, 1);
   assert.equal(monthlyUpdates[0]?.id, "sub_Monthly");
   assert.deepEqual(monthlyUpdates[0]?.params.items, [{ id: "si_Monthly", quantity: 1, price_data: {
-    currency: "sek", product: "prod_Koino", unit_amount: 8400, recurring: { interval: "month", interval_count: 1 },
+    currency: "sek", product: configuredMonthlyProduct, unit_amount: 8400, recurring: { interval: "month", interval_count: 1 },
     tax_behavior: undefined,
   } }]);
   assert.equal(monthlyUpdates[0]?.params.proration_behavior, "none");
   assert.equal(monthlyUpdates[0]?.params.billing_cycle_anchor, "unchanged");
   assert.match(monthlyUpdates[0]?.key ?? "", /^giving-monthly-amount-[a-f0-9]{64}$/);
+  const legacyKey = `giving-monthly-amount-${hashId(JSON.stringify([hashId(uid), input.requestId, input.expectedVersion, input.amountSek]))}`;
+  assert.notEqual(monthlyUpdates[0]?.key, legacyKey);
+});
+
+test("a legacy unresolved monthly Checkout preserves its original idempotency parameters", async () => {
+  const { begin, requests, service, store } = fixture();
+  await begin();
+  await service.verify(uid, firstId, true);
+  await store.change(hashId(uid), donor => ({
+    ...donor, activeAttempt: secondId, attempts: {
+      ...donor.attempts, [secondId]: { attemptId: secondId, amountSek: 50, frequency: "monthly", state: "pending", reservedAt: attemptedAt, creationStarted: true },
+    },
+  }));
+  await begin(secondId, "monthly");
+  const prices = requests[1]?.params.line_items?.[0]?.price_data;
+  assert.equal(prices?.product, undefined);
+  assert.deepEqual(prices?.product_data, { name: "KOINO Monthly Giving / Månadsgåva" });
+  assert.equal(requests[1]?.key, `giving-session-${hashId(uid)}-${secondId}`);
 });
 
 test("monthly updates reject another account, stale review and unsupported subscription states", async () => {

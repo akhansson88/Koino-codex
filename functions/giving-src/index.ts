@@ -13,6 +13,7 @@ import { sandboxWebhook } from "./webhook";
 const stripeKey = defineSecret("GIVING_STRIPE_RESTRICTED_KEY");
 const signingSecret = defineSecret("GIVING_STRIPE_WEBHOOK_SECRET");
 const sandboxAccount = defineString("GIVING_STRIPE_SANDBOX_ACCOUNT");
+const monthlyProduct = defineString("GIVING_STRIPE_MONTHLY_PRODUCT");
 const origin = defineString("GIVING_STAGING_ORIGIN");
 const recipient = defineString("GIVING_RECIPIENT_NAME");
 
@@ -36,7 +37,7 @@ function paymentRuntime() {
     runtimePromise = (async () => {
       const accountId = sandboxAccount.value();
       const key = stripeKey.value();
-      const config = validateGivingConfig(origin.value(), recipient.value(), accountId, key, signingSecret.value());
+      const config = validateGivingConfig(origin.value(), recipient.value(), accountId, monthlyProduct.value(), key, signingSecret.value());
       const stripe = new Stripe(key, { maxNetworkRetries: 2, timeout: 15_000 });
       // A test key alone does not identify which test environment owns the data.
       const owner = await stripe.accounts.retrieve(null);

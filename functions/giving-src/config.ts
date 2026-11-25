@@ -16,9 +16,10 @@ export function requireStagingRuntime(env: NodeJS.ProcessEnv) {
   }
 }
 
-export function validateGivingConfig(origin: string, recipientName: string, sandboxAccount: string, restrictedKey: string, webhookSecret: string) {
+export function validateGivingConfig(origin: string, recipientName: string, sandboxAccount: string, monthlyProduct: string, restrictedKey: string, webhookSecret: string) {
   const recipient = recipientName.trim();
   if (origin !== stagingOrigin || !recipient || recipient.length > 160 || !/^acct_[A-Za-z0-9]+$/.test(sandboxAccount) ||
+      !/^prod_[A-Za-z0-9]+$/.test(monthlyProduct) ||
       !/^rk_test_[A-Za-z0-9]+$/.test(restrictedKey) || !/^whsec_[A-Za-z0-9]+$/.test(webhookSecret)) unavailable();
-  return { origin, recipientName: recipient };
+  return { origin, recipientName: recipient, monthlyProduct };
 }

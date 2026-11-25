@@ -36,12 +36,16 @@ function requireDeploySettings() {
   }
 
   const sandbox = process.env.GIVING_STRIPE_SANDBOX_ACCOUNT ?? "";
+  const monthlyProduct = process.env.GIVING_STRIPE_MONTHLY_PRODUCT ?? "";
   const recipient = process.env.GIVING_RECIPIENT_NAME?.trim() ?? "";
   if (process.env.GIVING_STAGING_ORIGIN !== allowedOrigin) {
     throw new Error("Giving requires its approved staging HTTPS base URL.");
   }
   if (!/^acct_[A-Za-z0-9]+$/.test(sandbox)) {
     throw new Error("GIVING_STRIPE_SANDBOX_ACCOUNT must identify the approved Stripe Sandbox.");
+  }
+  if (!/^prod_[A-Za-z0-9]+$/.test(monthlyProduct)) {
+    throw new Error("GIVING_STRIPE_MONTHLY_PRODUCT must identify the active monthly product in the approved Stripe Sandbox.");
   }
   if (!recipient || recipient.length > 160 || /[\u0000-\u001f\u007f]/u.test(recipient)) {
     throw new Error("GIVING_RECIPIENT_NAME must be a single nonempty line.");
@@ -50,6 +54,7 @@ function requireDeploySettings() {
   return [
     `GIVING_STAGING_ORIGIN=${allowedOrigin}`,
     `GIVING_STRIPE_SANDBOX_ACCOUNT=${sandbox}`,
+    `GIVING_STRIPE_MONTHLY_PRODUCT=${monthlyProduct}`,
     `GIVING_RECIPIENT_NAME=${JSON.stringify(recipient)}`,
     "",
   ].join("\n");
