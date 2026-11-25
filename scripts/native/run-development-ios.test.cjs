@@ -27,6 +27,7 @@ const aliasedProductsDirectory = path.join(tempAlias, path.basename(temp), 'Deri
 const filename = nativePath.join(__dirname, 'run-development-ios.cjs');
 const source = fs.readFileSync(filename, 'utf8');
 const expoCli = '/checkout/node_modules/expo/bin/cli';
+const simulatorMetroEntry = '/checkout/scripts/native/start-ios-simulator-metro.cjs';
 const config = { extra: { koinoVariant: 'development' } };
 
 async function launch({
@@ -52,6 +53,7 @@ async function launch({
   existingArtifact = false,
   resolvedArtifact,
   listenerPids = args.includes('--metro-only') ? ['', '42\n'] : ['42\n'],
+  listenerAddresses = [[loopbackHost]],
   manifestConfig = config,
   manifestRoot = root,
   manifestRuntime = devRuntime,
@@ -124,13 +126,22 @@ async function launch({
   };
   let derivedData = temp;
   let listenerChecks = 0;
+  let addressChecks = 0;
   const sync = (command, argv, options) => {
     const params = Array.from(argv);
     let stdout = '';
     let step;
     if (command.endsWith('/lsof') || command === 'lsof') {
       calls.push({ step: 'metro listener', params, options });
-      const stdout = listenerPids[Math.min(listenerChecks++, listenerPids.length - 1)];
+      let stdout = listenerPids[Math.min(listenerChecks++, listenerPids.length - 1)];
+      if (params.includes('-Fpn') && stdout) {
+        const addresses = listenerAddresses[Math.min(addressChecks++, listenerAddresses.length - 1)];
+        const listenerPort = params.find(value => value.startsWith('-iTCP:')).slice(6);
+        const names = addresses.map((address, index) =>
+          'f' + (15 + index) + '\n' + (address ? 'n' + address + ':' + listenerPort + '\n' : '')).join('');
+        // lsof includes a file descriptor even if it cannot report the address.
+        stdout = stdout.trim().split(/\s+/).map(pid => 'p' + pid + '\n' + (names || 'f15\n')).join('');
+      }
       return { status: stdout ? 0 : 1, stdout, stderr: '' };
     }
     if (params.includes('-showBuildSettings')) {
@@ -364,6 +375,7 @@ test('builds with isolated settings, verifies the exact artifact and starts Dev 
   const artifact = result.calls.find(call => call.step === 'verify artifact').artifact;
   assert.ok(artifact.startsWith(result.derivedData + '/'));
   const metro = result.calls.find(call => call.step === 'start metro');
+  assert.equal(metro.params[0], expoCli);
   assert.ok(metro.params.includes('--dev-client'));
   assert.ok(metro.params.includes(devScheme));
   assert.ok(metro.params.includes('--lan'));
@@ -497,6 +509,7 @@ test('installs the verified simulator Debug app and opens its Dev Client after c
   assert.equal(verify.artifact, path.join(temp, 'DerivedData', simulatorProducts, productName));
   assert.equal(verify.platform, 'iphonesimulator');
   const metro = result.calls.find(call => call.step === 'start metro');
+  assert.equal(metro.params[0], simulatorMetroEntry);
   assert.ok(metro.params.includes('--localhost'));
   assert.ok(!metro.params.includes('--lan'));
   assert.equal(metro.options.env.APP_VARIANT, 'development');
@@ -547,6 +560,24 @@ test('does not open the simulator app with an unsafe installed artifact or a non
   assert.match(lanManifest.errors.join('\n'), /expected KOINO Dev iOS manifest/);
   assert.ok(!steps(lanManifest).includes('install'));
   assert.ok(!steps(lanManifest).includes('launch app'));
+});
+
+test('requires actual exclusive loopback binding before and after checking the simulator manifest', async () => {
+  for (const listenerAddresses of [
+    [['*']],
+    [[lanHost]],
+    [['[::]']],
+    [[loopbackHost, '*']],
+    [[loopbackHost, null]],
+    [[]],
+    [[loopbackHost], ['*']],
+  ]) {
+    const result = await launch({ args: ['--simulator', simulator, '--metro-only'], listenerAddresses });
+    assert.equal(result.exitCode, 1);
+    assert.match(result.errors.join('\n'), /must listen exclusively on 127\.0\.0\.1:8082/);
+    assert.ok(!steps(result).includes('launch app'));
+    assert.ok(steps(result).includes('stop metro'));
+  }
 });
 
 test('simulator build-only verifies the simulator artifact and exits before serving Metro', async () => {

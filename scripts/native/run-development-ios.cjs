@@ -128,29 +128,38 @@ function run(args, options) {
   if (result.status !== 0) throw new Error(args[0] + ' failed (' + (result.status ?? result.signal) + ').');
 }
 
-function availablePort() {
+function availablePort(host) {
   return new Promise((resolve, reject) => {
     const server = net.createServer();
     server.once('error', reject);
-    server.listen(0, () => {
+    server.listen(0, host, () => {
       const { port } = server.address();
       server.close(error => error ? reject(error) : resolve(port));
     });
   });
 }
 
-function metroListenerPids(port) {
-  const listener = spawnSync('/usr/sbin/lsof', ['-nP', '-iTCP:' + port, '-sTCP:LISTEN', '-t'], { encoding: 'utf8' });
+function metroListenerPids(port, requireLoopback) {
+  const fields = requireLoopback ? '-Fpn' : '-t';
+  const listener = spawnSync('/usr/sbin/lsof', ['-nP', '-iTCP:' + port, '-sTCP:LISTEN', fields], { encoding: 'utf8' });
   if (listener.error) throw listener.error;
   if (listener.status === 1 && !listener.stdout.trim() && !listener.stderr.trim()) return new Set();
   if (listener.status !== 0 || !listener.stdout.trim()) {
     throw new Error('Could not verify the Metro listener on port ' + port + '.');
   }
-  return new Set(listener.stdout.trim().split(/\s+/));
+  const values = listener.stdout.trim().split(/\s+/);
+  if (!requireLoopback) return new Set(values);
+  const sockets = values.filter(value => value.startsWith('f'));
+  const addresses = values.filter(value => value.startsWith('n'));
+  if (!addresses.length || addresses.length !== sockets.length ||
+      addresses.some(address => address !== 'n' + loopbackHost + ':' + port)) {
+    throw new Error('Simulator Metro must listen exclusively on ' + loopbackHost + ':' + port + '.');
+  }
+  return new Set(values.filter(value => /^p\d+$/.test(value)).map(value => value.slice(1)));
 }
 
-function ownsMetroPort(child, port) {
-  const pids = metroListenerPids(port);
+function ownsMetroPort(child, port, simulator) {
+  const pids = metroListenerPids(port, simulator);
   if (!pids.size) return false;
   if (pids.size !== 1 || !pids.has(String(child.pid))) {
     throw new Error('Metro port is held by an unverified process.');
@@ -158,10 +167,10 @@ function ownsMetroPort(child, port) {
   return true;
 }
 
-async function verifyMetro(child, port, host, root, hasStopped) {
+async function verifyMetro(child, port, host, simulator, root, hasStopped) {
   for (let attempt = 0; attempt < 60; attempt++) {
     if (hasStopped()) throw new Error('Dev Metro stopped before verification.');
-    if (ownsMetroPort(child, port)) {
+    if (ownsMetroPort(child, port, simulator)) {
       const response = await fetch('http://127.0.0.1:' + port + '/?platform=ios', {
         headers: { accept: 'application/json', 'expo-platform': 'ios' },
         redirect: 'error',
@@ -176,7 +185,7 @@ async function verifyMetro(child, port, host, root, hasStopped) {
           manifest.extra?.expoGo?.packagerOpts?.dev !== true ||
           launchAsset.origin !== 'http://' + host + ':' + port || launchAsset.username || launchAsset.password ||
           launchAsset.searchParams.get('platform') !== 'ios' || launchAsset.searchParams.get('dev') !== 'true' ||
-          hasStopped() || !ownsMetroPort(child, port)) {
+          hasStopped() || !ownsMetroPort(child, port, simulator)) {
         throw new Error('Metro did not serve the expected KOINO Dev iOS manifest.');
       }
       return;
@@ -203,8 +212,9 @@ async function startMetro(root, options, port, simulator, onReady) {
   };
   // Expo disables Metro watching and Fast Refresh when CI is set.
   delete env.CI;
+  const entry = simulator ? path.join(__dirname, 'start-ios-simulator-metro.cjs') : require.resolve('expo/bin/cli');
   const child = spawn(process.execPath, [
-    require.resolve('expo/bin/cli'), 'start', '--dev-client', simulator ? '--localhost' : '--lan',
+    entry, 'start', '--dev-client', simulator ? '--localhost' : '--lan',
     '--scheme', developmentScheme, '--port', String(port),
   ], { ...options, env, stdio: 'inherit' });
   let result;
@@ -221,7 +231,7 @@ async function startMetro(root, options, port, simulator, onReady) {
   process.on('SIGTERM', stop);
   try {
     const hasStopped = () => stopping || result !== undefined || child.exitCode !== null || child.signalCode !== null;
-    await verifyMetro(child, port, host, root, hasStopped);
+    await verifyMetro(child, port, host, simulator, root, hasStopped);
     if (hasStopped()) throw new Error('Dev Metro stopped after verification.');
     onReady?.(url);
     console.log(simulator ? 'Verified KOINO Dev Simulator Metro at ' + url + '.' :
@@ -302,7 +312,7 @@ async function main() {
       keepArtifact = true;
       return;
     }
-    await startMetro(root, options, await availablePort(), simulator, url => {
+    await startMetro(root, options, await availablePort(simulator ? loopbackHost : undefined), simulator, url => {
       if (simulator) {
         run(['simctl', 'install', udid, realArtifact], options);
         launchSimulatorApp(udid, url, options);
