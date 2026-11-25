@@ -74,6 +74,8 @@ const mocks = {
       : `export const ${name} = () => {};`).join("\n"),
   "@/state/encryption/session": `
     export const leaveEncryptedGroup = () => {}, rotateGroup = () => {}, deleteEncryptedGroup = () => {};
+    export const appointGroupLeader = () => { throw new Error("Unexpected group leader appointment"); };
+    export const removeGroupLeader = () => { throw new Error("Unexpected group leader removal"); };
     export const sessionGeneration = () => globalThis.__membershipStartup.encryptionGeneration;
     export function lockSession() {
       const h = globalThis.__membershipStartup;
