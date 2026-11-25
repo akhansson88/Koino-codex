@@ -8,10 +8,12 @@ import ts from "typescript";
 
 const require = createRequire(import.meta.url);
 
-// These digests were computed from the pre-isolation revision (3bf2c05).
+// Firebase and EAS digests were computed from the pre-isolation configuration (3bf2c05).
 // Canonicalize object keys so reordering or formatting cannot change the baseline.
 const productionBaseline = {
-  expo: "19c888650c3539f3fd6f945cf1ba1abc008183a2ba66369d4d994b1400025169",
+  // Expo at 04b35a4 includes the daylight appearance changes (54f93f0)
+  // and the community calendar permission and plugin (e183139).
+  expo: "d00c6bf9b6adf40535ec073c002f4f2dba877221f8f32c8e7c7343a0268161e7",
   firebase: "5fceeacfcef9fb426e90e84a30845b5320709bea4e814148b9aa00217a1ff012",
   androidFirebase: "48417c420a792fa1bcfe483e2e69b0310be6ca241615ed12cca3e2b9ef932aa5",
   eas: "a0f60b833180373a3eba4d9bb6762768ca318c1a1dab237c788e8e8af767e426",
@@ -337,7 +339,37 @@ for (const name of ["emulator-ios", "emulator-android"]) assert.equal(eas.build[
 for (const profile of Object.values(eas.build)) assert.notEqual(profile.env?.APP_VARIANT, "emulator");
 
 const sessionSource = readFileSync(new URL("../state/encryption/session.ts", import.meta.url), "utf8");
-assert.match(sessionSource, /httpsCallable<unknown, T>\(functions, "encryptedAccount"\)/);
+// The account migration in fd2a7a3 kept the shared, variant-pinned Functions instance.
+assert.match(sessionSource, /httpsCallable<CallOptions, T>\(functions, "koinoAccount"\)/);
 assert.doesNotMatch(sessionSource, /getFunctions\(getApp/);
+const sessionCode = compile("state/encryption/session.ts");
+for (const config of [production, development]) {
+  const firebase = firebaseClient(config).exports;
+  const module = { exports: {} };
+  const request = { operation: "groupStatistics", data: { groupId: "fixture", days: 7 } };
+  const response = { fixture: true };
+  let calls = 0;
+  const mocks = {
+    "firebase/database": {},
+    "firebase/functions": {
+      httpsCallable: (instance, name) => {
+        assert.equal(instance, firebase.functions);
+        assert.equal(name, "koinoAccount");
+        return async ({ operation, data }) => {
+          assert.deepEqual({ operation, data }, request);
+          calls++;
+          return { data: response };
+        };
+      },
+    },
+    "@/state/store/firebase": firebase,
+  };
+  vm.runInNewContext(sessionCode, { module, exports: module.exports, require: name => {
+    assert.ok(name in mocks, name);
+    return mocks[name];
+  } });
+  assert.equal(await module.exports.encryptedOperation(request.operation, request.data), response);
+  assert.equal(calls, 1);
+}
 assert.match(readFileSync(new URL("../index.js", import.meta.url), "utf8"), /^import ['"]\.\/state\/store\/firebase-bootstrap['"]/);
-console.log("Production baselines, retired app rejection before Firebase access, and shared encryption callable routing passed.");
+console.log("Production baselines, retired app rejection before Firebase access, and shared account callable routing passed.");

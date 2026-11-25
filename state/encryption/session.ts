@@ -1,6 +1,6 @@
 import { onValue, ref as rawRef } from "firebase/database";
 import { httpsCallable } from "firebase/functions";
-import { auth, database, functions } from "@/state/store/firebase";
+import { auth, database, developmentMode, functions } from "@/state/store/firebase";
 import type { CommunityJoinRequest, JoinRequestReceipt } from "@/state/community-join-requests";
 import type { GroupStatistics, GroupStatisticsDays } from "@/state/types";
 
@@ -20,6 +20,9 @@ export const subscribeEncryption = (listener: () => void) => { noSubscribers.add
 
 type CallOptions = { operation: string; data?: Record<string, unknown> };
 async function call<T>(operation: string, data: Record<string, unknown> = {}): Promise<T> {
+  if (developmentMode && ["legacyImage", "imageUpload", "imageDownload", "imageDelete"].includes(operation)) {
+    throw new Error("Image storage is disabled in KOINO Dev.");
+  }
   const response = await httpsCallable<CallOptions, T>(functions, "koinoAccount")({ operation, data });
   return response.data;
 }
