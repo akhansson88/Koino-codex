@@ -348,6 +348,16 @@ async function deleteMemberships(uid: string): Promise<number> {
   return writer.commit();
 }
 
+async function deletePresence(uid: string): Promise<number> {
+  const writer = new DeletionWriter();
+  // Presence may outlive the membership or group that originally allowed it.
+  const groups = await read("presence");
+  for (const [groupId, records] of Object.entries(groups ?? {})) {
+    if (isObject(records) && Object.hasOwn(records, uid)) writer.add(`presence/${groupId}/${uid}`);
+  }
+  return writer.commit();
+}
+
 async function deleteNotifications(uid: string, targets: Map<string, Target>): Promise<number> {
   const writer = new DeletionWriter();
   for (const root of ROOTS) {
@@ -497,6 +507,8 @@ export async function runAccountDeletion(uid: string): Promise<void> {
     await runStep(uid, "privateData", () => deletePrivateData(uid));
     const targets = await runStep(uid, "groupContent", () => deleteGroupContent(uid)) as Map<string, Target>;
     await runStep(uid, "membership", () => deleteMemberships(uid));
+    // Removing memberships first prevents existing clients from restoring presence.
+    await runStep(uid, "presence", () => deletePresence(uid));
     await runStep(uid, "notifications", () => deleteNotifications(uid, targets));
     await runStep(uid, "payments", () => deletePayments(uid));
     await runStep(uid, "legacy", () => deleteLegacy(uid));

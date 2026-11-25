@@ -62,6 +62,7 @@ export const DELETION_MANIFEST: Record<string, DeletionRule> = {
   e2eeJoinRequests: { kind: "membership", path: "e2eeJoinRequests/{groupId}/{uid}" },
   e2eeJoinRequestStatuses: { kind: "user", path: "e2eeJoinRequestStatuses/{uid}" },
   e2eeDepartures: { kind: "membership", path: "e2eeDepartures/{groupId}/{uid}" },
+  presence: { kind: "membership", path: "presence/{groupId}/{uid}" },
   e2eeGroupLocks: { kind: "global" },
   accountDeletionJobs: { kind: "retained", reason: "deletion" },
   accountDeletionLedger: { kind: "retained", reason: "deletion" },

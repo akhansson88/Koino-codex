@@ -176,6 +176,15 @@ try {
     e2eeJoinRequests: { shared: { [A]: { userId: A, name: "Delete Me" } } },
     e2eeJoinRequestStatuses: { [A]: { shared: { status: "approved" } } },
     e2eeDepartures: { shared: { [A]: true } },
+    presence: {
+      shared: {
+        [A]: { sessions: { phone: { state: "online", at: 2 }, tablet: { state: "away", at: 1 } } },
+        [B]: { sessions: { phone: { state: "online", at: 2 } } },
+      },
+      orphaned: { [A]: { sessions: { oldPhone: { state: "offline", at: 1 } } } },
+      other: { [C]: { sessions: { phone: { state: "offline", at: 1 } } } },
+      ownedD: { [D]: { sessions: { phone: { state: "online", at: 2 } } } },
+    },
     pendingExpoPushReceipts: { ticketA: { recipientUserId: A, tokenId: "tokenA" }, ticketB: { recipientUserId: B, tokenId: "tokenB" } },
     eventReminderDeliveries: { shared: { eventA: { [A]: { "60": true } } } },
   });
@@ -213,6 +222,8 @@ try {
     `e2eeJoinRequests/shared/${A}`,
     `e2eeJoinRequestStatuses/${A}`,
     `e2eeDepartures/shared/${A}`,
+    `presence/shared/${A}`,
+    `presence/orphaned/${A}`,
     `e2eeAccounts/${A}`,
     `e2eeSigners/${signatureA}`,
     `e2eeEscrow/${A}`,
@@ -256,6 +267,9 @@ try {
     `encryptedData/eventRsvps/shared/eventB/${B}`,
     `encryptedData/groups/shared`,
     `e2eeGroups/shared`,
+    `presence/shared/${B}/sessions/phone`,
+    `presence/other/${C}/sessions/phone`,
+    `presence/ownedD/${D}/sessions/phone`,
     `e2eeAccounts/${D}`,
     `e2eeSigners/${signatureD}`,
     `pendingExpoPushReceipts/ticketB`,
@@ -271,7 +285,7 @@ try {
   await runAccountDeletion(A);
   assert.equal(Object.keys((await db.ref("accountDeletionLedger").get()).val() ?? {}).length, 1);
 
-  console.log("Account deletion emulator passed: full user cleanup, cascades, preserved other members, owner block, idempotency, Auth removal.");
+  console.log("Account deletion emulator passed: full user cleanup, presence, cascades, preserved other members, owner block, idempotency, Auth removal.");
 } finally {
   await deleteApp(admin);
 }

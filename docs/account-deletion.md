@@ -29,7 +29,7 @@ irreversible.
   - `koinoAccountDeletionSweep` (every 10 minutes)
   - `koinoDeletionRetentionPurge` (daily at 03:30 Europe/Stockholm)
 - Firebase Auth is deleted last, after profile, private data, community
-  content, memberships, notifications and push tokens.
+  content, memberships, presence, notifications and push tokens.
 - A salted hash of the uid is kept in `accountDeletionLedger/<hash>` so a
   restored backup can be cleaned without keeping an identifiable list.
 
@@ -38,6 +38,10 @@ irreversible.
 - `accountDeletionJobs` and `accountDeletionLedger` are server-only
   (`.read: false`, `.write: false`).
 - Completed jobs are purged after 90 days.
+- Presence sessions at `presence/{groupId}/{uid}/sessions` can retain the
+  last-seen timestamp after disconnect. Account deletion removes the member's
+  entire presence entry after removing community memberships. This covers
+  stale entries whose original group is gone and preserves other members' sessions.
 - If Firestore has never been provisioned, the payment step treats the missing
   database as zero payment records and continues.
 - `supportPayments` rows that never succeeded are deleted. Succeeded rows keep
@@ -63,6 +67,7 @@ idempotency.
 ## Commands
 
 ```powershell
+npm run typecheck:functions
 npm run validate:account-deletion
 npm run validate:account-deletion-emulator
 npm run typecheck
