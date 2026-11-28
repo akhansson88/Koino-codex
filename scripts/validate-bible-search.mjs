@@ -252,6 +252,7 @@ try {
   assert.equal(displayBibleBookName("Genesis", "en", "bibiliyayera"), "Itangiriro");
   assert.equal(displayBibleReference("Genesis 1:1", "en", "bibiliyayera"), "Itangiriro 1:1");
   assert.equal(displayBibleBookName("Matthew", "sv", "bibiliyayera"), "Matayo");
+  assert.equal(resolveBibleReference("Matayo 1:1", "en", "bibiliyayera")?.book, "Matthew");
   const bibiliyaYeraSearch = await runScriptureSearch({ language: "en", query: "Mbere na mbere Imana yaremye", versionId: "bibiliyayera" });
   assert.equal(bibiliyaYeraSearch.semanticState, "unavailable", "Bibiliya Yera has no hybrid index");
   assert.equal(bibiliyaYeraSearch.results[0]?.verse.reference, "Genesis 1:1");
