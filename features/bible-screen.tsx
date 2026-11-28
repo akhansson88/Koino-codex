@@ -267,7 +267,8 @@ export function BibleScreen() {
     [state.memberships],
   );
   const memberById = useMemo(() => new Map(communityMembers.map((member) => [member.id, member])), [communityMembers]);
-  const readingShare = useReadingShareSetting(state.currentGroupId, state.currentUserId);
+  const readingGroupIds = useMemo(() => state.groups.map((group) => group.id), [state.groups]);
+  const readingShare = useReadingShareSetting(state.currentGroupId, state.currentUserId, readingGroupIds);
   useReadingPublisher({
     groupId: state.currentGroupId,
     userId: state.currentUserId,

@@ -16,6 +16,7 @@ export const READING_SETTLE_MS = 1500;
 export const READING_TICK_MS = 30 * 1000;
 
 export type ReadingScope = "chapter" | "verse";
+export type ReadingShareScope = ReadingScope | "off";
 export type ReadingStatus = "live" | "recent";
 
 export type ReadingRecord = {
@@ -39,8 +40,31 @@ export type ReadingPosition = {
   verse?: number;
 };
 
+/**
+ * The member's saved sharing choice. It is the last option they picked, kept
+ * per account so every device opens with the same setting.
+ */
+export type ReadingSharePreference = {
+  scope: ReadingShareScope;
+  updatedAt: number;
+};
+
 function isRecord(value: unknown): value is Record<string, unknown> {
   return Boolean(value) && typeof value === "object" && !Array.isArray(value);
+}
+
+export function parseReadingShareScope(value: unknown): ReadingShareScope | undefined {
+  return value === "off" || value === "chapter" || value === "verse" ? value : undefined;
+}
+
+export function parseReadingSharePreference(value: unknown): ReadingSharePreference | undefined {
+  if (!isRecord(value)) return undefined;
+  const scope = parseReadingShareScope(value.scope);
+  const updatedAt = typeof value.updatedAt === "number" && Number.isFinite(value.updatedAt) && value.updatedAt > 0
+    ? value.updatedAt
+    : undefined;
+  if (!scope || updatedAt === undefined) return undefined;
+  return { scope, updatedAt };
 }
 
 function integerBetween(value: unknown, minimum: number, maximum: number) {

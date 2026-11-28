@@ -16,6 +16,8 @@ const {
   compareReadingEntries,
   deriveGroupReading,
   parseReadingRecord,
+  parseReadingSharePreference,
+  parseReadingShareScope,
   readingMarkersForChapter,
 } = model;
 
@@ -44,6 +46,25 @@ assert.equal(parseReadingRecord({ book: "Philippians", chapter: 0, scope: "verse
 assert.equal(parseReadingRecord({ book: "Philippians", chapter: 4, scope: "verse", at: secondsAgo(5) }), undefined);
 assert.equal(parseReadingRecord({ book: "Philippians", chapter: 4, scope: "all", verse: 1, at: secondsAgo(5) }), undefined);
 assert.equal(parseReadingRecord({ book: "Philippians", chapter: 4, scope: "verse", verse: 1 }), undefined);
+
+// The saved sharing choice round-trips and rejects anything malformed.
+assert.equal(parseReadingShareScope("off"), "off");
+assert.equal(parseReadingShareScope("chapter"), "chapter");
+assert.equal(parseReadingShareScope("verse"), "verse");
+assert.equal(parseReadingShareScope("all"), undefined);
+assert.deepEqual(
+  parseReadingSharePreference({ scope: "verse", updatedAt: secondsAgo(5) }),
+  { scope: "verse", updatedAt: secondsAgo(5) },
+);
+assert.deepEqual(
+  parseReadingSharePreference({ scope: "off", updatedAt: secondsAgo(5) }),
+  { scope: "off", updatedAt: secondsAgo(5) },
+);
+assert.equal(parseReadingSharePreference(null), undefined);
+assert.equal(parseReadingSharePreference({}), undefined);
+assert.equal(parseReadingSharePreference({ scope: "all", updatedAt: secondsAgo(5) }), undefined);
+assert.equal(parseReadingSharePreference({ scope: "verse" }), undefined);
+assert.equal(parseReadingSharePreference({ scope: "verse", updatedAt: "now" }), undefined);
 
 const presence = {
   anna: { status: "online", lastSeen: now },

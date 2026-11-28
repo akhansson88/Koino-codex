@@ -223,6 +223,7 @@ const PRIVATE_ACCOUNT_PATHS = [
   "bibleHighlightColors",
   "bibleHighlightColorSettings",
   "bibleReaderPreferences",
+  "readingPreferences",
   "notificationPreferences",
   "pushTokens",
   "checkInDailyClaims",

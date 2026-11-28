@@ -393,6 +393,13 @@ async function deleteMemberships(uid: string): Promise<number> {
     writer.add(`e2eeDepartures/${groupId}/${uid}`);
     writer.add(`e2eeGroups/${groupId}/members/${uid}`);
     writer.add(`presence/${groupId}/${uid}`);
+    writer.add(`groupReading/${groupId}/${uid}`);
+    writer.add(`groupReadingLive/${groupId}/${uid}`);
+    writer.add(`groupReadingFollowers/${groupId}/${uid}`);
+    const followers = await read(`groupReadingFollowers/${groupId}`);
+    for (const targetUid of Object.keys(followers ?? {})) {
+      writer.add(`groupReadingFollowers/${groupId}/${targetUid}/${uid}`);
+    }
   }
   return writer.commit();
 }

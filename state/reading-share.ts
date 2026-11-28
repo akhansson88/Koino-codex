@@ -7,22 +7,78 @@ import { useCommunityPresence } from "@/state/presence";
 import type { BiblePosition, BibleVersionId } from "@/features/bible-kjv";
 import {
   deriveGroupReading,
+  parseReadingSharePreference,
   READING_HEARTBEAT_MS,
   READING_SETTLE_MS,
   type ReadingEntry,
   type ReadingScope,
+  type ReadingSharePreference,
+  type ReadingShareScope,
 } from "@/state/reading-model";
 
-export type ReadingShareScope = ReadingScope | "off";
+export type { ReadingShareScope } from "@/state/reading-model";
 
 const shareStoragePrefix = "koino.readingShare";
 
-function shareStorageKey(userId: string, groupId: string) {
-  return `${shareStoragePrefix}.${userId}.${groupId}`;
+function shareStorageKey(userId: string) {
+  return `${shareStoragePrefix}.${userId}`;
 }
 
 export function groupReadingPath(groupId: string, userId: string) {
   return `groupReading/${groupId}/${userId}`;
+}
+
+export function readingSharePreferencePath(userId: string) {
+  return `readingPreferences/${userId}`;
+}
+
+function parseStoredReadingSharePreference(value: string | null): ReadingSharePreference | undefined {
+  if (!value) return undefined;
+  try {
+    return parseReadingSharePreference(JSON.parse(value));
+  } catch {
+    return undefined;
+  }
+}
+
+function serializeReadingSharePreference(preference: ReadingSharePreference) {
+  return JSON.stringify(preference);
+}
+
+async function fetchReadingSharePreference(userId: string) {
+  const snapshot = await FirebaseDatabase.get(
+    FirebaseDatabase.ref(database, readingSharePreferencePath(userId)),
+  );
+  return parseReadingSharePreference(snapshot.val());
+}
+
+/**
+ * Saves the newest choice. The transaction keeps a record written on another
+ * device when it is newer, so two devices can never move the setting backwards.
+ */
+async function saveReadingSharePreference(userId: string, candidate: ReadingSharePreference) {
+  const result = await FirebaseDatabase.runTransaction(
+    FirebaseDatabase.ref(database, readingSharePreferencePath(userId)),
+    (currentValue) => {
+      const current = parseReadingSharePreference(currentValue);
+      if (current && current.updatedAt >= candidate.updatedAt) return;
+      return candidate;
+    },
+    { applyLocally: false },
+  );
+  return parseReadingSharePreference(result.snapshot.val());
+}
+
+function listenForReadingSharePreference(
+  userId: string,
+  onChange: (preference: ReadingSharePreference | undefined) => void,
+  onError: (error: Error) => void,
+) {
+  return FirebaseDatabase.onValue(
+    FirebaseDatabase.ref(database, readingSharePreferencePath(userId)),
+    (snapshot) => onChange(parseReadingSharePreference(snapshot.val())),
+    onError,
+  );
 }
 
 function readingPlatform() {
@@ -30,39 +86,104 @@ function readingPlatform() {
   return "web";
 }
 
-function parseShareScope(value: string | null): ReadingShareScope {
-  return value === "chapter" || value === "verse" ? value : "off";
-}
-
 /**
- * The member's own choice, kept on the device and applied per community. Off is
- * the default for every community the member joins.
+ * The member's sharing choice, saved in the database per account. The last
+ * option they picked (off, chapter or verse) comes back on every device and
+ * after every restart; the on-device copy is only a cache for the first paint
+ * and for offline use.
  */
-export function useReadingShareSetting(groupId?: string, userId?: string) {
-  const key = groupId && userId ? shareStorageKey(userId, groupId) : undefined;
+export function useReadingShareSetting(groupId?: string, userId?: string, groupIds?: readonly string[]) {
   const [scope, setScopeState] = useState<ReadingShareScope>("off");
+  const localRef = useRef<ReadingSharePreference | undefined>(undefined);
+  const groupsRef = useRef<readonly string[] | undefined>(groupIds);
+  groupsRef.current = groupIds;
 
   useEffect(() => {
     let active = true;
+    let stopCloud: (() => void) | undefined;
+    let stopConnection: (() => void) | undefined;
     setScopeState("off");
-    if (!key) return () => { active = false; };
-    void AsyncStorage.getItem(key).then((value) => {
-      if (active) setScopeState(parseShareScope(value));
+    localRef.current = undefined;
+    if (!userId) return () => { active = false; };
+
+    const key = shareStorageKey(userId);
+    const apply = (preference: ReadingSharePreference) => {
+      localRef.current = preference;
+      setScopeState(preference.scope);
+      void AsyncStorage.setItem(key, serializeReadingSharePreference(preference)).catch(() => undefined);
+    };
+
+    const reconcile = (cloud: ReadingSharePreference | undefined) => {
+      if (!active) return;
+      const local = localRef.current;
+      if (cloud && (!local || cloud.updatedAt >= local.updatedAt)) {
+        apply(cloud);
+        return;
+      }
+      if (local && (!cloud || local.updatedAt > cloud.updatedAt)) {
+        void saveReadingSharePreference(userId, local).then((saved) => {
+          if (saved && active) apply(saved);
+        }).catch(() => undefined);
+      }
+    };
+
+    void AsyncStorage.getItem(key).then(async (value) => {
+      if (!active) return;
+      const stored = parseStoredReadingSharePreference(value);
+      if (stored) apply(stored);
+
+      // The database copy wins when it is at least as new as the cache; a newer
+      // cache (an offline choice) is pushed instead of being overwritten.
+      try {
+        reconcile(await fetchReadingSharePreference(userId));
+      } catch {
+        // Offline: the cached setting stands until the listener or a reconnect.
+      }
+      if (!active) return;
+
+      stopCloud = listenForReadingSharePreference(userId, reconcile, () => undefined);
+      stopConnection = FirebaseDatabase.onValue(
+        FirebaseDatabase.ref(database, ".info/connected"),
+        (snapshot) => {
+          if (!active || snapshot.val() !== true) return;
+          const local = localRef.current;
+          if (local) reconcile(undefined);
+        },
+        () => undefined,
+      );
     });
-    return () => { active = false; };
-  }, [key]);
+
+    return () => {
+      active = false;
+      stopCloud?.();
+      stopConnection?.();
+    };
+  }, [userId]);
 
   const setScope = useCallback((next: ReadingShareScope) => {
+    const previous = localRef.current;
+    const preference: ReadingSharePreference = {
+      scope: next,
+      updatedAt: Math.max(Date.now(), (previous?.updatedAt ?? 0) + 1),
+    };
+    localRef.current = preference;
     setScopeState(next);
-    if (!key || !groupId || !userId) return;
-    void AsyncStorage.setItem(key, next).catch(() => undefined);
-    if (next === "off") {
-      // Turning sharing off must remove the record, not merely hide it.
-      void FirebaseDatabase.remove(
-        FirebaseDatabase.ref(database, groupReadingPath(groupId, userId)),
-      ).catch(() => undefined);
+    if (userId) {
+      void AsyncStorage.setItem(shareStorageKey(userId), serializeReadingSharePreference(preference)).catch(() => undefined);
+      void saveReadingSharePreference(userId, preference).catch(() => undefined);
     }
-  }, [groupId, key, userId]);
+    if (next === "off" && userId) {
+      // Turning sharing off must remove every published record, not merely
+      // hide them. The current community is always included.
+      const ids = new Set<string>(groupsRef.current ?? []);
+      if (groupId) ids.add(groupId);
+      for (const id of ids) {
+        void FirebaseDatabase.remove(
+          FirebaseDatabase.ref(database, groupReadingPath(id, userId)),
+        ).catch(() => undefined);
+      }
+    }
+  }, [groupId, userId]);
 
   return { scope, setScope };
 }

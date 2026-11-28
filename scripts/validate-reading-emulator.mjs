@@ -62,6 +62,37 @@ try {
     },
   });
 
+  // The saved sharing choice lives with its owner and survives every launch.
+  await set(ref(owner.database, `readingPreferences/${owner.uid}`), { scope: "verse", updatedAt: Date.now() });
+  const ownPreference = (await get(ref(owner.database, `readingPreferences/${owner.uid}`))).val();
+  assert.equal(ownPreference.scope, "verse", "The owner reads back their saved choice");
+  await assert.rejects(
+    () => get(ref(outsider.database, `readingPreferences/${owner.uid}`)),
+    denied,
+    "Another member cannot read the sharing choice",
+  );
+  await assert.rejects(
+    () => set(ref(outsider.database, `readingPreferences/${owner.uid}`), { scope: "off", updatedAt: Date.now() }),
+    denied,
+    "Another member cannot write the sharing choice",
+  );
+  await assert.rejects(
+    () => set(ref(owner.database, `readingPreferences/${owner.uid}`), { scope: "all", updatedAt: Date.now() }),
+    denied,
+    "An unknown sharing choice is rejected",
+  );
+  await assert.rejects(
+    () => set(ref(owner.database, `readingPreferences/${owner.uid}`), { scope: "verse" }),
+    denied,
+    "A choice without a timestamp is rejected",
+  );
+  await set(ref(owner.database, `readingPreferences/${owner.uid}`), { scope: "off", updatedAt: Date.now() });
+  assert.equal(
+    (await get(ref(owner.database, `readingPreferences/${owner.uid}`))).val().scope,
+    "off",
+    "Off is saved like any other choice",
+  );
+
   // Outsiders see nothing and write nothing.
   await assert.rejects(() => get(ref(outsider.database, "groupReading/group1")), denied, "An outsider cannot read reading positions");
   await assert.rejects(

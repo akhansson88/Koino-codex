@@ -30,7 +30,7 @@ One shared, calm layer over the Bible: *who in my community is reading right now
 Three promises:
 
 1. **Live, never history.** You only ever see where someone is *at this moment*. No "last read 3 days ago", no reading streaks of others, no archive of anyone's movements.
-2. **Opt-in, per community, with a scope.** Default is off. When you turn it on you pick *Kapitel* (book + chapter) or *Vers* (book + chapter + verse).
+2. **Opt-in, with a saved scope.** Default is off. When you turn it on you pick *Kapitel* (book + chapter) or *Vers* (book + chapter + verse). The last choice is stored in the database per account (`readingPreferences/{uid}`) and is already set the next time you open the Bible, on any device.
 3. **Quiet by default.** No notification when someone starts reading. No feed. One pill, one sheet, small markers in the text — nothing that pulls you out of reading.
 
 Working names: feature **Läser nu** (EN: *Reading now*), action **Följ** (EN: *Follow*), session mode **Läs tillsammans** (EN: *Read together*).
@@ -69,7 +69,18 @@ groupReading/{groupId}/{uid} = {
 
 - One record per member per group. Overwritten in place; no append, no log.
 - `scope: "chapter"` means the client never writes `verse` (write `null`), so the verse genuinely cannot leak — not hidden in the UI only.
-- Delete the record when sharing is turned off, when the member leaves the group, and from a daily prune for records older than 24 h.
+- Delete the record when sharing is turned off (all the member's communities), when the member leaves the group, and from a daily prune for records older than 24 h.
+
+The member's own choice is a separate private record, so it follows the account rather than the device:
+
+```
+readingPreferences/{uid} = {
+  scope: "off" | "chapter" | "verse",
+  updatedAt: <client ms, newest wins>
+}
+```
+
+The newest `updatedAt` wins in a transaction, so two devices cannot move the setting backwards. The on-device copy is only a first-paint/offline cache.
 
 Why a separate node rather than adding fields to `presence`:
 
@@ -183,7 +194,7 @@ Du delar: Kapitel  ›      Läs privat
 
 | Concern | Decision |
 | --- | --- |
-| Default | Off. Sharing is a deliberate act, per community. |
+| Default | Off until the member chooses. The last choice is saved per account and restored on every device. |
 | Granularity | Chapter is the default when you opt in; verse is a second, explicit choice. |
 | History | Never stored. One record, overwritten. No timestamps shown to others beyond "nu" / "senast". |
 | Leaving | Record deleted on leave, on opt-out, and by a 24 h prune. |
@@ -259,7 +270,7 @@ Emulator + Pixel 11 Pro, two accounts in one community; then `eas build --profil
 
 ## 9. Defaults chosen (change any of these and the plan adjusts)
 
-- Off by default, per community, chapter scope first.
+- Off until the member chooses; the chosen scope is saved per account and restored.
 - No push notification for "someone started reading"; only the Läs tillsammans invite, and only as an in-app chip.
 - No ranking, streaks, or "completed" state for others.
 - Position expires in 24 h and is invisible the moment presence is not live.
