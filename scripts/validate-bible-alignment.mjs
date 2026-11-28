@@ -3,7 +3,7 @@ import { DatabaseSync } from "node:sqlite";
 import path from "node:path";
 
 const root = path.resolve(import.meta.dirname, "..");
-const database = new DatabaseSync(path.join(root, "assets", "bible", "koino-bible-v5.db"), { readOnly: true });
+const database = new DatabaseSync(path.join(root, "assets", "bible", "koino-bible-v6.db"), { readOnly: true });
 
 const books = new Map(database.prepare("SELECT name, id FROM books").all().map((row) => [row.name, row.id]));
 const translationIds = new Map(database.prepare("SELECT code, id FROM translations").all().map((row) => [row.code, row.id]));
@@ -89,10 +89,10 @@ expect("reformationsbibeln2026", "kjv", "3 John", 1, 15, 1, 14, { approximate: f
 const revelation = expect("reformationsbibeln2026", "kjv", "Revelation", 12, 18, 13, 1, { approximate: true });
 assert.equal(revelation.crossChapter, true, "Revelation 12:18 should be marked cross-chapter");
 
-// Every psalm title in every Swedish translation maps to the first content
-// verse of KJV, and the first content verse maps to KJV 1. This is the class
-// of problem that made Psalm 51 look unsynced above verse 3.
-for (const code of ["sfb15", "reformationsbibeln2026"]) {
+// Every psalm title in every Swedish or Kinyarwanda translation maps to the
+// first content verse of KJV, and the first content verse maps to KJV 1. This
+// is the class of problem that made Psalm 51 look unsynced above verse 3.
+for (const code of ["sfb15", "reformationsbibeln2026", "bibiliyayera"]) {
   for (let chapter = 1; chapter <= 150; chapter += 1) {
     const targetCount = database.prepare(
       `SELECT COUNT(*) AS count FROM verses v JOIN books b ON b.id = v.book_id
@@ -117,7 +117,7 @@ for (const code of ["sfb15", "reformationsbibeln2026"]) {
 }
 
 // Every verse resolves, in both directions.
-for (const code of ["reformationsbibeln2026", "sfb15", "nkjv"]) {
+for (const code of ["reformationsbibeln2026", "sfb15", "nkjv", "bibiliyayera"]) {
   const missing = database.prepare(
     `SELECT COUNT(*) AS count
        FROM verses v JOIN books b ON b.id = v.book_id
@@ -132,7 +132,7 @@ for (const code of ["reformationsbibeln2026", "sfb15", "nkjv"]) {
   ).get(translationIds.get(code)).count;
   assert.equal(missing, 0, `${code} has ${missing} verses without a link to KJV`);
 }
-for (const code of ["reformationsbibeln2026", "sfb15", "nkjv"]) {
+for (const code of ["reformationsbibeln2026", "sfb15", "nkjv", "bibiliyayera"]) {
   const missing = database.prepare(
     `SELECT COUNT(*) AS count
        FROM verses v JOIN books b ON b.id = v.book_id
@@ -174,5 +174,5 @@ for (const code of ["reformationsbibeln2026", "sfb15", "nkjv"]) {
 }
 
 const total = database.prepare("SELECT COUNT(*) AS count FROM verse_links").get().count;
-console.log(`Bible alignment OK — ${total.toLocaleString("en-US")} links, all four translations covered, named cases pass.`);
+console.log(`Bible alignment OK — ${total.toLocaleString("en-US")} links, all bundled translations covered, named cases pass.`);
 database.close();

@@ -69,22 +69,105 @@ export const swedishBibleBookNames: Readonly<Record<string, string>> = {
   Revelation: "Uppenbarelseboken",
 };
 
-export function bibleBookLanguage(language: AppLanguage, version?: string): AppLanguage {
+export const kinyarwandaBibleBookNames: Readonly<Record<string, string>> = {
+  Genesis: "Itangiriro",
+  Exodus: "Kuva",
+  Leviticus: "Abalewi",
+  Numbers: "Kubara",
+  Deuteronomy: "Gutegeka kwa Kabiri",
+  Joshua: "Yosuwa",
+  Judges: "Abacamanza",
+  Ruth: "Rusi",
+  "1 Samuel": "1 Samweli",
+  "2 Samuel": "2 Samweli",
+  "1 Kings": "1 Abami",
+  "2 Kings": "2 Abami",
+  "1 Chronicles": "1 Ngoma",
+  "2 Chronicles": "2 Ngoma",
+  Ezra: "Ezira",
+  Nehemiah: "Nehemiya",
+  Esther: "Esiteri",
+  Job: "Yobu",
+  Psalms: "Zaburi",
+  Proverbs: "Imigani",
+  Ecclesiastes: "Umubwiriza",
+  "Solomon's Song": "Indirimbo Ya Salomo",
+  Isaiah: "Yesaya",
+  Jeremiah: "Yeremiya",
+  Lamentations: "Amaganya Ya Yeremiya",
+  Ezekiel: "Ezekeiyeli",
+  Daniel: "Daniyeli",
+  Hosea: "Hoseya",
+  Joel: "Yoweli",
+  Amos: "Amosi",
+  Obadiah: "Obadiya",
+  Jonah: "Yona",
+  Micah: "Mika",
+  Nahum: "Nahumu",
+  Habakkuk: "Habakuki",
+  Zephaniah: "Zefaniya",
+  Haggai: "Hagayi",
+  Zechariah: "Zekariya",
+  Malachi: "Malaki",
+  Matthew: "Matayo",
+  Mark: "Mariko",
+  Luke: "Luka",
+  John: "Yohana",
+  Acts: "Ibyakozwe n'Intumwa",
+  Romans: "Abaroma",
+  "1 Corinthians": "1 Abakorinto",
+  "2 Corinthians": "2 Abakorinto",
+  Galatians: "Abagalatiya",
+  Ephesians: "Abefeso",
+  Philippians: "Abafilipi",
+  Colossians: "Abakolosayi",
+  "1 Thessalonians": "1 Abatesalonike",
+  "2 Thessalonians": "2 Abatesalonike",
+  "1 Timothy": "1 Timoteyo",
+  "2 Timothy": "2 Timoteyo",
+  Titus: "Tito",
+  Philemon: "Filemoni",
+  Hebrews: "Abaheburayo",
+  James: "Yakobo",
+  "1 Peter": "1 Petero",
+  "2 Peter": "2 Petero",
+  "1 John": "1 Yohana",
+  "2 John": "2 Yohana",
+  "3 John": "3 Yohana",
+  Jude: "Yuda",
+  Revelation: "Ibyahisuwe",
+};
+
+export type BibleBookLanguage = AppLanguage | "rw";
+
+export function bibleBookLanguage(language: AppLanguage, version?: string): BibleBookLanguage {
   const normalized = version?.toLowerCase();
+  if (normalized === "bibiliyayera" || normalized?.startsWith("bibiliya")) return "rw";
   return normalized === "sfb15" || normalized?.startsWith("reformationsbibeln") ? "sv" : language;
 }
 
-export function displayBibleBookName(bookName: string, language: AppLanguage, version?: string) {
-  return bibleBookLanguage(language, version) === "sv" ? swedishBibleBookNames[bookName] ?? bookName : bookName;
+export function displayBibleBookName(bookName: string, language: BibleBookLanguage, version?: string) {
+  const bookLanguage = bibleBookLanguage(language as AppLanguage, version);
+  if (bookLanguage === "rw") return kinyarwandaBibleBookNames[bookName] ?? bookName;
+  return bookLanguage === "sv" ? swedishBibleBookNames[bookName] ?? bookName : bookName;
 }
 
 // Replace every book in a reference, including both ends of cross-book ranges.
-export function displayBibleReference(reference: string, language: AppLanguage, version?: string) {
-  if (bibleBookLanguage(language, version) !== "sv") return reference;
+export function displayBibleReference(reference: string, language: BibleBookLanguage, version?: string) {
+  const bookLanguage = bibleBookLanguage(language as AppLanguage, version);
+  if (bookLanguage === "rw") {
+    return reference.replace(kinyarwandaBibleReferenceBookPattern, (_, prefix: string, book: string) => prefix + kinyarwandaBibleBookNames[book]);
+  }
+  if (bookLanguage !== "sv") return reference;
   return reference.replace(bibleReferenceBookPattern, (_, prefix: string, book: string) => prefix + swedishBibleBookNames[book]);
 }
 
 const bibleReferenceBookPattern = new RegExp(
   `(^|[^\\p{L}\\p{N}])(${Object.keys(swedishBibleBookNames).sort((a, b) => b.length - a.length).join("|")})(?=\\s+\\d|$)`,
+  "gu",
+);
+
+const kinyarwandaBibleReferenceBookPattern = new RegExp(
+  `(^|[^\\p{L}\\p{N}])(${Object.keys(kinyarwandaBibleBookNames).sort((a, b) => b.length - a.length).join("|")})(?=\\s+\\d|$)`,
   "gu",
 );

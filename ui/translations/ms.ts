@@ -156,6 +156,7 @@ export const malayTranslations: TranslationDictionary = {
   "bible.version.description.reformationsbibeln2026": "Terjemahan Sweden moden",
   "bible.version.description.sfb15": "Terjemahan Sweden dari 2015",
   "bible.version.description.nkjv": "Inggeris",
+  "bible.version.description.bibiliyayera": "Kinyarwanda",
   "bible.navigator.close": "Tutup pelayar Bible",
   "bible.navigator.back": "belakang",
   "bible.navigator.title": "Alkitab",

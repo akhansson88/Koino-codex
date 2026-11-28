@@ -27,22 +27,28 @@ from pathlib import Path
 PIVOT = 1  # KJV
 
 # Translations that get their own direct links to and from the pivot.
-TARGETS = (2, 3, 4)  # Reformationsbibeln 2026, SFB15, NKJV
+TARGETS = (2, 3, 4, 5)  # Reformationsbibeln 2026, SFB15, NKJV, Bibiliya Yera
 
-# A psalm superscription is a separate verse in the Swedish translations and
-# not a verse in KJV. It is always at the start and can be one or two verses.
+# A psalm superscription is a separate verse in the Swedish translations, in
+# Kinyarwanda and not a verse in KJV. It is always at the start and can be one
+# or two verses.
 PSALM_TITLE = re.compile(
     r"^(För körledaren|Till körledaren|En psalm|En sång|En bön|En vishetspsalm|"
     r"En läropsalm|En klagopsalm|En klagosång|Av David|Bön av|Davids psalm|"
-    r"En vallfartssång)"
+    r"En vallfartssång|Zaburi|Indirimbo|Iyi ndirimbo|Gusenga|Shigayoni)\b"
 )
-PSALM_TITLE_CONTINUATION = re.compile(r"^(Av |när |efter |till |som |och )")
+PSALM_TITLE_CONTINUATION = re.compile(
+    r"^(Av |när |efter |till |som |och |ubwo |Yayihimbye |Yayanditse )"
+)
 
 # DP weights. Tuned against the known problem chapters; see the test file.
 MATCH_DIAGONAL_PENALTY = 0.55
 MERGE_PENALTY = 0.40
 SKIP_PENALTY = 0.90
 CHAPTER_PENALTY = 0.0
+# Kinyarwanda verse numbers usually line up with the pivot even when the
+# chapter's total count differs; prefer the same relative verse position.
+MATCH_SAME_POSITION_PENALTY = 0.20
 
 WORD = re.compile(r"[A-Za-zÅÄÖåäöØøÆæ0-9]+")
 
@@ -126,7 +132,10 @@ def align(a: list[Verse], b: list[Verse]) -> list[Operation]:
             if i < n and j < m:
                 expected = i * m / n if n else 0
                 diagonal = 0.0 if abs(j - expected) < 1.01 else MATCH_DIAGONAL_PENALTY
-                cost = current + length_distance(a[i].length, b[j].length) + diagonal + chapter_cost(a[i], b[j])
+                samePosition = 0.0
+                if (a[0].translation == 5 or b[0].translation == 5) and a[i].verse - a[0].verse != b[j].verse - b[0].verse:
+                    samePosition = MATCH_SAME_POSITION_PENALTY
+                cost = current + length_distance(a[i].length, b[j].length) + diagonal + samePosition + chapter_cost(a[i], b[j])
                 if cost < dp[i + 1][j + 1]:
                     dp[i + 1][j + 1] = cost
                     back[i + 1][j + 1] = ("match", i, j)

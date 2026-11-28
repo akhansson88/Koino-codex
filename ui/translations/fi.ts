@@ -156,6 +156,7 @@ export const finnishTranslations: TranslationDictionary = {
   "bible.version.description.reformationsbibeln2026": "Moderni ruotsinkielinen käännös",
   "bible.version.description.sfb15": "Ruotsinkielinen käännös vuodelta 2015",
   "bible.version.description.nkjv": "englanti",
+  "bible.version.description.bibiliyayera": "Kinyarwanda",
   "bible.navigator.close": "Sulje Raamatun navigaattori",
   "bible.navigator.back": "Takaisin",
   "bible.navigator.title": "raamattu",

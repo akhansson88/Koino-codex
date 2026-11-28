@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import { Image, Pressable, Text, View, type StyleProp, type TextStyle, type ViewStyle } from "react-native";
 import Svg, { Circle } from "react-native-svg";
 
-import { displayBibleBookName, displayBibleReference } from "@/features/bible-book-names";
+import { displayBibleBookName, displayBibleReference, type BibleBookLanguage } from "@/features/bible-book-names";
 import {
   completionPercent,
   formatPlanDate,
@@ -270,7 +270,7 @@ export function PlanMetaRow({
   );
 }
 
-export function planReferencesLabel(day: BiblePlanDay | undefined, bookLanguage: AppLanguage) {
+export function planReferencesLabel(day: BiblePlanDay | undefined, bookLanguage: BibleBookLanguage) {
   if (!day?.ranges.length) return "";
   let previousBook = "";
   return day.ranges

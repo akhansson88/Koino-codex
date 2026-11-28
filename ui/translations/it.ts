@@ -156,6 +156,7 @@ export const italianTranslations: TranslationDictionary = {
   "bible.version.description.reformationsbibeln2026": "Traduzione svedese moderna",
   "bible.version.description.sfb15": "Traduzione svedese del 2015",
   "bible.version.description.nkjv": "Inglese",
+  "bible.version.description.bibiliyayera": "Kinyarwanda",
   "bible.navigator.close": "Chiudi il navigatore biblico",
   "bible.navigator.back": "Indietro",
   "bible.navigator.title": "Bibbia",

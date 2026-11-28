@@ -3,6 +3,7 @@ export const bibleVersions = [
   { id: "reformationsbibeln2026", label: "Reformationsbibeln 2026", translation: "Reformationsbibeln 2026", databaseId: 2, hasSearchIndex: true, hasAudio: true },
   { id: "sfb15", label: "Svenska Folkbibeln 2015", translation: "SFB15", databaseId: 3, hasSearchIndex: false, hasAudio: false },
   { id: "nkjv", label: "NKJV", translation: "NKJV", databaseId: 4, hasSearchIndex: false, hasAudio: false },
+  { id: "bibiliyayera", label: "Bibiliya Yera", translation: "Bibiliya Yera", databaseId: 5, hasSearchIndex: false, hasAudio: false },
 ] as const;
 
 export type BibleVersionId = (typeof bibleVersions)[number]["id"];

@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { displayBibleBookName, displayBibleReference } from "@/features/bible-book-names";
+import { displayBibleBookName, displayBibleReference, type BibleBookLanguage } from "@/features/bible-book-names";
 import { makeBiblePlanRange } from "@/features/bible-plans";
 import { kjvBooks, verseCountForChapter } from "@/features/bible-canon";
 import { useBibleBookLanguage } from "@/features/use-bible-book-language";
@@ -271,7 +271,7 @@ function BookSection({
   label,
   onSelect,
 }: {
-  bookLanguage: AppLanguage;
+  bookLanguage: BibleBookLanguage;
   books: typeof kjvBooks;
   label: string;
   onSelect: (name: string) => void;

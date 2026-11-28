@@ -1,6 +1,5 @@
-import { displayBibleReference } from "../bible-book-names";
+import { displayBibleReference, type BibleBookLanguage } from "../bible-book-names";
 import type { BibleVerse } from "@/state/types";
-import type { AppLanguage } from "@/ui/translations/types";
 
 export type BibleCopyVerse = Pick<BibleVerse, "text" | "startVerse" | "endVerse">;
 
@@ -8,7 +7,7 @@ export type BibleCopyInput = {
   verses: readonly BibleCopyVerse[];
   reference: string;
   translation?: string;
-  language: AppLanguage;
+  language: BibleBookLanguage;
 };
 
 function verseNumberLabel(verse: BibleCopyVerse) {
@@ -40,7 +39,11 @@ export function formatBibleCopyText({ verses, reference, translation, language }
     }).join("\n");
 
   const localizedReference = displayBibleReference(reference, language).replace(/(\d)-(\d)/g, "$1–$2");
-  const shortTranslation = translation?.startsWith("Reformationsbibeln") ? "SRB26" : translation;
+  const shortTranslation = translation?.startsWith("Reformationsbibeln")
+    ? "SRB26"
+    : translation === "Bibiliya Yera"
+      ? "BYSB"
+      : translation;
   const source = shortTranslation ? `${localizedReference} (${shortTranslation})` : localizedReference;
 
   return `"${body}"${content.length > 1 ? "\n\n" : "\n"}${source}`;

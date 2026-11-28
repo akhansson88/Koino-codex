@@ -156,6 +156,7 @@ export const frenchTranslations: TranslationDictionary = {
   "bible.version.description.reformationsbibeln2026": "Traduction suédoise moderne",
   "bible.version.description.sfb15": "Traduction suédoise de 2015",
   "bible.version.description.nkjv": "Anglais",
+  "bible.version.description.bibiliyayera": "kinyarwanda",
   "bible.navigator.close": "Fermer le navigateur biblique",
   "bible.navigator.back": "Dos",
   "bible.navigator.title": "Bible",

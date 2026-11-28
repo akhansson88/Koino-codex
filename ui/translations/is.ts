@@ -156,6 +156,7 @@ export const icelandicTranslations: TranslationDictionary = {
   "bible.version.description.reformationsbibeln2026": "Nútíma sænsk þýðing",
   "bible.version.description.sfb15": "Sænsk þýðing frá 2015",
   "bible.version.description.nkjv": "ensku",
+  "bible.version.description.bibiliyayera": "Kínjarvanda",
   "bible.navigator.close": "Lokaðu Biblíunavigator",
   "bible.navigator.back": "Til baka",
   "bible.navigator.title": "Biblían",

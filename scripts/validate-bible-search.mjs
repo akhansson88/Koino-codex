@@ -8,7 +8,7 @@ import { DatabaseSync } from "node:sqlite";
 import { build } from "esbuild";
 
 const projectRoot = path.resolve(import.meta.dirname, "..");
-const generatedBibleData = path.join(projectRoot, "assets", "bible", "koino-bible-v5.db");
+const generatedBibleData = path.join(projectRoot, "assets", "bible", "koino-bible-v6.db");
 
 try {
   await access(generatedBibleData);
@@ -22,7 +22,7 @@ const nativeDatabase = new DatabaseSync(generatedBibleData, { readOnly: true });
 
 try {
   assert.equal(nativeDatabase.prepare("PRAGMA integrity_check").get().integrity_check, "ok");
-  assert.equal(nativeDatabase.prepare("PRAGMA user_version").get().user_version, 5);
+  assert.equal(nativeDatabase.prepare("PRAGMA user_version").get().user_version, 6);
   assert.deepEqual(
     nativeDatabase
       .prepare("SELECT translations.code, COUNT(*) AS count FROM verses JOIN translations ON translations.id = verses.translation_id GROUP BY translations.code ORDER BY translations.id")
@@ -33,9 +33,10 @@ try {
       { code: "reformationsbibeln2026", count: 31170 },
       { code: "sfb15", count: 31153 },
       { code: "nkjv", count: 31102 },
+      { code: "bibiliyayera", count: 31145 },
     ],
   );
-  assert.equal(nativeDatabase.prepare("SELECT COUNT(*) AS count FROM chapters").get().count, 4756);
+  assert.equal(nativeDatabase.prepare("SELECT COUNT(*) AS count FROM chapters").get().count, 5945);
   assert.equal(nativeDatabase.prepare("SELECT COUNT(*) AS count FROM chapters WHERE heading IS NOT NULL").get().count, 1162);
   assert.equal(nativeDatabase.prepare("SELECT COUNT(*) AS count FROM chapter_subtitles").get().count, 3804);
   assert.equal(nativeDatabase.prepare("SELECT COUNT(*) AS count FROM verse_footnotes").get().count, 3006);
@@ -63,6 +64,8 @@ try {
         export { bibleChapterHasCrossReference } from "./features/bible-database.ts";
         export { bibleTextSegments } from "./features/bible-footnotes.ts";
         export { setBibleDatabaseForTesting } from "./features/bible-database.ts";
+        export { bibleVersionFor, bibleVersions } from "./features/bible-versions.ts";
+        export { displayBibleBookName, displayBibleReference } from "./features/bible-book-names.ts";
       `,
       resolveDir: projectRoot,
       sourcefile: "bible-search-validation.ts",
@@ -75,6 +78,7 @@ try {
     bibleCrossReferences,
     biblePositionFromSearchQuery,
     bibleTextSegments,
+    bibleVersionFor,
     displayBibleBookName,
     displayBibleReference,
     bibleChapterHasCrossReference,
@@ -241,6 +245,17 @@ try {
   const nkjvSearch = await searchScripture({ language: "en", query: "For God so loved the world", versionId: "nkjv" });
   assert.equal(nkjvSearch[0]?.verse.reference, "John 3:16");
   assert.equal(nkjvSearch[0]?.verse.translation, "NKJV");
+  const bibiliyaYeraGenesis = bibleChapter("Genesis", 1, "bibiliyayera");
+  assert.equal(bibiliyaYeraGenesis.verses[0].text, "Mbere na mbere Imana yaremye ijuru n'isi.");
+  assert.equal(bibleVersionFor("bibiliyayera").label, "Bibiliya Yera");
+  assert.equal(bibleVersionFor("bibiliyayera").databaseId, 5);
+  assert.equal(displayBibleBookName("Genesis", "en", "bibiliyayera"), "Itangiriro");
+  assert.equal(displayBibleReference("Genesis 1:1", "en", "bibiliyayera"), "Itangiriro 1:1");
+  assert.equal(displayBibleBookName("Matthew", "sv", "bibiliyayera"), "Matayo");
+  const bibiliyaYeraSearch = await runScriptureSearch({ language: "en", query: "Mbere na mbere Imana yaremye", versionId: "bibiliyayera" });
+  assert.equal(bibiliyaYeraSearch.semanticState, "unavailable", "Bibiliya Yera has no hybrid index");
+  assert.equal(bibiliyaYeraSearch.results[0]?.verse.reference, "Genesis 1:1");
+  assert.equal(bibiliyaYeraSearch.results[0]?.verse.translation, "Bibiliya Yera");
 
   console.log("Bible search validation passed.");
 } finally {

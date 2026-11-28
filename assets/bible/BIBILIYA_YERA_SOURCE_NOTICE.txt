@@ -1,0 +1,18 @@
+Bible translation source added on 28 November 2026
+=================================================
+
+Bibiliya Yera (Kinyarwanda, BYSB 2001)
+- Source: https://github.com/Beblia/Holy-Bible-XML-Format (388 stars, the
+  most-starred public Bible repository that ships the complete Kinyarwanda
+  Bibiliya Yera), file Kinyarwanda2001Bible.xml, commit
+  61622da8959f66266a977e50effd9534e9093384.
+- The XML header identifies the text as
+  "Rwandan Kinyarwanda (BYSB) 2001 (Bibiliya Yera)" and states
+  "© Bible Society of Rwanda, 2001".
+- Converted with scripts/convert-bibiliya-yera.py into
+  assets/bible/bibiliya-yera.json: 66 books, 1,189 chapters, 31,145 verses.
+- The converter only collapses whitespace (line breaks, tabs and repeated
+  spaces). It does not change words, letters or punctuation.
+- The text is not public domain. Redistribution in an app requires permission
+  from the Bible Society of Rwanda; this repository only stores the source Alex
+  supplied for the KOINO reader.

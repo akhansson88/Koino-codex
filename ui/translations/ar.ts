@@ -156,6 +156,7 @@ export const arabicTranslations: TranslationDictionary = {
   "bible.version.description.reformationsbibeln2026": "الترجمة السويدية الحديثة",
   "bible.version.description.sfb15": "الترجمة السويدية من عام 2015",
   "bible.version.description.nkjv": "إنجليزي",
+  "bible.version.description.bibiliyayera": "الكينيارواندية",
   "bible.navigator.close": "إغلاق متصفح الكتاب المقدس",
   "bible.navigator.back": "خلف",
   "bible.navigator.title": "الكتاب المقدس",

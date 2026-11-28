@@ -1,5 +1,6 @@
-import { bibleBookLanguage, swedishBibleBookNames } from "@/features/bible-book-names";
+import { bibleBookLanguage, kinyarwandaBibleBookNames, swedishBibleBookNames, type BibleBookLanguage } from "@/features/bible-book-names";
 export { displayBibleBookName, displayBibleReference } from "@/features/bible-book-names";
+export type { BibleBookLanguage } from "@/features/bible-book-names";
 import {
   bibleVersionFor,
   bibleVerseFromReference,
@@ -171,7 +172,7 @@ function bookAliasKey(value: string) {
     .replace(/[^\p{L}\p{N}]+/gu, "");
 }
 
-function makeBookAliasMap(language: AppLanguage) {
+function makeBookAliasMap(language: BibleBookLanguage) {
   const entries: Array<readonly [string, string]> = kjvBooks.map((book) => [book.name, book.name] as const);
   entries.push(["Psalms", "Psalms"], ["Song of Solomon", "Solomon's Song"], ["Song of Songs", "Solomon's Song"], ["Canticles", "Solomon's Song"]);
   entries.push(...englishBookAliases);
@@ -179,14 +180,20 @@ function makeBookAliasMap(language: AppLanguage) {
     entries.push(...Object.entries(swedishBibleBookNames).map(([canonicalName, localizedName]) => [localizedName, canonicalName] as const));
     entries.push(...swedishBookAliases);
   }
+  if (language === "rw") {
+    entries.push(...Object.entries(kinyarwandaBibleBookNames).map(([canonicalName, localizedName]) => [localizedName, canonicalName] as const));
+  }
   return new Map(entries.map(([alias, canonicalName]) => [bookAliasKey(alias), canonicalName]));
 }
 
 const englishAliasMap = makeBookAliasMap("en");
 const swedishAliasMap = makeBookAliasMap("sv");
+const kinyarwandaAliasMap = makeBookAliasMap("rw");
 
-function canonicalBibleBookName(value: string, language: AppLanguage) {
-  return swedishAliasMap.get(bookAliasKey(value)) ?? englishAliasMap.get(bookAliasKey(value));
+function canonicalBibleBookName(value: string, language: BibleBookLanguage) {
+  return (language === "rw" ? kinyarwandaAliasMap.get(bookAliasKey(value)) : undefined)
+    ?? swedishAliasMap.get(bookAliasKey(value))
+    ?? englishAliasMap.get(bookAliasKey(value));
 }
 
 export function normalizeScriptureQuery(query: string) {
@@ -199,7 +206,7 @@ export function normalizeScriptureQuery(query: string) {
     .trim();
 }
 
-function canonicalReferenceFromQuery(query: string, language: AppLanguage) {
+function canonicalReferenceFromQuery(query: string, language: BibleBookLanguage) {
   const normalizedQuery = normalizeScriptureQuery(query);
   const match = normalizedQuery.match(/^(.+?)\s*(\d+):(\d+)(?:-(\d+))?$/);
   if (!match) return undefined;

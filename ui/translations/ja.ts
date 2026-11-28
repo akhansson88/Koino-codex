@@ -156,6 +156,7 @@ export const japaneseTranslations: TranslationDictionary = {
   "bible.version.description.reformationsbibeln2026": "スウェーデン語現代語訳",
   "bible.version.description.sfb15": "2015 年からのスウェーデン語翻訳",
   "bible.version.description.nkjv": "英語",
+  "bible.version.description.bibiliyayera": "ルワンダ",
   "bible.navigator.close": "聖書ナビゲーターを閉じる",
   "bible.navigator.back": "戻る",
   "bible.navigator.title": "聖書",
