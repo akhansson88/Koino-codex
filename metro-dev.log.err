@@ -1,0 +1,18 @@
+
+<--- Last few GCs --->
+
+[12380:000002227F999000] 41834276 ms: Scavenge (during sweeping) 4089.5 (4098.8) -> 4086.4 (4099.3) MB, pooled: 0.0 MB, 8.46 / 0.00 ms (average mu = 0.280, current mu = 0.226) allocation failure; 
+[12380:000002227F999000] 41837407 ms: Incremental Mark-Compact (reduce) 4090.7 (4100.3) -> 4086.0 (4092.5) MB, pooled: 0.0 MB, 2331.22 / 0.00 ms (+ 361.0 ms in 69 steps since start of marking, biggest step 8.3 ms, walltime since start of marking 2811 ms) 
+FATAL ERROR: Ineffective mark-compacts near heap limit Allocation failed - JavaScript heap out of memory
+----- Native stack trace -----
+
+ 1: 00007FF76E6EF626 node::SetAbortHandler+54
+ 2: 00007FF76E6EFA42 node::OnFatalError+978
+ 3: 00007FF76EDAB867 v8::Object::GetCreationContext+567
+ 4: 00007FF76EDAB7FA v8::Object::GetCreationContext+458
+ 5: 00007FF76ECBC077 SSL_CTX_set_stateless_cookie_verify_cb+219415
+ 6: 00007FF76D40AC1A v8::internal::ThreadIsolation::RegisterJitPage+16762
+ 7: 00007FF76D408714 v8::internal::ThreadIsolation::RegisterJitPage+7284
+ 8: 00007FF76D408312 v8::internal::ThreadIsolation::RegisterJitPage+6258
+ 9: 00007FF76E1A46BC v8_inspector::String16::String16+44428
+10: 000002222927F43A 

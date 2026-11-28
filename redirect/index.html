@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
+<title>KOINO — Password reset</title>
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
+    background: #F3EDE2; color: #14120F; padding: 28px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .card {
+    width: 100%; max-width: 440px; background: #FFFCF6; border: 1px solid #E9DFCF;
+    border-radius: 26px; padding: 40px 34px 34px; text-align: center;
+  }
+  .wordmark { font-family: Georgia, "Times New Roman", serif; font-size: 19px; letter-spacing: 9px; margin-left: 9px; }
+  .rule { width: 46px; height: 2px; background: #C2542F; border-radius: 2px; margin: 20px auto 0; }
+  h1 { font-family: Georgia, "Times New Roman", serif; font-weight: 400; font-size: 28px; line-height: 36px; margin: 30px 0 0; letter-spacing: -0.3px; }
+  p { font-size: 15px; line-height: 24px; color: #4A463E; margin: 14px 0 0; }
+  label { display: block; text-align: left; font-size: 12px; letter-spacing: 0.6px; text-transform: uppercase; color: #8A8377; margin: 22px 0 8px; }
+  input {
+    width: 100%; padding: 15px 16px; border: 1px solid #E0D5C4; border-radius: 14px; background: #FFFFFF;
+    font-size: 16px; color: #14120F; outline: none;
+  }
+  input:focus { border-color: #C2542F; }
+  button, a.button {
+    display: inline-block; width: 100%; margin-top: 24px; background: #151310; color: #FBF7EF; border: 0;
+    text-decoration: none; font-size: 16px; font-weight: 600; padding: 17px 24px; border-radius: 15px; cursor: pointer;
+    font-family: inherit;
+  }
+  button[disabled] { opacity: 0.55; cursor: default; }
+  .hint { margin-top: 18px; font-size: 12px; line-height: 19px; color: #8A8377; }
+  .foot { margin-top: 26px; font-size: 12px; color: #B0A79A; letter-spacing: 0.2px; }
+  .error { color: #A5301F; }
+  .ok { color: #2F6B45; }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+  <main class="card">
+    <div class="wordmark">KOINO</div>
+    <div class="rule"></div>
+
+    <section id="loading">
+      <h1>Opening your reset…</h1>
+      <p>One moment.</p>
+    </section>
+
+    <section id="invalid" class="hidden">
+      <h1>This link is not valid</h1>
+      <p>Open the newest password reset email from KOINO and use its button. A link can only be used once and expires after one hour.</p>
+      <div class="hint">If you need a new link, use “Forgot my password” in the KOINO app.</div>
+    </section>
+
+    <section id="mobile" class="hidden">
+      <h1>Finish in the app</h1>
+      <p>Your reset link is ready. KOINO should open by itself — if it doesn’t, use the button.</p>
+      <a class="button" id="openApp" href="#">Open KOINO</a>
+      <div class="hint">The link works once and expires in one hour.</div>
+    </section>
+
+    <section id="desktop" class="hidden">
+      <h1>Choose a new password</h1>
+      <p id="desktopFor">Set a fresh password for your KOINO account.</p>
+      <form id="form">
+        <label for="pw">New password</label>
+        <input id="pw" type="password" autocomplete="new-password" minlength="10" required>
+        <label for="pw2">Repeat password</label>
+        <input id="pw2" type="password" autocomplete="new-password" minlength="10" required>
+        <button id="submit" type="submit">Save new password</button>
+        <div class="hint" id="formHint">At least 10 characters.</div>
+      </form>
+    </section>
+
+    <section id="done" class="hidden">
+      <h1 class="ok">Password updated</h1>
+      <p>Your new password is saved. Open KOINO and sign in with it.</p>
+      <div class="hint">You can close this page.</div>
+    </section>
+
+    <div class="foot">A quiet place for Scripture, prayer and reflection.</div>
+  </main>
+
+  <script>
+    (function () {
+      var API_KEY = "AIzaSyCLLSGBYogHq7YqUx6an4JRTWRhU9Y950s";
+      var show = function (id) {
+        ["loading", "invalid", "mobile", "desktop", "done"].forEach(function (name) {
+          document.getElementById(name).classList.toggle("hidden", name !== id);
+        });
+      };
+      var params = new URLSearchParams(location.search);
+      var code = params.get("oobCode") || params.get("oobcode") || params.get("code") || "";
+      if (!code) {
+        var parts = location.pathname.split("/").filter(Boolean);
+        var at = parts.indexOf("reset");
+        if (at >= 0 && parts[at + 1]) code = decodeURIComponent(parts[at + 1]);
+      }
+      if (!code) { show("invalid"); return; }
+
+      var appUrl = "koino://reset-password?oobCode=" + encodeURIComponent(code);
+      var isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+      document.getElementById("openApp").setAttribute("href", appUrl);
+
+      fetch("https://identitytoolkit.googleapis.com/v1/accounts:resetPassword?key=" + API_KEY, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ oobCode: code })
+      }).then(function (r) { return r.json().then(function (j) { return { ok: r.ok, body: j }; }); })
+        .then(function (res) {
+          if (!res.ok) { show("invalid"); return; }
+          var email = res.body.email || "";
+          if (email) document.getElementById("desktopFor").textContent = "Set a fresh password for " + email + ".";
+          if (isMobile) {
+            show("mobile");
+            location.replace(appUrl);
+            return;
+          }
+          show("desktop");
+        })
+        .catch(function () { show("invalid"); });
+
+      document.getElementById("form").addEventListener("submit", function (event) {
+        event.preventDefault();
+        var pw = document.getElementById("pw").value;
+        var pw2 = document.getElementById("pw2").value;
+        var hint = document.getElementById("formHint");
+        var button = document.getElementById("submit");
+        hint.className = "hint";
+        if (pw.length < 10) { hint.textContent = "Use at least 10 characters."; hint.className = "hint error"; return; }
+        if (pw !== pw2) { hint.textContent = "The two passwords are different."; hint.className = "hint error"; return; }
+        button.disabled = true;
+        hint.textContent = "Saving…";
+        fetch("https://identitytoolkit.googleapis.com/v1/accounts:resetPassword?key=" + API_KEY, {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ oobCode: code, newPassword: pw })
+        }).then(function (r) { return r.json().then(function (j) { return { ok: r.ok, body: j }; }); })
+          .then(function (res) {
+            button.disabled = false;
+            if (!res.ok) {
+              hint.textContent = "This link has expired. Ask for a new one in the app.";
+              hint.className = "hint error";
+              return;
+            }
+            show("done");
+          })
+          .catch(function () {
+            button.disabled = false;
+            hint.textContent = "Could not reach KOINO. Check your connection and try again.";
+            hint.className = "hint error";
+          });
+      });
+    })();
+  </script>
+</body>
+</html>
