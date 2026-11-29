@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { buildSync } from "esbuild";
 
 const bundle = buildSync({
@@ -82,5 +83,14 @@ assert.equal(second.approximate, false);
 
 // Missing data never invents a target.
 assert.equal(resolveAnchor(new Map(), { verse: 1, fraction: 0 }), undefined);
+
+// The pane wiring is part of the contract: each pane must hand its handle to
+// the reader, or a follower can move its header while its text stays put, and
+// no pane may switch its scroll callbacks off because the other pane is the
+// current driver, or the sync only works in the direction it started.
+const reader = readFileSync("features/bible-reader/split-reader.tsx", "utf8");
+assert.ok(reader.includes("ref={active ? primaryPaneRef : undefined}"), "primary pane must expose its scroll handle");
+assert.ok(reader.includes("ref={active ? secondaryPaneRef : undefined}"), "secondary pane must expose its scroll handle");
+assert.ok(!/active=\{active && driverRef\.current/.test(reader), "both panes must stay scrollable whichever one drove last");
 
 console.log("Split anchor OK — line anchoring, fractions, titles, merges, splits, cross-chapter and composition.");

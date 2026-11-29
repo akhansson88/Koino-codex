@@ -334,6 +334,26 @@ export const SplitReader = forwardRef<SplitReaderHandle, SplitReaderProps>(funct
     }
   }, [updatePrimaryHeader, updateSecondaryHeader]);
 
+  // Publish the reader position once the gesture settles. Publishing every
+  // verse makes the parent re-render and can drag the panes back to an older
+  // verse while the finger is still moving. Both panes feed it: whichever one
+  // the finger is on is the one that owns the reader position.
+  const publishPosition = useCallback((verse: number) => {
+    const signature = `${position.book}:${position.chapter}:${verse}`;
+    if (lastPositionRef.current === signature) return;
+    lastPositionRef.current = signature;
+    pendingPositionRef.current = { book: position.book, chapter: position.chapter, verse };
+    if (positionTimerRef.current !== undefined) clearTimeout(positionTimerRef.current);
+    positionTimerRef.current = setTimeout(() => {
+      positionTimerRef.current = undefined;
+      const pending = pendingPositionRef.current;
+      if (!pending) return;
+      pendingPositionRef.current = undefined;
+      internalPositionRef.current = `${pending.book}:${pending.chapter}:${pending.verse}`;
+      onPositionChange(pending, primaryVersionId);
+    }, 260);
+  }, [onPositionChange, position.book, position.chapter, primaryVersionId]);
+
   const applyToSecondary = useCallback((primaryAnchor: VerseAnchor) => {
     const resolved = resolveToSecondary(primaryAnchor);
     if (!resolved) {
@@ -373,6 +393,7 @@ export const SplitReader = forwardRef<SplitReaderHandle, SplitReaderProps>(funct
       lastPrimaryAnchorRef.current = anchor;
       onAnchorChange?.(anchor);
       updatePrimaryHeader(anchor);
+      publishPosition(anchor.verse);
       setPrimaryBoundary({ chapter: resolved.chapter, verse: resolved.verse });
       return;
     }
@@ -382,33 +403,18 @@ export const SplitReader = forwardRef<SplitReaderHandle, SplitReaderProps>(funct
     lastPrimaryAnchorRef.current = anchor;
     onAnchorChange?.(anchor);
     updatePrimaryHeader(anchor);
-  }, [onAnchorChange, position.chapter, resolveToPrimary, updatePrimaryHeader]);
+    publishPosition(anchor.verse);
+  }, [onAnchorChange, position.chapter, publishPosition, resolveToPrimary, updatePrimaryHeader]);
 
   const handlePrimaryAnchor = useCallback((anchor: VerseAnchor) => {
     if (driverRef.current !== "primary") return;
     driverRef.current = "primary";
     lastPrimaryAnchorRef.current = anchor;
     onAnchorChange?.(anchor);
-    const signature = `${position.book}:${position.chapter}:${anchor.verse}`;
-    if (lastPositionRef.current !== signature) {
-      lastPositionRef.current = signature;
-      pendingPositionRef.current = { book: position.book, chapter: position.chapter, verse: anchor.verse };
-      if (positionTimerRef.current !== undefined) clearTimeout(positionTimerRef.current);
-      // Publish the reader position once the gesture settles. Publishing every
-      // verse makes the parent re-render and can drag the panes back to an
-      // older verse while the finger is still moving.
-      positionTimerRef.current = setTimeout(() => {
-        positionTimerRef.current = undefined;
-        const pending = pendingPositionRef.current;
-        if (!pending) return;
-        pendingPositionRef.current = undefined;
-        internalPositionRef.current = `${pending.book}:${pending.chapter}:${pending.verse}`;
-        onPositionChange(pending, primaryVersionId);
-      }, 260);
-    }
+    publishPosition(anchor.verse);
     updatePrimaryHeader(anchor);
     if (sync) applyToSecondary(anchor);
-  }, [applyToSecondary, onAnchorChange, onPositionChange, position.book, position.chapter, primaryVersionId, sync, updatePrimaryHeader]);
+  }, [applyToSecondary, onAnchorChange, publishPosition, sync, updatePrimaryHeader]);
 
   const handleSecondaryAnchor = useCallback((anchor: VerseAnchor) => {
     if (driverRef.current !== "secondary") return;
@@ -613,8 +619,9 @@ export const SplitReader = forwardRef<SplitReaderHandle, SplitReaderProps>(funct
           ref={primaryPagerRef}
           renderPage={(page, active, pan) => (
             <SplitPane
-              active={active && driverRef.current === "primary"}
+              active={active}
               approximate={false}
+              ref={active ? primaryPaneRef : undefined}
               bottomInset={bottomInset}
               boundaryHint={active && primaryBoundary ? t("bible.compare.continueAt", { reference: `${displayBibleBookName(position.book, bookLanguage)} ${primaryBoundary.chapter}:${primaryBoundary.verse}` }) : undefined}
               chapter={page.chapter}
@@ -693,8 +700,9 @@ export const SplitReader = forwardRef<SplitReaderHandle, SplitReaderProps>(funct
             const sameChapter = page.position.book === position.book && page.position.chapter === position.chapter;
             return (
               <SplitPane
-                active={active && driverRef.current === "secondary"}
+                active={active}
                 approximate={active ? Boolean(secondaryHeader?.approximate) : false}
+                ref={active ? secondaryPaneRef : undefined}
                 bottomInset={bottomInset}
                 boundaryHint={active && secondaryBoundary ? t("bible.compare.continueAt", { reference: `${displayBibleBookName(effectiveSecondaryPosition.book, bookLanguage)} ${secondaryBoundary.chapter}:${secondaryBoundary.verse}` }) : undefined}
                 chapter={page.chapter}
