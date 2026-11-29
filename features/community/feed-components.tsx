@@ -5,6 +5,7 @@ import type { FeedItem } from "@/state/types";
 import { Card } from "@/ui/app-components";
 import { useAppTranslation } from "@/ui/app-language";
 import { colors, radius, shadcn, typography } from "@/ui/theme";
+import { useThemeScheme } from "@/ui/theme-provider";
 import { type RoomDetailTab } from "@/features/community/types";
 import { communityFeedEndpointBody } from "@/features/community/feed-helpers";
 
@@ -15,6 +16,10 @@ export const MemoCommunityFeedCard = memo(function MemoCommunityFeedCard({
   renderRef: { current: (item: FeedItem) => ReactNode };
   version: object;
 }) {
+  // The card is built from the mutable palette, so it has to redraw when the
+  // scheme changes even though its props stay the same.
+  const scheme = useThemeScheme();
+  void scheme;
   return <>{renderRef.current(item)}</>;
 });
 

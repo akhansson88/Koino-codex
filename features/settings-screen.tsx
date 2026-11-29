@@ -1606,7 +1606,7 @@ export function SettingsScreen({ roomView: routeRoomView = "detail" }: { roomVie
                 <View style={{ flex: 1, gap: 1, minWidth: 0 }}>
                   <Text numberOfLines={1} style={[typography.title, { color: colors.ink }]}>{group.name}</Text>
                   <Text style={[typography.caption, { color: colors.muted }]}>
-                      {communityMemberCount(memberCount, t)} Â· {joinPolicySummary(group.joinPolicy === "open" ? "open" : "approval", group.joinApprovers === "owner_and_leaders" ? "owner_and_leaders" : "owner", t)}
+                      {communityMemberCount(memberCount, t)} · {joinPolicySummary(group.joinPolicy === "open" ? "open" : "approval", group.joinApprovers === "owner_and_leaders" ? "owner_and_leaders" : "owner", t)}
                   </Text>
                 </View>
                 <Feather name="chevron-right" size={17} color={colors.muted} />
@@ -1713,7 +1713,7 @@ export function SettingsScreen({ roomView: routeRoomView = "detail" }: { roomVie
                   <Text style={[typography.cardTitle, { color: colors.ink }]}>{t("community.events.title")}</Text>
                   <Text numberOfLines={2} style={[typography.caption, { color: colors.muted }]}>
                     {nextEvent
-                      ? `${nextEvent.title} Â· ${formatEventDay(nextEvent.startAt, language, { month: "short", day: "numeric" })} ${formatEventTime(nextEvent.startAt, language)}`
+                      ? `${nextEvent.title} · ${formatEventDay(nextEvent.startAt, language, { month: "short", day: "numeric" })} ${formatEventTime(nextEvent.startAt, language)}`
                       : t("community.events.empty")}
                   </Text>
                 </View>
@@ -1754,7 +1754,7 @@ export function SettingsScreen({ roomView: routeRoomView = "detail" }: { roomVie
                   <Text style={[typography.cardTitle, { color: colors.ink }]}>{t("fasting.group.entry")}</Text>
                   <Text numberOfLines={2} style={[typography.caption, { color: colors.muted }]}>
                     {nextFast
-                      ? `${t(fastModeConfig(nextFast.mode).titleKey as never)} Â· ${formatFastDate(nextFast.startAt, language, { weekday: "short", hour: "2-digit", minute: "2-digit" })} Â· ${t("fasting.group.joinedCount", { count: participantCount(nextFast) })}`
+                      ? `${t(fastModeConfig(nextFast.mode).titleKey as never)} · ${formatFastDate(nextFast.startAt, language, { weekday: "short", hour: "2-digit", minute: "2-digit" })} · ${t("fasting.group.joinedCount", { count: participantCount(nextFast) })}`
                       : t("fasting.group.entryEmpty")}
                   </Text>
                 </View>
