@@ -89,7 +89,14 @@
 
   <script>
     (function () {
-      var API_KEY = "AIzaSyCLLSGBYogHq7YqUx6an4JRTWRhU9Y950s";
+      // One page serves both apps: production and KOINO Dev generate their own
+      // one-time codes, so try the matching project's key and hand the code to
+      // the matching app scheme.
+      var PROJECTS = [
+        { key: "AIzaSyCLLSGBYogHq7YqUx6an4JRTWRhU9Y950s", scheme: "koino", label: "Open KOINO" },
+        { key: "AIzaSyAgHnGF-5eqLcjxwLbxJhHSSFwQ8933e2o", scheme: "koino-dev", label: "Open KOINO Dev" }
+      ];
+      var active = null;
       var show = function (id) {
         ["loading", "invalid", "mobile", "desktop", "done"].forEach(function (name) {
           document.getElementById(name).classList.toggle("hidden", name !== id);
@@ -104,27 +111,33 @@
       }
       if (!code) { show("invalid"); return; }
 
-      var appUrl = "koino://reset-password?oobCode=" + encodeURIComponent(code);
       var isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
-      document.getElementById("openApp").setAttribute("href", appUrl);
-
-      fetch("https://identitytoolkit.googleapis.com/v1/accounts:resetPassword?key=" + API_KEY, {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ oobCode: code })
-      }).then(function (r) { return r.json().then(function (j) { return { ok: r.ok, body: j }; }); })
-        .then(function (res) {
-          if (!res.ok) { show("invalid"); return; }
-          var email = res.body.email || "";
-          if (email) document.getElementById("desktopFor").textContent = "Set a fresh password for " + email + ".";
-          if (isMobile) {
-            show("mobile");
-            location.replace(appUrl);
-            return;
-          }
-          show("desktop");
-        })
-        .catch(function () { show("invalid"); });
+      var check = function (index) {
+        if (index >= PROJECTS.length) { show("invalid"); return; }
+        var project = PROJECTS[index];
+        fetch("https://identitytoolkit.googleapis.com/v1/accounts:resetPassword?key=" + project.key, {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ oobCode: code })
+        }).then(function (r) { return r.json().then(function (j) { return { ok: r.ok, body: j }; }); })
+          .then(function (res) {
+            if (!res.ok) { check(index + 1); return; }
+            active = project;
+            var email = res.body.email || "";
+            if (email) document.getElementById("desktopFor").textContent = "Set a fresh password for " + email + ".";
+            var appUrl = project.scheme + "://reset-password?oobCode=" + encodeURIComponent(code);
+            document.getElementById("openApp").setAttribute("href", appUrl);
+            document.getElementById("openApp").textContent = project.label;
+            if (isMobile) {
+              show("mobile");
+              location.replace(appUrl);
+              return;
+            }
+            show("desktop");
+          })
+          .catch(function () { show("invalid"); });
+      };
+      check(0);
 
       document.getElementById("form").addEventListener("submit", function (event) {
         event.preventDefault();
@@ -133,11 +146,12 @@
         var hint = document.getElementById("formHint");
         var button = document.getElementById("submit");
         hint.className = "hint";
+        if (!active) { hint.textContent = "Open the reset link from your email again."; hint.className = "hint error"; return; }
         if (pw.length < 10) { hint.textContent = "Use at least 10 characters."; hint.className = "hint error"; return; }
         if (pw !== pw2) { hint.textContent = "The two passwords are different."; hint.className = "hint error"; return; }
         button.disabled = true;
         hint.textContent = "Saving…";
-        fetch("https://identitytoolkit.googleapis.com/v1/accounts:resetPassword?key=" + API_KEY, {
+        fetch("https://identitytoolkit.googleapis.com/v1/accounts:resetPassword?key=" + active.key, {
           method: "POST",
           headers: { "content-type": "application/json" },
           body: JSON.stringify({ oobCode: code, newPassword: pw })

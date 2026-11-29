@@ -325,9 +325,10 @@ try {
       await closeSheet("identity.profile.title");
       await pressRow("identity.security.title");
       const reset = tree.root.findAllByType("PrimaryButton").find(node => node.props.children === t("identity.security.sendReset"));
-      assert.equal(reset.props.disabled, true); assert.ok(text().includes(t("onboarding.account.resetUnavailableDev")));
+      assert.equal(Boolean(reset.props.disabled), false, "Dev can request a password reset email");
       await act(async () => reset.props.onPress());
-      assert.equal(h.actions.length, 0, "Even direct handler calls must not dispatch disabled Dev actions");
+      assert.equal(h.actions.at(-1).type, "requestPasswordReset");
+      assert.equal(h.actions.at(-1).email, "member@example.test");
       await closeSheet("identity.security.title");
     }
   }
@@ -482,7 +483,7 @@ try {
   await unmount();
   console.log("Logout navigation passed: real Identity and root route declarations, pending/failure, iOS overlay removal, protected history, repeat login/logout and account replacement.");
 
-  console.log("Identity handler regressions passed on iOS/Android fixtures: repeated language/security/join sheets, language persistence, three complete JS history cycles through real Encryption Back and Avatar reopen, Dev restrictions and production reset/photo controls. Native Expo navigation, gestures, picker presentation and platform touch delivery still require device testing.");
+  console.log("Identity handler regressions passed on iOS/Android fixtures: repeated language/security/join sheets, language persistence, three complete JS history cycles through real Encryption Back and Avatar reopen, Dev photo restrictions and working reset controls. Native Expo navigation, gestures, picker presentation and platform touch delivery still require device testing.");
 } finally {
   if (tree) await act(() => tree.unmount());
   delete globalThis.__identityInteractions;

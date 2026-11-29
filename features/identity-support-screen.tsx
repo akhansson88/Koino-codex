@@ -137,10 +137,6 @@ export function IdentitySupportScreen({ presentation = "screen" }: { presentatio
   }
 
   async function handleSendPasswordReset() {
-    if (developmentMode) {
-      setSecurityMessage(t("onboarding.account.resetUnavailableDev"));
-      return;
-    }
     if (!state.authEmail) {
       setSecurityMessage(t("identity.security.noEmail"));
       return;
@@ -387,8 +383,8 @@ export function IdentitySupportScreen({ presentation = "screen" }: { presentatio
       />
 
       <BottomSheet title={t("identity.security.title")} visible={activeSheet === "security"} onClose={() => setActiveSheet(undefined)}>
-        <BodyText muted>{t(developmentMode ? "onboarding.account.resetUnavailableDev" : "identity.security.body")}</BodyText>
-        <PrimaryButton disabled={developmentMode} icon="mail" onPress={handleSendPasswordReset}>
+        <BodyText muted>{t("identity.security.body")}</BodyText>
+        <PrimaryButton icon="mail" onPress={handleSendPasswordReset}>
           {t("identity.security.sendReset")}
         </PrimaryButton>
         {securityMessage ? <Text style={[typography.caption, { color: colors.muted }]}>{securityMessage}</Text> : null}

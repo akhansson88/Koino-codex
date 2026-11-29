@@ -1934,7 +1934,6 @@ export function KoinoProvider({ children }: PropsWithChildren) {
               return;
             }
             case "requestPasswordReset": {
-              if (developmentMode) throw new Error("Password reset email is disabled in KOINO Dev. / E-post fÃ¶r lÃ¶senordsÃ¥terstÃ¤llning Ã¤r avstÃ¤ngd i KOINO Dev.");
               const resetEmail = action.email.trim();
               if (!resetEmail.includes("@")) throw new Error("Enter the email address for your account.");
 
@@ -1953,7 +1952,6 @@ export function KoinoProvider({ children }: PropsWithChildren) {
               return;
             }
             case "confirmPasswordReset":
-              if (developmentMode) throw new Error("Password reset links are disabled in KOINO Dev.");
               if (!action.oobCode.trim()) throw new Error("Open the reset link from your email again.");
               if (action.newPassword.length < 10) throw new Error("Use a password with at least 10 characters.");
               await FirebaseAuth.confirmPasswordReset(auth, action.oobCode, action.newPassword);

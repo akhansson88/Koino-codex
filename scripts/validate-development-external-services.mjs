@@ -40,9 +40,15 @@ const FirebaseAuth = {
   sendPasswordResetEmail: unexpected("reset email"),
   confirmPasswordReset: unexpected("reset confirmation"),
 };
+const actionBody = type => {
+  const start = storeSource.indexOf('case "' + type + '":');
+  assert.ok(start >= 0, type);
+  const bodyStart = storeSource.indexOf("\n", start);
+  const nextCase = storeSource.indexOf('\n            case "', bodyStart);
+  assert.ok(nextCase > bodyStart, type);
+  return storeSource.slice(bodyStart, nextCase).trim().replace(/\n {12}\}$/, "");
+};
 const storeActions = {
-  requestPasswordReset: { email: "staging@example.test" },
-  confirmPasswordReset: { oobCode: "fixture", newPassword: "new-fixture-password" },
   uploadGroupImage: { id: "room", localUri: "https://production.example.test/image" },
   deleteGroupImage: { id: "room" },
   uploadUserAvatar: { localUri: "https://production.example.test/avatar" },
@@ -50,13 +56,7 @@ const storeActions = {
   registerPushToken: { token: "previous-token", platform: "ios" },
 };
 for (const [type, payload] of Object.entries(storeActions)) {
-  const start = storeSource.indexOf('case "' + type + '":');
-  assert.ok(start >= 0, type);
-  const bodyStart = storeSource.indexOf("\n", start);
-  const nextCase = storeSource.indexOf('\n            case "', bodyStart);
-  assert.ok(nextCase > bodyStart, type);
-  const body = storeSource.slice(bodyStart, nextCase).trim().replace(/\n {12}\}$/, "");
-  const run = vm.runInNewContext(compile("(async () => {" + body + "\n})", "action.ts"), {
+  const run = vm.runInNewContext(compile("(async () => {" + actionBody(type) + "\n})", "action.ts"), {
     ...devMode, action: { type, ...payload }, FirebaseAuth,
     firebaseUser: { uid: "tester" }, auth: {}, passwordResetUrl: "https://production.example.test/reset",
     database: {}, get: unexpected("database read"), set: unexpected("database write"),
@@ -65,6 +65,30 @@ for (const [type, payload] of Object.entries(storeActions)) {
   if (type === "registerPushToken") await run();
   else await assert.rejects(run(), /disabled in KOINO Dev/, type);
 }
+
+// Password reset is available in Dev: the request must reach the Dev project's
+// branded-mail callable, and the one-time code must be confirmed by Dev Auth.
+const resetRequests = [];
+const requestReset = vm.runInNewContext(compile("(async () => {" + actionBody("requestPasswordReset") + "\n})", "action.ts"), {
+  ...devMode, action: { type: "requestPasswordReset", email: "dev@example.test", language: "sv" },
+  functions: {}, httpsCallable: (_functions, name) => {
+    assert.equal(name, "koinoSendPasswordReset");
+    return async data => { resetRequests.push(data); return { sent: true }; };
+  },
+});
+await requestReset();
+assert.equal(resetRequests.length, 1);
+assert.equal(resetRequests[0].email, "dev@example.test");
+assert.equal(resetRequests[0].language, "sv");
+const resetConfirmations = [];
+const confirmReset = vm.runInNewContext(compile("(async () => {" + actionBody("confirmPasswordReset") + "\n})", "action.ts"), {
+  ...devMode, action: { type: "confirmPasswordReset", oobCode: "fixture-code", newPassword: "new-fixture-password" },
+  FirebaseAuth: { confirmPasswordReset: async (...args) => { resetConfirmations.push(args); } }, auth: {},
+});
+await confirmReset();
+assert.equal(resetConfirmations.length, 1);
+assert.equal(resetConfirmations[0][1], "fixture-code");
+assert.equal(resetConfirmations[0][2], "new-fixture-password");
 
 const session = load("state/encryption/session.ts", {
   "react-native-libsodium": {},
@@ -146,4 +170,4 @@ const topics = load("features/bible-reader/topics-api.ts", {
 });
 await assert.rejects(topics.submitBibleTopicVote("Hope", "1", 1), /unavailable in KOINO Dev/);
 assert.deepEqual(calls, []);
-console.log("Dev external services passed: password reset, images, push import/registration, external links and previews, and live topic votes are blocked before side effects.");
+console.log("Dev external services passed: password reset reaches the Dev backend, images, push import/registration, external links and previews, and live topic votes stay blocked before side effects.");

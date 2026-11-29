@@ -4,7 +4,6 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { markStartupMilestone } from "@/features/startup-performance";
 import { useKoinoActions } from "@/state/koino-store";
-import { developmentMode } from "@/state/store/firebase";
 import { Card, PrimaryButton, SecondaryButton } from "@/ui/app-components";
 import { useAppTranslation } from "@/ui/app-language";
 import { AmbientBackground } from "@/ui/ambient-background";
@@ -125,10 +124,6 @@ function AccountForm({ mode, onBack }: { mode: AuthMode; onBack: () => void }) {
     const address = email.trim();
     if (resetting && !address.includes("@")) {
       setError("onboarding.account.resetEmail");
-      return;
-    }
-    if (resetting && developmentMode) {
-      setError("onboarding.account.resetUnavailableDev");
       return;
     }
 

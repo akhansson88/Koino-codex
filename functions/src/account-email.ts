@@ -18,7 +18,10 @@ const SMTP_HOST = process.env.SMTP_HOST ?? "smtp.strato.de";
 const SMTP_PORT = Number(process.env.SMTP_PORT ?? "465");
 const SMTP_USER = process.env.SMTP_USER ?? "no-reply@koinolabs.com";
 const FROM = "KOINO <no-reply@koinolabs.com>";
-const CONTINUE_URL = process.env.RESET_CONTINUE_URL ?? "https://koino-codex.firebaseapp.com/reset-password";
+// Each project has its own authorized continue domain, so derive it from the
+// project the function runs in (koino-codex in production, koino-dev in Dev).
+const CONTINUE_URL = process.env.RESET_CONTINUE_URL
+  ?? `https://${process.env.GCLOUD_PROJECT ?? "koino-codex"}.firebaseapp.com/reset-password`;
 const RESET_LINK_BASE = process.env.RESET_LINK_BASE ?? "https://koinolabs.com/reset/";
 const THROTTLE_MS = 60_000;
 
