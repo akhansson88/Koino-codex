@@ -197,6 +197,24 @@ export function buildFastPlan(input: FastPlanInput): BuiltFastPlan {
   if (scheduleProblem) throw new Error(`This schedule is not valid (${scheduleProblem}).`);
   if (!parseLocalDayKey(input.startDate)) throw new Error("Choose a start date.");
 
+  if (config.family === "custom") {
+    // Day-based and without an upper limit: the fast ends at the same clock time
+    // on the chosen day, so DST never moves it.
+    const problem = fastDurationProblem(input.mode, input.durationDays);
+    if (problem) throw new Error("Choose a length of at least one day.");
+    const clock = input.startTime ?? "00:00";
+    const start = atLocalClock(input.startDate, clock);
+    const end = atLocalClock(addLocalDays(input.startDate, input.durationDays), clock);
+    if (!start || !end) throw new Error("Choose a valid start date and time.");
+    return {
+      startDate: input.startDate,
+      startAt: start.toISOString(),
+      endAt: end.toISOString(),
+      durationDays: input.durationDays,
+      schedule,
+    };
+  }
+
   if (config.family === "continuous") {
     const hours = input.durationHours ?? config.defaultDurationHours ?? 24;
     const problem = fastDurationProblem(input.mode, input.durationDays, hours);

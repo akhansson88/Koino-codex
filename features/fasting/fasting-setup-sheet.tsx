@@ -4,10 +4,10 @@ import { Pressable, Switch, Text, View } from "react-native";
 
 import type { Fast, FastMode, FastSchedule } from "@/state/types";
 import { buildFastPlan } from "@/state/fasting-plan";
-import { cloneSchedule, defaultFastSchedule, fastDurationProblem, fastModeConfig, fastScheduleProblem } from "@/state/fasting-modes";
+import { cloneSchedule, defaultFastSchedule, fastDurationProblem, fastModeConfig, fastNeedsSafety, fastScheduleProblem } from "@/state/fasting-modes";
 import { formatFastDateTime } from "@/features/fasting/format";
 import { AppSheet } from "@/ui/app-sheet";
-import { BodyText, PrimaryButton } from "@/ui/app-components";
+import { BodyText, PrimaryButton, TextInputField } from "@/ui/app-components";
 import { useAppTranslation } from "@/ui/app-language";
 import { localeFor, type TranslationKey } from "@/ui/localization";
 import { colors, radius, shadcn, typography } from "@/ui/theme";
@@ -42,6 +42,14 @@ function shiftDay(dayKey: string, amount: number) {
   return localDayKey(new Date(year, month - 1, day + amount, 12, 0, 0, 0));
 }
 
+/** The local HH:MM of an already-stored start, so editing never moves it. */
+function startClock(startAt?: string) {
+  if (!startAt) return undefined;
+  const date = new Date(startAt);
+  if (Number.isNaN(date.getTime())) return undefined;
+  return `${String(date.getHours()).padStart(2, "0")}:${String(date.getMinutes()).padStart(2, "0")}`;
+}
+
 function nextMonday(dayKey: string) {
   const [year, month, day] = dayKey.split("-").map(Number);
   const date = new Date(year, month - 1, day, 12, 0, 0, 0);
@@ -53,8 +61,9 @@ export function FastingSetupSheet({ visible, mode, initial, saving, error, group
   const { t, language } = useAppTranslation();
   const config = fastModeConfig(mode);
   const [startDate, setStartDate] = useState(() => initial?.startDate ?? localDayKey(new Date()));
-  const [startTime, setStartTime] = useState(() => initial?.schedule.kind === "weekly" ? initial.schedule.startTime : "00:00");
+  const [startTime, setStartTime] = useState(() => initial?.schedule.kind === "weekly" ? initial.schedule.startTime : startClock(initial?.startAt) ?? "00:00");
   const [durationDays, setDurationDays] = useState(() => initial?.durationDays ?? config.defaultDurationDays);
+  const [daysText, setDaysText] = useState(() => String(initial?.durationDays ?? config.defaultDurationDays));
   const [durationHours, setDurationHours] = useState(() => initial?.durationHours
     ?? (initial?.schedule.kind === "continuous"
       ? Math.max(1, Math.round((Date.parse(initial.endAt) - Date.parse(initial.startAt)) / 3_600_000))
@@ -68,8 +77,9 @@ export function FastingSetupSheet({ visible, mode, initial, saving, error, group
   useEffect(() => {
     if (!visible) return;
     setStartDate(initial?.startDate ?? localDayKey(new Date()));
-    setStartTime(initial?.schedule.kind === "weekly" ? initial.schedule.startTime : "00:00");
+    setStartTime(initial?.schedule.kind === "weekly" ? initial.schedule.startTime : startClock(initial?.startAt) ?? "00:00");
     setDurationDays(initial?.durationDays ?? config.defaultDurationDays);
+    setDaysText(String(initial?.durationDays ?? config.defaultDurationDays));
     setDurationHours(initial?.durationHours
       ?? (initial?.schedule.kind === "continuous"
         ? Math.max(1, Math.round((Date.parse(initial.endAt) - Date.parse(initial.startAt)) / 3_600_000))
@@ -90,6 +100,7 @@ export function FastingSetupSheet({ visible, mode, initial, saving, error, group
   ];
 
   const durationChoices = useMemo(() => {
+    if (family === "custom") return [];
     if (family === "continuous") {
       const max = config.maxDurationHours ?? 72;
       const choices = [12, 16, 24, 36, 48, 72].filter((hours) => hours <= max);
@@ -102,11 +113,15 @@ export function FastingSetupSheet({ visible, mode, initial, saving, error, group
     return [7, 14, 21, 30, 42];
   }, [config.maxDurationHours, durationHours, family, mode]);
 
-  const needsSafety = mode === "dry" || (family === "continuous" && durationHours > 48 && !(
-    initial
-    && (initial.durationHours ?? Math.round((Date.parse(initial.endAt) - Date.parse(initial.startAt)) / 3_600_000)) === durationHours
-    && !initial.safetyAcceptedAt
+  // Editing an old fast keeps its original length without asking for the safety
+  // confirmation again; any new length does ask.
+  const unchangedLegacyDuration = Boolean(initial && !initial.safetyAcceptedAt && (
+    family === "custom"
+      ? initial.durationDays === durationDays
+      : (initial.durationHours ?? Math.round((Date.parse(initial.endAt) - Date.parse(initial.startAt)) / 3_600_000)) === durationHours
   ));
+  const needsSafety = mode === "dry"
+    || (fastNeedsSafety(mode, durationDays, durationHours) && !unchangedLegacyDuration);
   const scheduleProblem = fastScheduleProblem(schedule);
   const durationProblem = fastDurationProblem(mode, durationDays, durationHours);
   const plan = useMemo(() => {
@@ -143,10 +158,28 @@ export function FastingSetupSheet({ visible, mode, initial, saving, error, group
     setSchedule({ ...schedule, weekdays });
   }
 
+  function setCustomDays(next: number) {
+    const value = Number.isFinite(next) ? Math.max(1, Math.floor(next)) : 1;
+    setDaysText(String(value));
+    setDurationDays(value);
+  }
+
+  function changeDaysText(value: string) {
+    const digits = value.replace(/[^0-9]/g, "");
+    setDaysText(digits);
+    setDurationDays(digits ? Number(digits) : 0);
+  }
+
   function save() {
     if (saving) return;
     if (durationProblem) {
-      setLocalError(family === "continuous" ? "fasting.setup.durationHintHours" : "fasting.setup.durationHintDays");
+      setLocalError(
+        family === "continuous"
+          ? "fasting.setup.durationHintHours"
+          : family === "custom"
+            ? "fasting.setup.durationError"
+            : "fasting.setup.durationHintDays",
+      );
       return;
     }
     if (scheduleProblem) {
@@ -276,7 +309,7 @@ export function FastingSetupSheet({ visible, mode, initial, saving, error, group
         </View>
       </View>
 
-      {family === "continuous" ? (
+      {family === "continuous" || family === "custom" ? (
         <>
           <View style={{ gap: 8 }}>
             <Text style={[typography.label, { color: colors.ink }]}>{t("fasting.setup.startTime")}</Text>
@@ -307,47 +340,111 @@ export function FastingSetupSheet({ visible, mode, initial, saving, error, group
               })}
             </View>
           </View>
-          <View style={{ gap: 8 }}>
-            <Text style={[typography.label, { color: colors.ink }]}>{t("fasting.setup.length")}</Text>
-            <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
-              {durationChoices.map((value) => {
-                const active = durationHours === value;
-                return (
-                  <Pressable
-                    accessibilityRole="button"
-                    accessibilityState={{ selected: active }}
-                    disabled={locked}
-                    key={value}
-                    onPress={() => setDurationHours(value)}
-                    style={{
-                      backgroundColor: active ? shadcn.primary : shadcn.card,
-                      borderColor: active ? shadcn.primary : shadcn.border,
-                      borderRadius: radius.md,
-                      borderWidth: 1,
-                      opacity: locked ? 0.5 : 1,
-                      paddingHorizontal: 12,
-                      paddingVertical: 9,
-                    }}
-                  >
-                    <Text style={[typography.label, { color: active ? shadcn.primaryForeground : colors.ink }]}>
-                      {value >= 24 && value % 24 === 0
-                        ? value === 24
-                          ? t("fasting.setup.day")
-                          : t("fasting.setup.days", { count: value / 24 })
-                        : t("fasting.setup.hours", { count: value })}
-                    </Text>
-                  </Pressable>
-                );
-              })}
-            </View>
-            <Text style={[typography.caption, { color: colors.muted }]}>
-              {t("fasting.setup.durationHintHours", { max: Math.min(config.maxDurationHours ?? 72, 72) })}
-            </Text>
-            {durationHours > 72 ? (
-              <Text style={[typography.caption, { color: colors.muted }]}>{t("fasting.setup.legacyHint")}</Text>
-            ) : null}
-          </View>
         </>
+      ) : null}
+
+      {family === "continuous" ? (
+        <View style={{ gap: 8 }}>
+          <Text style={[typography.label, { color: colors.ink }]}>{t("fasting.setup.length")}</Text>
+          <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
+            {durationChoices.map((value) => {
+              const active = durationHours === value;
+              return (
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: active }}
+                  disabled={locked}
+                  key={value}
+                  onPress={() => setDurationHours(value)}
+                  style={{
+                    backgroundColor: active ? shadcn.primary : shadcn.card,
+                    borderColor: active ? shadcn.primary : shadcn.border,
+                    borderRadius: radius.md,
+                    borderWidth: 1,
+                    opacity: locked ? 0.5 : 1,
+                    paddingHorizontal: 12,
+                    paddingVertical: 9,
+                  }}
+                >
+                  <Text style={[typography.label, { color: active ? shadcn.primaryForeground : colors.ink }]}>
+                    {value >= 24 && value % 24 === 0
+                      ? value === 24
+                        ? t("fasting.setup.day")
+                        : t("fasting.setup.days", { count: value / 24 })
+                      : t("fasting.setup.hours", { count: value })}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </View>
+          <Text style={[typography.caption, { color: colors.muted }]}>
+            {t("fasting.setup.durationHintHours", { max: Math.min(config.maxDurationHours ?? 72, 72) })}
+          </Text>
+          {durationHours > 72 ? (
+            <Text style={[typography.caption, { color: colors.muted }]}>{t("fasting.setup.legacyHint")}</Text>
+          ) : null}
+        </View>
+      ) : null}
+
+      {family === "custom" ? (
+        <View style={{ gap: 8 }}>
+          <Text style={[typography.label, { color: colors.ink }]}>{t("fasting.setup.duration")}</Text>
+          <View style={{ alignItems: "center", flexDirection: "row", gap: 10 }}>
+            <Pressable
+              accessibilityLabel={t("fasting.setup.decrease")}
+              accessibilityRole="button"
+              disabled={locked || durationDays === 1}
+              onPress={() => setCustomDays((durationDays || 1) - 1)}
+              style={({ pressed }) => ({
+                alignItems: "center",
+                backgroundColor: shadcn.card,
+                borderColor: shadcn.border,
+                borderRadius: radius.md,
+                borderWidth: 1,
+                height: 56,
+                justifyContent: "center",
+                opacity: locked || durationDays === 1 ? 0.4 : pressed ? 0.55 : 1,
+                width: 56,
+              })}
+            >
+              <Feather color={colors.ink} name="minus" size={21} />
+            </Pressable>
+            <View style={{ flex: 1 }}>
+              <TextInputField
+                accessibilityLabel={t("fasting.setup.duration")}
+                editable={!locked}
+                keyboardType="number-pad"
+                maxLength={6}
+                onChangeText={changeDaysText}
+                selectTextOnFocus
+                style={{ fontSize: 24, fontWeight: "700", minHeight: 56, textAlign: "center" }}
+                value={daysText}
+              />
+            </View>
+            <Pressable
+              accessibilityLabel={t("fasting.setup.increase")}
+              accessibilityRole="button"
+              disabled={locked}
+              onPress={() => setCustomDays((Number.isFinite(durationDays) ? durationDays : 0) + 1)}
+              style={({ pressed }) => ({
+                alignItems: "center",
+                backgroundColor: shadcn.card,
+                borderColor: shadcn.border,
+                borderRadius: radius.md,
+                borderWidth: 1,
+                height: 56,
+                justifyContent: "center",
+                opacity: locked ? 0.4 : pressed ? 0.55 : 1,
+                width: 56,
+              })}
+            >
+              <Feather color={colors.ink} name="plus" size={21} />
+            </Pressable>
+          </View>
+          <Text style={[typography.caption, { color: durationProblem ? colors.danger : colors.muted }]}>
+            {t(durationProblem ? "fasting.setup.durationError" : "fasting.setup.durationHint")}
+          </Text>
+        </View>
       ) : null}
 
       {family === "daily" ? (

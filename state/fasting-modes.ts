@@ -1,6 +1,6 @@
 import type { Fast, FastMode, FastSchedule } from "@/state/types";
 
-export type FastModeFamily = "continuous" | "daily" | "weekly" | "partial";
+export type FastModeFamily = "continuous" | "daily" | "weekly" | "partial" | "custom";
 
 export type FastModeTint = "water" | "warm" | "reflection" | "lavender" | "moss" | "danger" | "neutral";
 
@@ -15,7 +15,8 @@ export type FastModeConfig = {
   detailKey: string;
   defaultDurationDays: number;
   defaultDurationHours?: number;
-  maxDurationDays: number;
+  /** Omitted for a custom fast, which has no upper limit. */
+  maxDurationDays?: number;
   maxDurationHours?: number;
   defaultSchedule: FastSchedule;
 };
@@ -172,16 +173,13 @@ export const fastModeConfigs: Record<FastMode, FastModeConfig> = {
   },
   custom: {
     mode: "custom",
-    family: "continuous",
+    family: "custom",
     icon: "sliders",
     tint: "neutral",
     titleKey: "fasting.mode.custom.title",
     shortKey: "fasting.mode.custom.short",
     detailKey: "fasting.mode.custom.detail",
     defaultDurationDays: 1,
-    defaultDurationHours: 24,
-    maxDurationDays: 365,
-    maxDurationHours: 8760,
     defaultSchedule: { kind: "continuous" },
   },
 };
@@ -252,8 +250,21 @@ export function fastDurationProblem(mode: FastMode, durationDays: number, durati
     if (durationHours < 1 || durationHours > (config.maxDurationHours ?? 72)) return "duration";
     return null;
   }
-  if (!Number.isInteger(durationDays) || durationDays < 1 || durationDays > config.maxDurationDays) return "duration";
+  if (config.family === "custom") {
+    // A custom fast has no upper limit: any whole number of days from 1 upward.
+    if (!Number.isSafeInteger(durationDays) || durationDays < 1) return "duration";
+    return null;
+  }
+  if (!Number.isInteger(durationDays) || durationDays < 1 || durationDays > (config.maxDurationDays ?? 1)) return "duration";
   return null;
+}
+
+/** A dry fast always needs the safety confirmation; so does a water or custom fast longer than 48 hours. */
+export function fastNeedsSafety(mode: FastMode, durationDays: number, durationHours?: number) {
+  if (mode === "dry") return true;
+  if (fastModeConfigs[mode].family === "continuous") return (durationHours ?? 0) > 48;
+  if (fastModeConfigs[mode].family === "custom") return durationDays > 2;
+  return false;
 }
 
 /** The plan's first window start. */

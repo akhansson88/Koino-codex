@@ -29,7 +29,7 @@ is and how to do it safely.
 | Area | Current state |
 | --- | --- |
 | Data | `fasts/{uid}/{id}` — owner-only read/write rules; one record per fast |
-| Model | `startDate` (YYYY-MM-DD), `durationDays` (1–365), midnight start, midnight end, `status: active \| ended`, `alertEnabled` |
+| Model | `startDate` (YYYY-MM-DD), `durationDays` (bounded per mode; unlimited for a custom fast), midnight start, midnight end, `status: active \| ended`, `alertEnabled` |
 | Screens | `app/fasting.tsx` → `features/fasting/fasting-screen.tsx`; entry card in Me (`features/journal-screen.tsx`) |
 | Setup | `fasting-setup-sheet.tsx`: date stepper, duration stepper, alert switch |
 | Timer | `state/fasting.ts`: phase, remaining, elapsed, percent, day number, open/latest/history |
@@ -84,7 +84,7 @@ intermittent card opens a sub-picker.
 | 8 | `if_24_weekly` | 24 hours, once a week | 24 timmar i veckan | One chosen weekday, 24 h | 4 weeks | Yes |
 | 9 | `monk` | Monk fast (36 h) | Munkfasta (36 h) | One chosen weekday, 36 h | Mon 20:00 → Wed 08:00, 4 weeks | Yes, water allowed |
 | 10 | `daniel` | Daniel fast (21 days) | Daniels fasta (21 dagar) | Continuous partial fast | 21 days (10-day option) | **No** — partial |
-| 11 | `custom` | Custom fast | Egen fasta | Continuous, existing behaviour | 1 day | Yes, water allowed |
+| 11 | `custom` | Custom fast | Egen fasta | Continuous, day-based length typed or stepped with +/−, no upper limit | 1 day | Yes, water allowed |
 
 ### 3.1 Mode details and copy direction
 
@@ -133,9 +133,11 @@ abstention; do not show a food countdown. Show "Day X of 21" and today's plate.
 A 10-day option is offered. The Daniel card is tagged "Partial fast" so nobody
 confuses it with a water fast.
 
-**Custom fast.** The current date + N days behaviour, kept for compatibility,
-now with an optional start time and the same safety ceilings as water (72 h
-recommended). Existing records keep working unchanged.
+**Custom fast.** A water fast with your own start date, start time and day
+count. The count is typed into a field or stepped up and down with −/+, has no
+upper limit, and the fast ends at the same clock time on the chosen day. A
+length above 48 hours asks for the safety acknowledgement. Existing hour-based
+records keep working unchanged.
 
 ### 3.2 What counts as fasting (teaching card)
 
@@ -518,7 +520,7 @@ One sheet, sections driven by mode:
 | --- | --- | --- | --- | --- |
 | Start date | ✓ | ✓ | ✓ | ✓ |
 | Start time | ✓ (default 00:00; "now" option) | — | ✓ | — |
-| Length | hours 12/24/48/72 or N days | 1/7/14/21 days | 2/4/6 weeks | 10/21 days |
+| Length | hours 12/24/48/72; custom: N days typed or stepped, no upper limit | 1/7/14/21 days | 2/4/6 weeks | 10/21 days |
 | Window | — | eating window start/end, presets | weekdays + start time | — |
 | Food rule | — | — | — | read-only summary card |
 | Alerts | ✓ | ✓ (window boundaries) | ✓ (start/end) | ✓ (daily focus) |
@@ -796,8 +798,9 @@ Suggested branch: `feat/fasting-modes-groups`, merged to `main` after
    runs requires ending the plan. Keeps the dashboard unambiguous.
 2. **Schedule lock after the first joiner.** Host can unshare or end, but not
    move the times under someone else's feet.
-3. **Safety ceilings:** dry 24 h, water/custom 72 h, Daniel 10/21 days, plans up
-   to 6 weeks. Existing longer records remain viewable.
+3. **Safety ceilings:** dry 24 h, water 72 h, Daniel 10/21 days, plans up to 6
+   weeks. A custom fast has no upper limit but asks for the safety
+   acknowledgement above 48 h. Existing longer records remain viewable.
 4. **Group visibility is per active community**, not global. A fast shared with
    one group is invisible to other groups.
 5. **Any member can plan a group fast**; the group owner can remove one for

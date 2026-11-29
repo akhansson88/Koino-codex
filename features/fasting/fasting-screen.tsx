@@ -55,9 +55,12 @@ function modeTitle(mode: FastMode, t: (key: TranslationKey) => string) {
   return t(fastModeConfig(mode).titleKey as TranslationKey);
 }
 
-function durationLabel(fast: Pick<Fast, "durationDays" | "durationHours">, t: (key: TranslationKey, values?: Record<string, string | number>) => string) {
-  if (fast.durationHours) return t("fasting.duration.hours", { hours: fast.durationHours });
-  return fast.durationDays === 1 ? t("fasting.duration.one") : t("fasting.duration.other", { days: fast.durationDays });
+function durationLabel(fast: Pick<Fast, "mode" | "durationDays" | "durationHours">, t: (key: TranslationKey, values?: Record<string, string | number>) => string) {
+  if (fast.durationHours && (fast.mode !== "custom" || fast.durationHours % 24 !== 0)) {
+    return t("fasting.duration.hours", { hours: fast.durationHours });
+  }
+  const days = fast.mode === "custom" && fast.durationHours ? fast.durationHours / 24 : fast.durationDays;
+  return days === 1 ? t("fasting.duration.one") : t("fasting.duration.other", { days });
 }
 
 function phaseKey(phase: "scheduled" | "active" | "complete" | "ended"): TranslationKey {
@@ -791,9 +794,11 @@ function FastDashboard({
         ? t("fasting.dashboard.eatingEndsIn")
         : t("fasting.dashboard.nextStartsIn");
 
-  const planText = fast.durationHours
+  const planText = fast.durationHours && (fast.mode !== "custom" || fast.durationHours % 24 !== 0)
     ? t("fasting.dashboard.hours", { hours: fast.durationHours })
-    : t("fasting.dashboard.plan", { days: fast.durationDays });
+    : t("fasting.dashboard.plan", {
+        days: fast.mode === "custom" && fast.durationHours ? fast.durationHours / 24 : fast.durationDays,
+      });
 
   const weekdays = fast.schedule.kind === "weekly"
     ? fast.schedule.weekdays.map((value) => new Intl.DateTimeFormat(localeFor(language), { weekday: "short" }).format(new Date(2026, 10, 2 + (value === 0 ? 6 : value - 1)))).join(" · ")

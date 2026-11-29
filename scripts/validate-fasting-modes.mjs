@@ -31,7 +31,7 @@ const modes = await import(`data:text/javascript;base64,${Buffer.from(buildSync(
   write: false,
   alias: { "@": process.cwd() },
 }).outputFiles[0].text).toString("base64")}`);
-const { fastScheduleProblem, fastDurationProblem, defaultFastSchedule } = modes;
+const { fastScheduleProblem, fastDurationProblem, fastNeedsSafety, defaultFastSchedule } = modes;
 
 const start = "2026-11-27";
 
@@ -46,9 +46,29 @@ assert.equal(fastDurationProblem("dry", 1, 25), "duration");
 assert.equal(fastDurationProblem("water", 1, 73), "duration");
 assert.equal(fastDurationProblem("water", 1, 72), null);
 assert.equal(fastDurationProblem("custom", 7, 168), null);
+assert.equal(fastDurationProblem("custom", 400), null);
+assert.equal(fastDurationProblem("custom", 1), null);
+assert.equal(fastDurationProblem("custom", 0), "duration");
+assert.equal(fastDurationProblem("custom", 2.5), "duration");
 const legacyWeek = buildFastPlan({ mode: "custom", startDate: "2026-11-23", startTime: "00:00", durationDays: 7, durationHours: 168 });
 assert.equal(new Date(legacyWeek.endAt).getTime() - new Date(legacyWeek.startAt).getTime(), 7 * 24 * 3_600_000);
 assert.equal(legacyWeek.durationDays, 7);
+assert.equal(legacyWeek.durationHours, undefined);
+
+const endless = buildFastPlan({ mode: "custom", startDate: "2026-11-29", startTime: "18:00", durationDays: 400 });
+assert.equal(endless.durationDays, 400);
+assert.equal(endless.durationHours, undefined);
+assert.equal(new Date(endless.startAt).getHours(), 18);
+assert.equal(new Date(endless.endAt).getHours(), 18);
+assert.equal(new Date(endless.endAt).getDate(), 3);
+assert.equal(new Date(endless.endAt).getMonth(), 0);
+assert.equal(new Date(endless.endAt).getFullYear(), 2028);
+
+assert.equal(fastNeedsSafety("water", 1, 48), false);
+assert.equal(fastNeedsSafety("water", 2, 49), true);
+assert.equal(fastNeedsSafety("dry", 1, 12), true);
+assert.equal(fastNeedsSafety("custom", 2), false);
+assert.equal(fastNeedsSafety("custom", 3), true);
 
 const daily = buildFastPlan({
   mode: "if_16_8",

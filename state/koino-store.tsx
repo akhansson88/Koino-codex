@@ -42,6 +42,7 @@ import { buildBiblePlanDays, completedDayNumbers, planCompletionStatus, todayDat
 import { eventDraftProblem, isGroupEventKind, normalizeEventReminderMinutes, sortGroupEvents } from "@/state/events";
 import { normalizeFast, openFast } from "@/state/fasting";
 import { buildFastPlan, fastPlanPhase } from "@/state/fasting-plan";
+import { fastNeedsSafety } from "@/state/fasting-modes";
 import { canJoinGroupFast, groupFastParticipant, groupFastProjection, participantCount, sortGroupFasts } from "@/state/group-fasting";
 import { canonicalSavedVerseRecord, normalizeSavedVerseRecords, savedVerseIdentity, savedVerseNeedsCanonicalKey, savedVerseStorageId } from "@/state/saved-verses";
 import { createBookmarkCollectionId, ribbonStorageId, sortBookmarkCollections, sortRibbons } from "@/state/bookmarks";
@@ -3056,7 +3057,7 @@ export function KoinoProvider({ children }: PropsWithChildren) {
                 schedule: plan.schedule,
                 visibility: shared ? "group" : "private",
                 ...(shared && groupId ? { groupId, sharedAt: timestamp } : {}),
-                ...(action.mode === "dry" || (action.durationHours ?? 0) > 48 ? { safetyAcceptedAt: timestamp } : {}),
+                ...(fastNeedsSafety(action.mode, plan.durationDays, plan.durationHours) ? { safetyAcceptedAt: timestamp } : {}),
               };
               const writes: Record<string, unknown> = {
                 [`fasts/${firebaseUser.uid}/${fast.id}`]: fast,
@@ -3136,6 +3137,9 @@ export function KoinoProvider({ children }: PropsWithChildren) {
                 mode: action.mode,
                 schedule: plan.schedule,
                 alertEnabled: action.alertEnabled,
+                ...(fastNeedsSafety(action.mode, plan.durationDays, plan.durationHours) && !current.safetyAcceptedAt
+                  ? { safetyAcceptedAt: updatedAt }
+                  : {}),
                 updatedAt,
               };
               const writes: Record<string, unknown> = {
@@ -3148,6 +3152,7 @@ export function KoinoProvider({ children }: PropsWithChildren) {
                 [`fasts/${firebaseUser.uid}/${current.id}/mode`]: updated.mode,
                 [`fasts/${firebaseUser.uid}/${current.id}/schedule`]: updated.schedule,
                 [`fasts/${firebaseUser.uid}/${current.id}/alertEnabled`]: updated.alertEnabled,
+                [`fasts/${firebaseUser.uid}/${current.id}/safetyAcceptedAt`]: updated.safetyAcceptedAt ?? null,
                 [`fasts/${firebaseUser.uid}/${current.id}/updatedAt`]: updatedAt,
               };
               if (shared && current.groupId && !joined) {

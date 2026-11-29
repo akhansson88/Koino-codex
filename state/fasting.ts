@@ -21,7 +21,7 @@ export function isFastDate(value: string) {
 
 export function fastDurationDays(value: unknown) {
   const parsed = typeof value === "number" ? value : typeof value === "string" && value.trim() ? Number(value.trim()) : NaN;
-  return Number.isInteger(parsed) && parsed >= 1 && parsed <= 365 ? parsed : undefined;
+  return Number.isSafeInteger(parsed) && parsed >= 1 ? parsed : undefined;
 }
 
 /** Midnight at the start of the selected date, in the device's current zone. */
