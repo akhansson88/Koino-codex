@@ -40,7 +40,7 @@ const baseConfig = {
       backgroundColor: "#FAF6F0",
     },
     package: "com.akhansson.koinomvp",
-    versionCode: 43,
+    versionCode: 45,
     permissions: [
       "android.permission.RECORD_AUDIO",
       "android.permission.POST_NOTIFICATIONS",

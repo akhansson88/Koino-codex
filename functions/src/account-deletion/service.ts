@@ -53,6 +53,12 @@ async function readJob(uid: string): Promise<DeletionJob | null> {
   return value as DeletionJob | null;
 }
 
+/** The account's global role; every account without an explicit role is a member. */
+export async function accountRole(uid: string): Promise<string> {
+  const value = (await db().ref(`roles/${uid}/role`).get()).val();
+  return typeof value === "string" ? value : "member";
+}
+
 async function writeJob(uid: string, patch: Obj) {
   await db().ref(`${JOB_COLLECTION}/${uid}`).update(patch);
 }

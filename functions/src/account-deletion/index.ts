@@ -4,6 +4,7 @@ import { logger } from "firebase-functions";
 import {
   accountDeletionPreflight,
   accountDeletionStatus,
+  accountRole,
   assertDeletionPhrase,
   assertRecentAuthentication,
   pendingDeletionJobs,
@@ -22,6 +23,9 @@ const callableOptions = {
 export const koinoDeleteAccount = onCall(callableOptions, async (request) => {
   if (!request.auth) throw new HttpsError("unauthenticated", "Sign in first.");
   const uid = request.auth.uid;
+  if ((await accountRole(uid)) === "creator") {
+    throw new HttpsError("failed-precondition", "CREATOR_PROTECTED", "Creator accounts cannot be deleted.");
+  }
   const data = (request.data ?? {}) as { operation?: unknown; confirmation?: unknown };
   const operation = typeof data.operation === "string" ? data.operation : "preflight";
 

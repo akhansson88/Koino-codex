@@ -3,6 +3,7 @@ import { FastingCard } from "@/features/fasting/fasting-card";
 import { FeedbackCard } from "@/features/feedback";
 import { MeBiblePlans } from "@/features/me-bible-plans";
 import { MePrayers } from "@/features/me-prayers";
+import { CreatorCard } from "@/features/creator/creator-card";
 import { ownedJournalEntries, recentJourneyEntries, reflectionForJournalDay } from "@/features/me-journal";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Feather } from "@expo/vector-icons";
@@ -221,6 +222,8 @@ function JournalContent({ state }: { state: Pick<KoinoState, typeof journalField
         <Text accessibilityRole="header" style={[typography.screenTitle, { color: colors.ink }]}>{t("tabs.me")}</Text>
         <BodyText muted>{t("me.description")}</BodyText>
       </View>
+
+      <CreatorCard userId={state.currentUserId} />
 
       <ReflectTodayCard
         completed={Boolean(todaysReflection)}

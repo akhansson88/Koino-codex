@@ -4,6 +4,7 @@ export { checkPushReceipts, createCommentNotification, sendPrayerNotification } 
 export { sendEventReminders } from "./event-reminders";
 export { pruneGroupReading } from "./reading-prune";
 export { koinoAccount } from "./account";
+export { koinoCreator } from "./creator";
 export { koinoSendPasswordReset } from "./account-email";
 export { koinoSendEmailVerification } from "./account-verification-email";
 export { koinoDeleteAccount, koinoAccountDeletionSweep, koinoDeletionRetentionPurge } from "./account-deletion";

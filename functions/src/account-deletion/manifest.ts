@@ -13,6 +13,7 @@ export type DeletionRule =
 
 export const DELETION_MANIFEST: Record<string, DeletionRule> = {
   profiles: { kind: "user", path: "profiles/{uid}" },
+  roles: { kind: "user", path: "roles/{uid}" },
   inviteCodes: { kind: "global" },
   groups: { kind: "global" },
   groupMembers: { kind: "membership", path: "groupMembers/{groupId}/{uid}" },

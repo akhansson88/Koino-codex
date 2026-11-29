@@ -114,6 +114,7 @@ function RootNavigator() {
           <Stack.Screen name="events" options={{ headerShown: false }} />
           <Stack.Screen name="event-details" options={{ headerShown: false }} />
           <Stack.Screen name="community-statistics" options={{ headerShown: false }} />
+          <Stack.Screen name="creator" options={{ headerShown: false }} />
           <Stack.Screen name="bible-plans" options={{ headerShown: false }} />
           <Stack.Screen name="bookmarks" options={{ headerShown: false }} />
           <Stack.Screen name="fasting" options={{ headerShown: false }} />
