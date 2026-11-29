@@ -9,7 +9,7 @@ const bundle = buildSync({
   format: "esm",
   write: false,
 });
-const { anchorAtOffset, composeAnchor, offsetForAnchor, resolveAnchor } = await import(
+const { anchorAtOffset, composeAnchor, layoutCoversAnchor, offsetForAnchor, resolveAnchor } = await import(
   `data:text/javascript;base64,${Buffer.from(bundle.outputFiles[0].text).toString("base64")}`
 );
 
@@ -31,6 +31,20 @@ for (const anchor of [{ verse: 1, fraction: 0 }, { verse: 2, fraction: 0.5 }, { 
   const offset = offsetForAnchor(layout, anchor, 20);
   assert.deepEqual(anchorAtOffset(layout, offset, 20), anchor);
 }
+
+// A pane only follows an anchor once its own rows reach that verse; before
+// then offsetForAnchor would clamp to verse 1 and jump to the top.
+const partial = { verses: [1, 2], tops: [30, 130], heights: [100, 100] };
+assert.equal(layoutCoversAnchor(partial, 1), true);
+assert.equal(layoutCoversAnchor(partial, 2), true);
+assert.equal(layoutCoversAnchor(partial, 3), false);
+assert.equal(layoutCoversAnchor(partial, 99), false);
+
+// Regression: with only verse 1 measured, asking for verse 3 used to clamp to
+// verse 1 and snap the new compare pane to the top of the chapter.
+const firstRowOnly = { verses: [1], tops: [30], heights: [100] };
+assert.equal(offsetForAnchor(firstRowOnly, { verse: 3, fraction: 0 }, 8), 22);
+assert.equal(layoutCoversAnchor(firstRowOnly, 3), false);
 
 const link = (overrides = {}) => ({
   approximate: false,
@@ -92,5 +106,14 @@ const reader = readFileSync("features/bible-reader/split-reader.tsx", "utf8");
 assert.ok(reader.includes("ref={active ? primaryPaneRef : undefined}"), "primary pane must expose its scroll handle");
 assert.ok(reader.includes("ref={active ? secondaryPaneRef : undefined}"), "secondary pane must expose its scroll handle");
 assert.ok(!/active=\{active && driverRef\.current/.test(reader), "both panes must stay scrollable whichever one drove last");
+
+const screen = readFileSync("features/bible-screen.tsx", "utf8");
+assert.ok(screen.includes("initialAnchor={splitEntryAnchorRef.current}"), "compare must open on the single reader's exact anchor");
+assert.ok(screen.includes('readerScrollIntent.current.request(chapterKey, { fraction: anchor.fraction, kind: "anchor", verse: anchor.verse })'),
+  "closing compare must restore the exact anchor");
+
+const pane = readFileSync("features/bible-reader/split-pane.tsx", "utf8");
+assert.ok(pane.includes("anchorLayoutReady(layout, pending.anchor)"), "a pending anchor must wait for its verse to be measured");
+assert.ok(pane.includes("!layout || !anchorLayoutReady(layout, anchor)"), "scrollToAnchor must not clamp early");
 
 console.log("Split anchor OK — line anchoring, fractions, titles, merges, splits, cross-chapter and composition.");

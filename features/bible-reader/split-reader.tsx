@@ -35,6 +35,8 @@ export type SplitReaderProps = {
   enabled: boolean;
   flowingParagraphText: boolean;
   highlightByVerse: (versionId: BibleVersionId, book: string, chapter: number) => Record<number, BibleHighlightColor>;
+  /** The exact place the single reader was reading when compare opened. */
+  initialAnchor?: VerseAnchor;
   layoutKey: string;
   mirrorAnchor?: { book: string; chapter: number; fraction: number; verse: number };
   mirroring: boolean;
@@ -128,6 +130,7 @@ export const SplitReader = forwardRef<SplitReaderHandle, SplitReaderProps>(funct
   enabled,
   flowingParagraphText,
   highlightByVerse,
+  initialAnchor,
   layoutKey,
   mirrorAnchor,
   mirroring,
@@ -199,7 +202,8 @@ export const SplitReader = forwardRef<SplitReaderHandle, SplitReaderProps>(funct
   dragRatioRef.current = dragRatio;
   const dragStartRatioRef = useRef(ratio);
   const dragAnchorsRef = useRef<{ primary?: VerseAnchor; secondary?: VerseAnchor } | undefined>(undefined);
-  const lastPrimaryAnchorRef = useRef<VerseAnchor | undefined>(undefined);
+  const entryAnchorRef = useRef<VerseAnchor | undefined>(initialAnchor);
+  const lastPrimaryAnchorRef = useRef<VerseAnchor | undefined>(initialAnchor);
   const lastSecondaryAnchorRef = useRef<VerseAnchor | undefined>(undefined);
   const positionTimerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const pendingPositionRef = useRef<BiblePosition | undefined>(undefined);
@@ -459,7 +463,10 @@ export const SplitReader = forwardRef<SplitReaderHandle, SplitReaderProps>(funct
       return;
     }
     lastPositionRef.current = signature;
-    const primaryAnchor = { fraction: 0, verse: position.verse };
+    const entryAnchor = entryAnchorRef.current;
+    entryAnchorRef.current = undefined;
+    const primaryAnchor = entryAnchor ?? { fraction: 0, verse: position.verse };
+    if (entryAnchor) lastPrimaryAnchorRef.current = entryAnchor;
     if (followPrimary) {
       const resolved = resolveToSecondary(primaryAnchor);
       const secondaryAnchor = resolved && !resolved.crossChapter && resolved.chapter === effectiveSecondaryPosition.chapter

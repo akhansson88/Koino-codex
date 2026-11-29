@@ -46,7 +46,7 @@ export function chapterDragProgress(dx: number, width: number, hasPrevious: bool
 export type ReaderScrollRequest = {
   revision: number;
   chapterKey: string;
-  target: { kind: "top" } | { kind: "verse"; verse: number };
+  target: { kind: "top" } | { kind: "verse"; verse: number } | { kind: "anchor"; fraction: number; verse: number };
 };
 
 /** Layout callbacks may arrive after a second navigation, even within the same chapter. */

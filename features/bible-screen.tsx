@@ -152,6 +152,8 @@ import { ReaderCircleButton } from "@/features/bible-reader/header";
 
 const ignorePreviewEvent = () => {};
 const emptyVerseNumbers: number[] = [];
+/** Distance from the top of the reader text to the line we treat as "here". */
+const READER_ANCHOR_LINE = 24;
 
 type ReaderNavigationOptions = { scroll?: boolean; highlight?: boolean; fromAudio?: boolean; fromMirror?: boolean; intent?: ReaderNavigationIntent; haptic?: boolean };
 
@@ -226,6 +228,7 @@ export function BibleScreen() {
   const [actionVersionId, setActionVersionId] = useState<BibleVersionId>(defaultBibleVersionId);
   const [mirrorCompareCollapsed, setMirrorCompareCollapsed] = useState(false);
   const splitAnchorRef = useRef<VerseAnchor | undefined>(undefined);
+  const splitEntryAnchorRef = useRef<VerseAnchor | undefined>(undefined);
   const lastReaderActivityRef = useRef(0);
 
   const bookLanguage = useBibleBookLanguage(bibleVersionId);
@@ -537,7 +540,7 @@ export function BibleScreen() {
     if (splitMode && splitAnchorRef.current) {
       return { offset: splitAnchorRef.current.fraction, verse: splitAnchorRef.current.verse };
     }
-    const top = readerScrollOffsetRef.current + readerTopOcclusion() + 24;
+    const top = readerScrollOffsetRef.current + readerTopOcclusion() + READER_ANCHOR_LINE;
     let verse = chapterVerses[0]?.verse ?? positionRef.current.verse;
     let verseTop: number | undefined;
     for (const item of chapterVerses) {
@@ -961,6 +964,24 @@ export function BibleScreen() {
     return true;
   }, [chapterKey, readerLayoutKey, stopHeaderTracking, readerTopOcclusion]);
 
+  /** Restore a precise place (verse plus how far into it) after compare closes. */
+  const tryScrollToAnchor = useCallback((request = readerScrollIntent.current.pending) => {
+    if (!request || request.target.kind !== "anchor" || !readerScrollIntent.current.isCurrent(request, chapterKey) ||
+      layoutChapterKeyRef.current !== readerLayoutKey) return false;
+    const { fraction, verse } = request.target;
+    const offset = verseOffsetsRef.current[verse];
+    if (typeof offset !== "number") return false;
+    const height = verseHeightsRef.current[verse] ?? 0;
+    readerScrollIntent.current.complete(request);
+    programmaticTopRef.current = false;
+    programmaticScrollVerseRef.current = verse;
+    stopHeaderTracking();
+    const y = Math.max(0, offset + (height > 0 ? Math.min(1, Math.max(0, fraction)) * height : 0) - readerTopOcclusion() - READER_ANCHOR_LINE);
+    readerScrollOffsetRef.current = y;
+    scrollRef.current?.scrollTo({ animated: false, y });
+    return true;
+  }, [chapterKey, readerLayoutKey, readerTopOcclusion, stopHeaderTracking]);
+
   const tryScrollToChapterTop = useCallback((request = readerScrollIntent.current.pending) => {
     if (!request || request.target.kind !== "top" || !readerScrollIntent.current.isCurrent(request, chapterKey) ||
       loadedChapter?.key !== chapterKey || !scrollRef.current) return;
@@ -976,7 +997,18 @@ export function BibleScreen() {
     }
   }, [chapterKey, loadedChapter?.key, stopHeaderTracking]);
 
-  useLayoutEffect(() => { tryScrollToChapterTop(); }, [tryScrollToChapterTop, navigationRevision, readerLayoutKey]);
+  const fulfillReaderScroll = useCallback(() => {
+    const request = readerScrollIntent.current.pending;
+    if (!request) return false;
+    if (request.target.kind === "top") {
+      tryScrollToChapterTop(request);
+      return true;
+    }
+    if (request.target.kind === "anchor") return tryScrollToAnchor(request);
+    return tryScrollToVerse(request.target.verse, false, request);
+  }, [tryScrollToAnchor, tryScrollToChapterTop, tryScrollToVerse]);
+
+  useLayoutEffect(() => { fulfillReaderScroll(); }, [fulfillReaderScroll, navigationRevision, readerLayoutKey]);
 
   const scrollToAudioVerse = useCallback(() => {
     if (pagerInteractingRef.current || !isAudioPageFocused || !activelyFollowingAudio || !audioMatchesChapter || loadedChapter?.key !== chapterKey) return;
@@ -1433,6 +1465,12 @@ export function BibleScreen() {
   ), []);
 
   const openSplit = useCallback(() => {
+    // Capture the exact reading line before the single reader unmounts, so
+    // compare opens on the same words instead of the top of the chapter.
+    const entry = getMirrorAnchor();
+    const entryAnchor = { fraction: entry.offset, verse: entry.verse };
+    splitEntryAnchorRef.current = entryAnchor;
+    splitAnchorRef.current = entryAnchor;
     setVersionPickerTarget("primary");
     setMirrorCompareCollapsed(false);
     if (splitSecondaryVersionId === bibleVersionId) {
@@ -1440,12 +1478,19 @@ export function BibleScreen() {
     }
     setSplitMode(true);
     revealReaderHeader();
-  }, [bibleVersionId, otherBibleVersionId, revealReaderHeader, splitSecondaryVersionId]);
+  }, [bibleVersionId, getMirrorAnchor, otherBibleVersionId, revealReaderHeader, splitSecondaryVersionId]);
 
   const closeSplit = useCallback(() => {
+    const anchor = splitAnchorRef.current;
+    if (anchor) {
+      // Put the single reader back on the words compare was showing.
+      readerScrollIntent.current.request(chapterKey, { fraction: anchor.fraction, kind: "anchor", verse: anchor.verse });
+      programmaticScrollVerseRef.current = anchor.verse;
+    }
+    splitEntryAnchorRef.current = undefined;
     setSplitMode(false);
     setVersionPickerTarget("primary");
-  }, []);
+  }, [chapterKey]);
 
   const chooseBibleVersionForPane = useCallback((nextVersionId: BibleVersionId) => {
     if (splitMode && versionPickerTarget === "secondary") {
@@ -1494,11 +1539,13 @@ export function BibleScreen() {
       // Re-request so a moved verse is realigned instead of left behind.
       refreshAudioFollowRef.current();
       const request = readerScrollIntent.current.pending;
-      if (request?.target.kind === "verse" && request.target.verse === verse) {
+      if (request?.target.kind === "anchor" && request.target.verse === verse) {
+        requestAnimationFrame(() => tryScrollToAnchor(request));
+      } else if (request?.target.kind === "verse" && request.target.verse === verse) {
         requestAnimationFrame(() => tryScrollToVerse(verse, !reducedMotion, request));
       }
     },
-    [readerLayoutKey, tryScrollToVerse, audioSelectionLayoutChanged, reducedMotion],
+    [readerLayoutKey, tryScrollToVerse, tryScrollToAnchor, audioSelectionLayoutChanged, reducedMotion],
   );
 
   const handleVerseRef = useCallback((verse: number, node: MeasurableView | null) => {
@@ -2239,6 +2286,7 @@ export function BibleScreen() {
           flowingParagraphText={flowingParagraphText}
           ref={splitPagerRef}
           highlightByVerse={splitHighlightByVerse}
+          initialAnchor={splitEntryAnchorRef.current}
           layoutKey={`${fontId}:${fontSize}:${showVerseNumbers}:${flowingParagraphText}`}
           mirrorAnchor={mirrorSession && !mirrorPaused && mirror.record?.mode === "split"
             ? { book: mirror.record.book, chapter: mirror.record.chapter, fraction: mirror.record.anchorOffset, verse: mirror.record.anchorVerse }
@@ -2322,7 +2370,7 @@ export function BibleScreen() {
           keyboardShouldPersistTaps="handled"
           onScroll={active ? handleScroll : undefined}
           onMomentumScrollEnd={active ? () => refreshAudioFollowRef.current() : undefined}
-          onContentSizeChange={active ? () => tryScrollToChapterTop() : undefined}
+          onContentSizeChange={active ? () => fulfillReaderScroll() : undefined}
           removeClippedSubviews={false}
           onScrollBeginDrag={active ? handleReaderScrollBeginDrag : undefined}
           scrollEventThrottle={16}

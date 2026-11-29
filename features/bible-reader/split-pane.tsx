@@ -14,7 +14,7 @@ import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import { BibleText, type ReadingMarker } from "@/features/bible-reader/chapter-text";
 import type { BibleChapter, BibleFootnote, BiblePosition, BibleVersionId } from "@/features/bible-kjv";
 import { bibleVersionShortLabel } from "@/features/bible-reader/verse-helpers";
-import { anchorAtOffset, offsetForAnchor, type PaneLayout, type VerseAnchor } from "@/features/bible-reader/split-anchor";
+import { anchorAtOffset, layoutCoversAnchor, offsetForAnchor, type PaneLayout, type VerseAnchor } from "@/features/bible-reader/split-anchor";
 import type { ReaderPalette } from "@/features/bible-reader/types";
 import type { BibleHighlightColor } from "@/state/types";
 import { useAppTranslation } from "@/ui/app-language";
@@ -267,6 +267,13 @@ export const SplitPane = memo(forwardRef<SplitPaneHandle, Props>(function SplitP
     scrollOffsetRef.current = 0;
   }
 
+  const lastChapterVerse = chapter?.verses.length ? chapter.verses[chapter.verses.length - 1]?.verse : undefined;
+  /** A pane may only follow an anchor once its own layout reaches that verse.
+   * Before then `offsetForAnchor` would clamp to verse 1 and jump to the top. */
+  const anchorLayoutReady = useCallback((layout: PaneLayout, anchor: VerseAnchor) => (
+    layoutCoversAnchor(layout, lastChapterVerse === undefined ? anchor.verse : Math.min(anchor.verse, lastChapterVerse))
+  ), [lastChapterVerse]);
+
   const rebuildLayout = useCallback(() => {
     const entries = Object.entries(relativeRef.current)
       .map(([verse, measured]) => ({ verse: Number(verse), ...measured, top: contentOrigin + measured.offset }))
@@ -293,7 +300,7 @@ export const SplitPane = memo(forwardRef<SplitPaneHandle, Props>(function SplitP
     const pending = pendingAnchorRef.current;
     if (pending && typeof scrollRef.current?.scrollTo === "function") {
       const layout = layoutRef.current;
-      if (layout) {
+      if (layout && anchorLayoutReady(layout, pending.anchor)) {
         const y = offsetForAnchor(layout, pending.anchor, pending.line);
         if (y !== undefined) {
           pendingAnchorRef.current = undefined;
@@ -303,7 +310,7 @@ export const SplitPane = memo(forwardRef<SplitPaneHandle, Props>(function SplitP
         }
       }
     }
-  }, [rebuildLayout]);
+  }, [anchorLayoutReady, rebuildLayout]);
 
   const emitAnchor = useCallback((scrollY: number) => {
     const layout = layoutRef.current;
@@ -381,7 +388,7 @@ export const SplitPane = memo(forwardRef<SplitPaneHandle, Props>(function SplitP
 
   const scrollToAnchor = useCallback((anchor: VerseAnchor, line: number) => {
     const layout = layoutRef.current;
-    if (!layout) {
+    if (!layout || !anchorLayoutReady(layout, anchor)) {
       pendingAnchorRef.current = { anchor, line };
       return false;
     }
@@ -394,7 +401,7 @@ export const SplitPane = memo(forwardRef<SplitPaneHandle, Props>(function SplitP
     markProgrammatic();
     scrollRef.current?.scrollTo({ animated: false, y: programmaticYRef.current });
     return true;
-  }, [viewportHeight]);
+  }, [anchorLayoutReady, viewportHeight]);
 
   useImperativeHandle(ref, () => ({
     getAnchor: (line) => {

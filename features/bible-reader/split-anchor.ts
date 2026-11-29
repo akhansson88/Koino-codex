@@ -71,6 +71,16 @@ export function offsetForAnchor(layout: PaneLayout, anchor: VerseAnchor, line: n
 }
 
 /**
+ * Whether the measured rows reach the anchor's verse. Until they do,
+ * `offsetForAnchor` would clamp to the first measured verse and drop the
+ * reader back to the top of the chapter, so a pane must wait instead.
+ */
+export function layoutCoversAnchor(layout: PaneLayout, verse: number): boolean {
+  const last = layout.verses[layout.verses.length - 1];
+  return last !== undefined && last >= verse;
+}
+
+/**
  * Map an anchor through one chapter's alignment links.
  *
  * Links are fractional: a verse that is merged in the other translation covers
