@@ -2265,6 +2265,7 @@ export const swedishTranslations: TranslationDictionary = {
   "creator.waitlist.ios": "iOS",
   "creator.waitlist.android": "Android",
   "creator.waitlist.last7": "Senaste 7 dagarna",
+  "creator.waitlist.last30": "Senaste 30 dagarna: {count}",
   "creator.waitlist.lastSignup": "Senaste registrering: {date}",
   "creator.waitlist.downloadIos": "Ladda ner iOS CSV",
   "creator.waitlist.downloadAndroid": "Ladda ner Android CSV",

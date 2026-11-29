@@ -2265,6 +2265,7 @@ export const germanTranslations: TranslationDictionary = {
   "creator.waitlist.ios": "iOS",
   "creator.waitlist.android": "Android",
   "creator.waitlist.last7": "Letzte 7 Tage",
+  "creator.waitlist.last30": "Letzte 30 Tage: {count}",
   "creator.waitlist.lastSignup": "Neueste Anmeldung: {date}",
   "creator.waitlist.downloadIos": "Laden Sie iOS CSV herunter",
   "creator.waitlist.downloadAndroid": "Laden Sie Android CSV herunter",

@@ -2265,6 +2265,7 @@ export const icelandicTranslations: TranslationDictionary = {
   "creator.waitlist.ios": "iOS",
   "creator.waitlist.android": "Android",
   "creator.waitlist.last7": "Síðustu 7 dagar",
+  "creator.waitlist.last30": "Síðustu 30 dagar: {count}",
   "creator.waitlist.lastSignup": "Nýjasta skráning: {date}",
   "creator.waitlist.downloadIos": "Sækja iOS CSV",
   "creator.waitlist.downloadAndroid": "Sækja Android CSV",

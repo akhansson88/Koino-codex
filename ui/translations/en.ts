@@ -2265,6 +2265,7 @@ export const englishTranslations = {
   "creator.waitlist.ios": "iOS",
   "creator.waitlist.android": "Android",
   "creator.waitlist.last7": "Last 7 days",
+  "creator.waitlist.last30": "Last 30 days: {count}",
   "creator.waitlist.lastSignup": "Newest signup: {date}",
   "creator.waitlist.downloadIos": "Download iOS CSV",
   "creator.waitlist.downloadAndroid": "Download Android CSV",

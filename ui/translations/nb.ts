@@ -2265,6 +2265,7 @@ export const norwegianTranslations: TranslationDictionary = {
   "creator.waitlist.ios": "iOS",
   "creator.waitlist.android": "Android",
   "creator.waitlist.last7": "Siste 7 dager",
+  "creator.waitlist.last30": "Siste 30 dager: {count}",
   "creator.waitlist.lastSignup": "Nyeste registrering: {date}",
   "creator.waitlist.downloadIos": "Last ned iOS CSV",
   "creator.waitlist.downloadAndroid": "Last ned Android CSV",

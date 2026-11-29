@@ -2265,6 +2265,7 @@ export const finnishTranslations: TranslationDictionary = {
   "creator.waitlist.ios": "iOS",
   "creator.waitlist.android": "Android",
   "creator.waitlist.last7": "Viimeiset 7 päivää",
+  "creator.waitlist.last30": "Viimeiset 30 päivää: {count}",
   "creator.waitlist.lastSignup": "Uusin ilmoittautuminen: {date}",
   "creator.waitlist.downloadIos": "Lataa iOS CSV",
   "creator.waitlist.downloadAndroid": "Lataa Android CSV",

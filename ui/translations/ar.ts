@@ -2265,6 +2265,7 @@ export const arabicTranslations: TranslationDictionary = {
   "creator.waitlist.ios": "دائرة الرقابة الداخلية",
   "creator.waitlist.android": "أندرويد",
   "creator.waitlist.last7": "آخر 7 أيام",
+  "creator.waitlist.last30": "آخر 30 يومًا: {count}",
   "creator.waitlist.lastSignup": "أحدث الاشتراك: {date}",
   "creator.waitlist.downloadIos": "قم بتنزيل iOS CSV",
   "creator.waitlist.downloadAndroid": "تحميل أندرويد CSV",

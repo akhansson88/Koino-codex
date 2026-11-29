@@ -2265,6 +2265,7 @@ export const danishTranslations: TranslationDictionary = {
   "creator.waitlist.ios": "iOS",
   "creator.waitlist.android": "Android",
   "creator.waitlist.last7": "Sidste 7 dage",
+  "creator.waitlist.last30": "Sidste 30 dage: {count}",
   "creator.waitlist.lastSignup": "Nyeste tilmelding: {date}",
   "creator.waitlist.downloadIos": "Download iOS CSV",
   "creator.waitlist.downloadAndroid": "Download Android CSV",

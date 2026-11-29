@@ -91,6 +91,7 @@ export function CreatorDashboardScreen() {
   const load = useCallback(() => {
     setScreen("loading");
     setFailure(undefined);
+    setNotice(undefined);
     void loadCreatorDashboard()
       .then((result) => {
         setDashboard(result);
@@ -137,6 +138,7 @@ export function CreatorDashboardScreen() {
       onConfirm: () => {
         setBusy(`role:${user.uid}`);
         setFailure(undefined);
+        setNotice(undefined);
         void setCreatorUserRole(user.uid, role)
           .then(() => {
             updateUser(user.uid, role);
@@ -161,6 +163,7 @@ export function CreatorDashboardScreen() {
       onConfirm: () => {
         setBusy(`delete:${user.uid}`);
         setFailure(undefined);
+        setNotice(undefined);
         void deleteCreatorUser(user.uid, user.email)
           .then(() => {
             setDashboard((current) => current
@@ -178,6 +181,7 @@ export function CreatorDashboardScreen() {
   function download(device: DownloadDevice) {
     setBusy(device);
     setFailure(undefined);
+    setNotice(undefined);
     void downloadWaitlistCsv(device)
       .then((filename) => setNotice(t("creator.waitlist.saved", { file: filename })))
       .catch((error) => {
@@ -288,6 +292,9 @@ export function CreatorDashboardScreen() {
                 </View>
                 <Text style={[typography.caption, { color: colors.muted }]}>
                   {t("creator.waitlist.lastSignup", { date: waitlist.newestAt ? dateLabel(waitlist.newestAt) : "—" })}
+                </Text>
+                <Text style={[typography.caption, { color: colors.muted }]}>
+                  {t("creator.waitlist.last30", { count: waitlist.last30 })}
                 </Text>
                 <View style={{ flexDirection: "row", gap: 8 }}>
                   <SecondaryButton

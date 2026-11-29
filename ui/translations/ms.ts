@@ -2265,6 +2265,7 @@ export const malayTranslations: TranslationDictionary = {
   "creator.waitlist.ios": "iOS",
   "creator.waitlist.android": "Android",
   "creator.waitlist.last7": "7 hari lepas",
+  "creator.waitlist.last30": "30 hari terakhir: {count}",
   "creator.waitlist.lastSignup": "Pendaftaran terbaharu: {date}",
   "creator.waitlist.downloadIos": "Muat turun iOS CSV",
   "creator.waitlist.downloadAndroid": "Muat turun Android CSV",

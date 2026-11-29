@@ -2265,6 +2265,7 @@ export const japaneseTranslations: TranslationDictionary = {
   "creator.waitlist.ios": "iOS",
   "creator.waitlist.android": "アンドロイド",
   "creator.waitlist.last7": "過去 7 日間",
+  "creator.waitlist.last30": "過去 30 日間: {count}",
   "creator.waitlist.lastSignup": "最新のサインアップ: {date}",
   "creator.waitlist.downloadIos": "iOS CSV をダウンロード",
   "creator.waitlist.downloadAndroid": "Android CSV をダウンロード",
