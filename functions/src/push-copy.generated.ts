@@ -187,7 +187,7 @@ export const pushCopy: Record<ServiceLanguage, PushCopy> = {
     someone: "شخص ما",
     newVoicePrayer: "صلاة صوتية جديدة",
     voicePrayerShared: "{name} شارك دعاء صوتي.",
-    someoneVoicePrayer: "شارك شخص ما صلاة صوتية.",
+    someoneVoicePrayer: "شارك أحدهم صلاة صوتية.",
     newActivity: "نشاط جديد في KOINO.",
     prayedForYou: "{name} صلّى عليك",
     prayedForRequest: "{name} صليت من أجل طلب صلاتك",
