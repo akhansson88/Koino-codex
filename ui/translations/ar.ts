@@ -177,6 +177,7 @@ export const arabicTranslations: TranslationDictionary = {
   "bible.navigator.openPassage": "مفتوح {reference}",
   "bible.navigator.openPassageSubtitle": "افتح هذا المقطع في القارئ",
   "bible.navigator.chapter": "الفصل",
+  "bible.navigator.verse": "آية",
   "bible.navigator.chapter.single": "1 الفصل",
   "bible.navigator.chapter.count": "{count} فصول",
   "bible.navigator.myPlaces": "أماكني",

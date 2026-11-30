@@ -8,6 +8,7 @@ import {
   buildBibleVerse,
   kjvBooks,
   normalizeBiblePosition,
+  versesForChapter,
   type BiblePosition,
   type BibleVersionId,
 } from "@/features/bible-kjv";
@@ -94,6 +95,7 @@ export function BibleDrawer({
   const [bookQuery, setBookQuery] = useState("");
   const [bookParentStage, setBookParentStage] = useState<"book" | "search">("book");
   const [selectedBook, setSelectedBook] = useState(initialPosition.book);
+  const [selectedChapter, setSelectedChapter] = useState(initialPosition.chapter);
   const bookScrollOffset = useRef(0);
   const bookOffsets = useRef<Record<string, number>>({});
   const pendingBookScroll = useRef<number | "current" | null>("current");
@@ -143,6 +145,7 @@ export function BibleDrawer({
     setBookQuery("");
     setBookParentStage(initialStage === "search" ? "search" : "book");
     setSelectedBook(normalized.book);
+    setSelectedChapter(normalized.chapter);
     pendingBookScroll.current = "current";
     bookOffsets.current = {};
     bookScrollOffset.current = 0;
@@ -202,6 +205,8 @@ export function BibleDrawer({
         ? t("bible.navigator.search")
         : stage === "chapter"
           ? displayBibleBookName(selectedBook, bookLanguage)
+          : stage === "verse"
+            ? `${displayBibleBookName(selectedBook, bookLanguage)} ${selectedChapter}`
             : stage === "saved"
               ? t("bible.navigator.saved")
               : stage === "highlights"
@@ -211,6 +216,10 @@ export function BibleDrawer({
   function goBack() {
     if (stage === "saved" || stage === "highlights" || stage === "reflections") {
       setStage("myPlaces");
+      return;
+    }
+    if (stage === "verse") {
+      setStage("chapter");
       return;
     }
     if (stage === "chapter") {
@@ -239,11 +248,17 @@ export function BibleDrawer({
     if (!nextBook) return;
     setBookParentStage(stage === "search" ? "search" : "book");
     setSelectedBook(bookName);
+    setSelectedChapter(nextBook.chapters[0] ?? 1);
     setStage("chapter");
   }
 
   function chooseChapter(chapter: number) {
-    onSelect(normalizeBiblePosition({ book: selectedBook, chapter, verse: 1 }, bibleVersionId), "chapter");
+    setSelectedChapter(chapter);
+    setStage("verse");
+  }
+
+  function chooseVerse(verse: number) {
+    onSelect(normalizeBiblePosition({ book: selectedBook, chapter: selectedChapter, verse }, bibleVersionId), "verse");
   }
 
   return (
@@ -410,6 +425,19 @@ export function BibleDrawer({
                   selected={initialPosition.book === selectedBook ? initialPosition.chapter : undefined}
                   values={book?.chapters ?? []}
                   onSelect={chooseChapter}
+                />
+              </View>
+            ) : null}
+
+            {stage === "verse" ? (
+              <View style={{ gap: 10 }}>
+                <Text style={{ color: palette.muted, fontSize: 12, fontWeight: "900", textTransform: "uppercase" }}>{t("bible.navigator.verse")}</Text>
+                <PickerGrid
+                  palette={palette}
+                  accessibilityLabel={(value) => `${displayBibleBookName(selectedBook, bookLanguage)} ${selectedChapter}:${value}`}
+                  selected={initialPosition.book === selectedBook && initialPosition.chapter === selectedChapter ? initialPosition.verse : undefined}
+                  values={versesForChapter(selectedBook, selectedChapter, bibleVersionId)}
+                  onSelect={chooseVerse}
                 />
               </View>
             ) : null}

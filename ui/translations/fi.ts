@@ -177,6 +177,7 @@ export const finnishTranslations: TranslationDictionary = {
   "bible.navigator.openPassage": "Avaa {reference}",
   "bible.navigator.openPassageSubtitle": "Avaa tämä kohta lukijassa",
   "bible.navigator.chapter": "Luku",
+  "bible.navigator.verse": "Jae",
   "bible.navigator.chapter.single": "1 luku",
   "bible.navigator.chapter.count": "{count} lukua",
   "bible.navigator.myPlaces": "Omat paikat",

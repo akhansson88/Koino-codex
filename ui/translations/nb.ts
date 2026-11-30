@@ -177,6 +177,7 @@ export const norwegianTranslations: TranslationDictionary = {
   "bible.navigator.openPassage": "Åpne {reference}",
   "bible.navigator.openPassageSubtitle": "Åpne denne passasjen i leseren",
   "bible.navigator.chapter": "Kapittel",
+  "bible.navigator.verse": "Vers",
   "bible.navigator.chapter.single": "1 kapittel",
   "bible.navigator.chapter.count": "{count} kapitler",
   "bible.navigator.myPlaces": "Stedene mine",

@@ -177,6 +177,7 @@ export const icelandicTranslations: TranslationDictionary = {
   "bible.navigator.openPassage": "Opið {reference}",
   "bible.navigator.openPassageSubtitle": "Opnaðu þennan kafla í lesandanum",
   "bible.navigator.chapter": "kafli",
+  "bible.navigator.verse": "Vers",
   "bible.navigator.chapter.single": "1 kafli",
   "bible.navigator.chapter.count": "{count} kaflar",
   "bible.navigator.myPlaces": "Mínir staðir",

@@ -177,6 +177,7 @@ export const polishTranslations: TranslationDictionary = {
   "bible.navigator.openPassage": "Otwarte {reference}",
   "bible.navigator.openPassageSubtitle": "Otwórz ten fragment w czytniku",
   "bible.navigator.chapter": "Rozdział",
+  "bible.navigator.verse": "Werset",
   "bible.navigator.chapter.single": "1 rozdział",
   "bible.navigator.chapter.count": "{count} rozdziałów",
   "bible.navigator.myPlaces": "Moje miejsca",

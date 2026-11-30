@@ -177,6 +177,7 @@ export const germanTranslations: TranslationDictionary = {
   "bible.navigator.openPassage": "Öffnen Sie {reference}",
   "bible.navigator.openPassageSubtitle": "Öffnen Sie diese Passage im Reader",
   "bible.navigator.chapter": "Kapitel",
+  "bible.navigator.verse": "Vers",
   "bible.navigator.chapter.single": "1 Kapitel",
   "bible.navigator.chapter.count": "{count} Kapitel",
   "bible.navigator.myPlaces": "Meine Orte",

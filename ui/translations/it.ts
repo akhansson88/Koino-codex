@@ -177,6 +177,7 @@ export const italianTranslations: TranslationDictionary = {
   "bible.navigator.openPassage": "Aperto {reference}",
   "bible.navigator.openPassageSubtitle": "Apri questo passaggio nel lettore",
   "bible.navigator.chapter": "Capitolo",
+  "bible.navigator.verse": "Versetto",
   "bible.navigator.chapter.single": "1 capitolo",
   "bible.navigator.chapter.count": "{count} capitoli",
   "bible.navigator.myPlaces": "I miei posti",

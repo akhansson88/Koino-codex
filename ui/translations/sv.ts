@@ -177,6 +177,7 @@ export const swedishTranslations: TranslationDictionary = {
   "bible.navigator.openPassage": "Öppna {reference}",
   "bible.navigator.openPassageSubtitle": "Öppna texten i läsaren",
   "bible.navigator.chapter": "Kapitel",
+  "bible.navigator.verse": "Vers",
   "bible.navigator.chapter.single": "1 kapitel",
   "bible.navigator.chapter.count": "{count} kapitel",
   "bible.navigator.myPlaces": "Mina platser",

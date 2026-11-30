@@ -177,6 +177,7 @@ export const spanishTranslations: TranslationDictionary = {
   "bible.navigator.openPassage": "Abierto {reference}",
   "bible.navigator.openPassageSubtitle": "Abra este pasaje en el lector.",
   "bible.navigator.chapter": "Capítulo",
+  "bible.navigator.verse": "Versículo",
   "bible.navigator.chapter.single": "1 capítulo",
   "bible.navigator.chapter.count": "{count} capítulos",
   "bible.navigator.myPlaces": "mis lugares",

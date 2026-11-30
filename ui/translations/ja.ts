@@ -177,6 +177,7 @@ export const japaneseTranslations: TranslationDictionary = {
   "bible.navigator.openPassage": "オープン{reference}",
   "bible.navigator.openPassageSubtitle": "この文章をリーダーで開いてください",
   "bible.navigator.chapter": "章",
+  "bible.navigator.verse": "節",
   "bible.navigator.chapter.single": "1章",
   "bible.navigator.chapter.count": "{count} 章",
   "bible.navigator.myPlaces": "私の場所",

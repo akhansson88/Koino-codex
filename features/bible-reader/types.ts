@@ -13,7 +13,7 @@ export type BibleReaderFontId = (typeof readerFonts)[number]["id"];
 
 export type BibleReaderThemeId = "light";
 
-export type PickerStage = "home" | "myPlaces" | "search" | "book" | "chapter" | "saved" | "highlights" | "reflections";
+export type PickerStage = "home" | "myPlaces" | "search" | "book" | "chapter" | "verse" | "saved" | "highlights" | "reflections";
 
 export type TestamentFilter = "all" | "old" | "new";
 

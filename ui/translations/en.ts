@@ -173,6 +173,7 @@ export const englishTranslations = {
   "bible.navigator.openPassage": "Open {reference}",
   "bible.navigator.openPassageSubtitle": "Open this passage in the reader",
   "bible.navigator.chapter": "Chapter",
+  "bible.navigator.verse": "Verse",
   "bible.navigator.chapter.single": "1 chapter",
   "bible.navigator.chapter.count": "{count} chapters",
   "bible.navigator.myPlaces": "My places",

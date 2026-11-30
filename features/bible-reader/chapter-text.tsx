@@ -375,6 +375,101 @@ const BibleChapterNumber = memo(function BibleChapterNumber({ number, color }: {
   }}>{number}</Text>;
 });
 
+/**
+ * The chapter's first verse in row mode. The chapter number sits in the left
+ * margin and the verse text wraps around it: the first lines use the narrow
+ * column beside the number, and the rest continues at the normal margin.
+ */
+const BibleWrappedFirstVerse = memo(function BibleWrappedFirstVerse({
+  chapterNumber,
+  containerRef,
+  item,
+  onFootnotePress,
+  palette,
+  persistedHighlightStyle,
+  readerLineHeight,
+  readerTextStyle,
+  reference,
+  showVerseNumbers,
+  verseNumberStyle,
+}: {
+  chapterNumber: number;
+  containerRef: (node: View | null) => void;
+  item: BibleChapterVerse;
+  onFootnotePress: (marker: string, footnote: BibleFootnote, verse: number) => void;
+  palette: ReaderPalette;
+  persistedHighlightStyle?: TextStyle;
+  readerLineHeight: number;
+  readerTextStyle: TextStyle;
+  reference: string;
+  showVerseNumbers: boolean;
+  verseNumberStyle: TextStyle;
+}) {
+  const fontScale = PixelRatio.getFontScale();
+  const projection = useMemo(() => paragraphProjection([item], showVerseNumbers), [item, showVerseNumbers]);
+  const [contentWidth, setContentWidth] = useState(0);
+  const [chapterSize, setChapterSize] = useState<{ width: number; height: number }>();
+  const chapterWidth = chapterSize?.width ?? Math.max(28, String(chapterNumber).length * 44 * 0.65) * fontScale;
+  const chapterHeight = chapterSize?.height ?? 50 * fontScale;
+  const indent = chapterWidth + 10;
+  const openingWidth = contentWidth - indent;
+  const layoutKey = `${contentWidth}:${indent}:${chapterHeight}:${readerTextStyle.fontFamily}:${readerTextStyle.fontSize}:${fontScale}:${readerLineHeight}:${showVerseNumbers}`;
+  const [split, setSplit] = useState<{ key: string; text: string; openingEnd: number; continuationStart: number }>();
+  const measuredSplit = split?.key === layoutKey && split.text === projection.text ? split : undefined;
+  const openingEnd = measuredSplit?.openingEnd ?? projection.text.length;
+  const continuationStart = measuredSplit?.continuationStart ?? projection.text.length;
+  const openingId = `${layoutKey}:0:${openingEnd}`;
+  const continuationId = `${layoutKey}:${continuationStart}:${projection.text.length}`;
+  const renderRange = useCallback((start: number, end: number, ascenders: Record<number, number>) => (
+    paragraphFragments(projection, start, end).map(fragment => (
+      <Text key={`${item.reference}:${fragment.verse}:${fragment.textStart}`}>
+        {fragment.before}
+        {fragment.showNumber ? <BibleVerseNumber verse={item.verse} style={verseNumberStyle} highlightStyle={persistedHighlightStyle}
+          inlineAscender={ascenders[item.verse] ?? readerLineHeight * 0.8} /> : null}
+        {fragment.textEnd > fragment.textStart ? <BibleVerseText inline footnotes={item.footnotes}
+          onFootnotePress={(marker, footnote) => onFootnotePress(marker, footnote, item.verse)}
+          palette={palette} persistedHighlightStyle={persistedHighlightStyle} readerTextStyle={readerTextStyle}
+          reference={reference} text={item.text} textRange={{ start: fragment.textStart, end: fragment.textEnd }} /> : null}
+      </Text>
+    ))
+  ), [projection, item, verseNumberStyle, persistedHighlightStyle, readerLineHeight, palette, readerTextStyle, reference, onFootnotePress]);
+  return (
+    <View
+      collapsable={false}
+      onLayout={event => {
+        const width = event.nativeEvent.layout.width;
+        if (Number.isFinite(width) && width > 0) setContentWidth(current => current === width ? current : width);
+      }}
+      ref={containerRef}
+      style={{ minHeight: chapterHeight + 16 }}
+    >
+      <View onLayout={event => {
+        const { width, height } = event.nativeEvent.layout;
+        if (width > 0 && height > 0) setChapterSize(current => current?.width === width && current.height === height ? current : { width, height });
+      }} style={{ position: "absolute", left: 0, top: 0 }}>
+        <BibleChapterNumber number={chapterNumber} color={palette.accent} />
+      </View>
+      <BibleParagraphChunk key={openingId} id={openingId} projection={projection} start={0} end={openingEnd}
+        readerTextStyle={readerTextStyle} style={{ ...bibleVerseWebInteractionStyle, marginLeft: indent }} renderRange={renderRange} />
+      {continuationStart < projection.text.length ? <BibleParagraphChunk key={continuationId} id={continuationId} projection={projection}
+        start={continuationStart} end={projection.text.length} readerTextStyle={readerTextStyle} style={bibleVerseWebInteractionStyle}
+        renderRange={renderRange} /> : null}
+      {chapterSize && openingWidth > 0 ? <View accessible={false} accessibilityElementsHidden importantForAccessibility="no-hide-descendants"
+        pointerEvents="none" style={{ position: "absolute", left: indent, top: 0, width: openingWidth, opacity: 0 }}>
+        <BibleParagraphChunk key={`probe:${layoutKey}`} id={`probe:${layoutKey}`} projection={projection} start={0} end={projection.text.length}
+          readerTextStyle={readerTextStyle} style={{ width: openingWidth }} measuring renderRange={renderRange}
+          onLines={lines => {
+            if (!lines.length) return;
+            const next = paragraphOpeningSplit(projection, lines, chapterHeight);
+            setSplit(current => current?.key === layoutKey && current.text === projection.text &&
+              current.openingEnd === next.openingEnd && current.continuationStart === next.continuationStart
+              ? current : { key: layoutKey, text: projection.text, ...next });
+          }} />
+      </View> : null}
+    </View>
+  );
+});
+
 const BibleVerseNumber = memo(function BibleVerseNumber({ verse, style, highlightStyle, inlineAscender, measuredWidth, onMeasureWidth }: {
   verse: number;
   style: TextStyle;
@@ -512,21 +607,19 @@ const BibleVerseRow = memo(function BibleVerseRow({
     }}
   >
     {isFirstVerse ? (
-      <View style={{ alignItems: "flex-start", flexDirection: "row", gap: 10 }}>
-        <BibleChapterNumber number={chapterNumber} color={palette.accent} />
-        <View collapsable={false} ref={handleTextRef} style={{ flex: 1, flexDirection: "row", alignItems: "flex-start" }}>
-          {showVerseNumbers ? <BibleVerseNumber verse={item.verse} style={verseNumberStyle} highlightStyle={persistedHighlightStyle} /> : null}
-          <BibleVerseText
-            footnotes={item.footnotes}
-            onFootnotePress={(marker, footnote) => onFootnotePress(marker, footnote, item.verse)}
-            palette={palette}
-            persistedHighlightStyle={persistedHighlightStyle}
-            readerTextStyle={readerTextStyle}
-            reference={reference}
-            text={item.text}
-          />
-        </View>
-      </View>
+      <BibleWrappedFirstVerse
+        containerRef={handleTextRef}
+        item={item}
+        chapterNumber={chapterNumber}
+        onFootnotePress={onFootnotePress}
+        palette={palette}
+        persistedHighlightStyle={persistedHighlightStyle}
+        readerLineHeight={readerLineHeight}
+        readerTextStyle={readerTextStyle}
+        reference={reference}
+        showVerseNumbers={showVerseNumbers}
+        verseNumberStyle={verseNumberStyle}
+      />
     ) : (
       <View collapsable={false} ref={handleTextRef} style={{ flexDirection: "row", alignItems: "flex-start" }}>
         {showVerseNumbers ? <BibleVerseNumber verse={item.verse} style={verseNumberStyle} highlightStyle={persistedHighlightStyle} /> : null}

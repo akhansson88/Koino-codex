@@ -177,6 +177,7 @@ export const malayTranslations: TranslationDictionary = {
   "bible.navigator.openPassage": "Buka {reference}",
   "bible.navigator.openPassageSubtitle": "Buka petikan ini dalam pembaca",
   "bible.navigator.chapter": "Bab",
+  "bible.navigator.verse": "Ayat",
   "bible.navigator.chapter.single": "1 bab",
   "bible.navigator.chapter.count": "{count} bab",
   "bible.navigator.myPlaces": "tempat saya",

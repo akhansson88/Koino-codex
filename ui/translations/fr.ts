@@ -177,6 +177,7 @@ export const frenchTranslations: TranslationDictionary = {
   "bible.navigator.openPassage": "Ouvrir {reference}",
   "bible.navigator.openPassageSubtitle": "Ouvrez ce passage dans le lecteur",
   "bible.navigator.chapter": "Chapitre",
+  "bible.navigator.verse": "Verset",
   "bible.navigator.chapter.single": "1 chapitre",
   "bible.navigator.chapter.count": "{count} chapitres",
   "bible.navigator.myPlaces": "Mes adresses",

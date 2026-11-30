@@ -177,6 +177,7 @@ export const danishTranslations: TranslationDictionary = {
   "bible.navigator.openPassage": "Åben {reference}",
   "bible.navigator.openPassageSubtitle": "Åbn denne passage i læseren",
   "bible.navigator.chapter": "Kapitel",
+  "bible.navigator.verse": "Vers",
   "bible.navigator.chapter.single": "1 kapitel",
   "bible.navigator.chapter.count": "{count} kapitler",
   "bible.navigator.myPlaces": "Mine steder",
