@@ -40,7 +40,8 @@ async function launch({
   installedError,
   bundleId = devBundleId,
   buildPlatform = args[0] === '--simulator' ? 'iphonesimulator' : 'iphoneos',
-  signingAllowed = buildPlatform === 'iphonesimulator' ? 'NO' : 'YES',
+  signingAllowed = 'YES',
+  signingIdentity = buildPlatform === 'iphonesimulator' ? '-' : 'Apple Development',
   buildVariant = 'development',
   deviceModel = 'iPhone17,1',
   simulatorState = 'Booted',
@@ -156,6 +157,7 @@ async function launch({
           SDK_NAME: buildPlatform + '18.5',
           SUPPORTED_PLATFORMS: 'iphoneos iphonesimulator',
           CODE_SIGNING_ALLOWED: signingAllowed,
+          CODE_SIGN_IDENTITY: signingIdentity,
           INFOPLIST_FILE: 'KOINODev/Info.plist',
           PRODUCT_BUNDLE_IDENTIFIER: bundleId,
           PLATFORM_NAME: buildPlatform,
@@ -371,7 +373,7 @@ test('builds with isolated settings, verifies the exact artifact and starts Dev 
   assert.ok(build.params.some(value => value === 'id=' + device || value.endsWith(',id=' + device)));
   assert.ok(build.params.includes('APP_VARIANT=development'));
   assert.ok(!build.params.includes('-allowProvisioningUpdates'));
-  assert.ok(!build.params.includes('CODE_SIGNING_ALLOWED=NO'));
+  assert.ok(!build.params.some(value => /^CODE_SIGN(?:ING_ALLOWED|_IDENTITY)=/.test(value)));
   const artifact = result.calls.find(call => call.step === 'verify artifact').artifact;
   assert.ok(artifact.startsWith(result.derivedData + '/'));
   const metro = result.calls.find(call => call.step === 'start metro');
@@ -482,7 +484,8 @@ test('refuses an unavailable, non-booted, unselected or unsupported simulator', 
 test('rejects mismatched simulator build settings and never installs an unsafe artifact', async () => {
   for (const options of [
     { buildPlatform: 'iphoneos' },
-    { signingAllowed: 'YES' },
+    { signingAllowed: 'NO' },
+    { signingIdentity: 'Apple Development' },
     { builtError: 'Wrong artifact platform or isolation metadata.' },
   ]) {
     const result = await launch({ args: ['--simulator', simulator], ...options });
@@ -501,7 +504,8 @@ test('installs the verified simulator Debug app and opens its Dev Client after c
   const build = result.calls.find(call => call.step === 'build');
   assert.ok(build.params.includes('platform=iOS Simulator,id=' + simulator));
   assert.equal(build.params[build.params.indexOf('-sdk') + 1], 'iphonesimulator');
-  assert.ok(build.params.includes('CODE_SIGNING_ALLOWED=NO'));
+  assert.ok(build.params.includes('CODE_SIGNING_ALLOWED=YES'));
+  assert.ok(build.params.includes('CODE_SIGN_IDENTITY=-'));
   assert.ok(build.params.includes('APP_VARIANT=development'));
   assert.deepEqual(result.calls.find(call => call.step === 'simulators').params, ['simctl', 'list', 'devices', 'booted', '-j']);
   assert.ok(!steps(result).includes('devices'));

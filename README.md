@@ -56,19 +56,41 @@ Macs. Repeat preparation and CocoaPods installation after reinstalling npm
 dependencies or regenerating the native project.
 
 The launcher verifies the Debug app and staging Metro manifest, installs KOINO
-Dev on the selected simulator, and opens it with a loopback Metro URL. Add
+Dev on the selected simulator, and opens it through IPv4 loopback. It checks
+that the Metro listener belongs to the launched process and binds exclusively
+to `127.0.0.1`. Add
 `--build-only` to print the verified `.app` path and exit before installation
-or Metro. Once the app is installed, use this command for JavaScript and
-TypeScript edits with Fast Refresh.
+or Metro.
+
+For daily JavaScript and TypeScript work, keep the simulator booted and run
+these commands from the Dev checkout. Keep Metro running for Fast Refresh.
 
 ```sh
+SIM_UDID=7552548F-BD58-422B-99FB-376690C32C30
+xcrun simctl bootstatus "$SIM_UDID"
 npm run ios:dev -- --simulator "$SIM_UDID" --metro-only
 ```
 
 The Metro-only command verifies the installed app and starts Metro on port
-8082. Stop the existing session before starting another. Rebuild when native
-code, native dependencies, or native app configuration changes. To capture a
-screenshot, run `xcrun simctl io "$SIM_UDID" screenshot /tmp/koino-dev.png`.
+8082, then launches KOINO Dev. Stop the existing session with Control-C before
+starting another. Run `npm run ios:dev -- --simulator "$SIM_UDID"` again after
+changing native code, native dependencies, or native app configuration. The
+Simulator binding depends on the locked Expo CLI. Recheck the socket and Fast
+Refresh when upgrading it.
+
+```sh
+# In another terminal with the same SIM_UDID
+/usr/sbin/lsof -nP -iTCP:8082 -sTCP:LISTEN -Fpn
+xcrun simctl io "$SIM_UDID" screenshot /tmp/koino-dev.png
+xcrun simctl spawn "$SIM_UDID" log show --last 10m --style compact --predicate 'process == "KOINODev"'
+```
+
+For authenticated acceptance on this Mac, reuse the synthetic account from
+`~/.local/share/koino-ios-simulator/staging-fixture.json`. The fixture file is
+owner-only (mode `0600`) and identifies `koino-staging`. If KOINO Dev is signed
+out, give the next Codex session the file path and have it load the fixture
+privately for the app's normal **Sign in** form. Share the path alone in chat
+and keep the file contents out of the terminal log, screenshots, and Git.
 
 #### Physical iPhone
 

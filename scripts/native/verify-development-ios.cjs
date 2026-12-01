@@ -4,6 +4,7 @@ const { execFileSync } = require('node:child_process');
 const { IOSConfig } = require('@expo/config-plugins');
 const plist = require('@expo/plist').default;
 const { developmentIosId, developmentRuntimeVersion, developmentScheme, validateDevelopmentConfig } = require('../../state/store/firebase-development-config.cjs');
+const { verifySimulatorSignature } = require('./verify-ios-simulator-signature.cjs');
 
 const excludedSourceDirectories = new Set(['Pods', 'build', 'Carthage', 'vendor', 'node_modules']);
 const googleServicesPlist = /^GoogleService-Info(?:[-_.].+)?\.plist$/i;
@@ -115,6 +116,7 @@ function verifyBuiltIos(appDirectory, platform) {
   verifyMetroAccess(infoPlist, 'built Info.plist');
   verifyUpdates(readBuiltPlist(path.join(appDirectory, 'Expo.plist')), 'built Expo.plist');
   verifyEmbeddedConfig(appDirectory, infoPlist.CFBundleIdentifier);
+  if (infoPlist.DTPlatformName === 'iphonesimulator') verifySimulatorSignature(appDirectory, infoPlist.CFBundleExecutable);
 }
 
 if (require.main === module) {

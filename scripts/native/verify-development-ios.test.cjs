@@ -130,7 +130,7 @@ function loadStagingValidator(staging) {
   return fixtureModule.exports;
 }
 
-function loadArtifactVerifier(readPlist, staging = stagingConfig) {
+function loadArtifactVerifier(readPlist, staging = stagingConfig, verifySimulatorSignature = () => {}) {
   const filename = path.join(__dirname, 'verify-development-ios.cjs');
   const source = fs.readFileSync(filename, 'utf8');
   const fixtureModule = { exports: {} };
@@ -138,6 +138,7 @@ function loadArtifactVerifier(readPlist, staging = stagingConfig) {
     module: fixtureModule,
     require(name) {
       if (name === '../../state/store/firebase-development-config.cjs') return loadStagingValidator(staging);
+      if (name === './verify-ios-simulator-signature.cjs') return { verifySimulatorSignature };
       if (name !== 'node:child_process') return require(name);
       return {
         execFileSync: (command, args) => {
@@ -194,15 +195,25 @@ test('checks the built .app identifier, disabled updates, and native Firebase re
   assert.throws(() => verifyBuiltIos(bundle), /native GoogleService-Info.plist is present/);
 });
 
-test('requires Simulator platform metadata when a built app is selected for Simulator', t => {
+test('requires Simulator platform metadata and signature when verifying a Simulator app', t => {
   const { bundle, infoPlist } = compiledFixture(t);
-  const verifyBuiltIos = loadArtifactVerifier(filename => path.basename(filename) === 'Info.plist' ? infoPlist : safeUpdates);
+  let signatureChecks = 0;
+  infoPlist.CFBundleExecutable = 'KOINODev';
+  const readPlist = filename => path.basename(filename) === 'Info.plist' ? infoPlist : safeUpdates;
+  const verifyBuiltIos = loadArtifactVerifier(readPlist, stagingConfig, (app, executable) => {
+    assert.equal(app, bundle);
+    assert.equal(executable, 'KOINODev');
+    signatureChecks++;
+  });
   assert.throws(() => verifyBuiltIos(bundle, 'iphonesimulator'), /built Info.plist must identify the iphonesimulator platform/);
   infoPlist.DTPlatformName = 'iphoneos';
   assert.throws(() => verifyBuiltIos(bundle, 'iphonesimulator'), /built Info.plist must identify the iphonesimulator platform/);
   assert.doesNotThrow(() => verifyBuiltIos(bundle));
+  assert.equal(signatureChecks, 0);
   infoPlist.DTPlatformName = 'iphonesimulator';
   assert.doesNotThrow(() => verifyBuiltIos(bundle, 'iphonesimulator'));
+  assert.doesNotThrow(() => verifyBuiltIos(bundle));
+  assert.equal(signatureChecks, 2);
 });
 
 test('refuses absent Dev URL schemes and case-insensitive Production or Emulator schemes', t => {

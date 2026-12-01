@@ -106,7 +106,7 @@ function appFromBuildSettings(output, derivedData, platform) {
   const settings = apps[0]?.buildSettings;
   if (apps.length !== 1 || settings.PRODUCT_BUNDLE_IDENTIFIER !== developmentIosId ||
       settings.CONFIGURATION !== 'Debug' || settings.PLATFORM_NAME !== platform ||
-      (platform === 'iphonesimulator' && settings.CODE_SIGNING_ALLOWED !== 'NO') ||
+      (platform === 'iphonesimulator' && (settings.CODE_SIGNING_ALLOWED !== 'YES' || settings.CODE_SIGN_IDENTITY !== '-')) ||
       settings.APP_VARIANT !== 'development') {
     throw new Error('Effective Xcode settings must identify one KOINO Dev Debug app for ' + platform + '.');
   }
@@ -295,7 +295,7 @@ async function main() {
       'xcodebuild', '-workspace', workspace, '-scheme', scheme, '-configuration', 'Debug',
       '-destination', (simulator ? 'platform=iOS Simulator,' : '') + 'id=' + udid,
       '-derivedDataPath', derivedData, 'APP_VARIANT=development',
-      ...(simulator ? ['-sdk', platform, 'CODE_SIGNING_ALLOWED=NO'] : []),
+      ...(simulator ? ['-sdk', platform, 'CODE_SIGNING_ALLOWED=YES', 'CODE_SIGN_IDENTITY=-'] : []),
     ];
     const artifact = appFromBuildSettings(
       execFileSync(xcrun, [...build, '-showBuildSettings', '-json'], { ...options, maxBuffer: 8 * 1024 * 1024 }),
