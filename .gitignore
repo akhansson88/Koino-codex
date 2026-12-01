@@ -51,3 +51,6 @@ __pycache__/
 
 # Local Firebase exports - may contain test data
 /firebase-export-*/
+
+# Generated Giving staging deployment output.
+/.giving-staging-build/
