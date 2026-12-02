@@ -28,6 +28,11 @@ export function tokenKey(token: string): string {
   return token.replace(/\./g, "~");
 }
 
+/** The nickname reservation key uses the same encoding as its tokens. */
+export function nicknameKey(nickname: string): string {
+  return tokenKey(nickname);
+}
+
 function prefixes(word: string): string[] {
   const values: string[] = [];
   for (let length = 3; length <= Math.min(word.length, 12); length += 1) values.push(word.slice(0, length));

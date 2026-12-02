@@ -7,6 +7,7 @@ import {
   communityName,
   foldName,
   nicknameSuggestions,
+  nicknameKey,
   normalizeNickname,
   queryTokens,
   rebuildSearchIndex,
@@ -185,7 +186,7 @@ export const koinoFindPeople = onCall({ region: "europe-west1", timeoutSeconds: 
   if (!emailShape) {
     const handle = query.trim().toLowerCase().replace(/^@/, "");
     if (/^[a-z][a-z0-9._]*[a-z0-9]$/.test(handle)) {
-      const target = (await db().ref(`nicknames/${handle}`).get()).val();
+      const target = (await db().ref(`nicknames/${nicknameKey(handle)}`).get()).val();
       if (typeof target === "string" && target !== uid) {
         const [profile, blocked] = await Promise.all([profileFor(target), isBlocked(uid, target)]);
         if (profile && !blocked && profile.discoverable?.nickname !== false) {

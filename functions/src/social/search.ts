@@ -1,10 +1,10 @@
 import { HttpsError } from "firebase-functions/v2/https";
 
 import { db, safeImage } from "./guards";
-import { foldName, searchTokensFor } from "./normalize";
+import { foldName, nicknameKey, searchTokensFor } from "./normalize";
 import type { ProfileRecord, SearchIndexRecord } from "./types";
 
-export { normalizeNickname, validateFullName, searchTokensFor, foldName, queryTokens } from "./normalize";
+export { normalizeNickname, validateFullName, searchTokensFor, foldName, queryTokens, nicknameKey } from "./normalize";
 
 export async function nicknameSuggestions(base: string): Promise<string[]> {
   const cleaned = base.replace(/[^a-z0-9._]/g, "").slice(0, 16) || "koino";
@@ -13,14 +13,14 @@ export async function nicknameSuggestions(base: string): Promise<string[]> {
   const available: string[] = [];
   for (const candidate of candidates) {
     if (candidate.length > 20) continue;
-    if (!(await db().ref(`nicknames/${candidate}`).get()).exists()) available.push(candidate);
+    if (!(await db().ref(`nicknames/${nicknameKey(candidate)}`).get()).exists()) available.push(candidate);
     if (available.length === 3) break;
   }
   return available;
 }
 
 export async function reserveNickname(nickname: string, uid: string): Promise<void> {
-  const result = await db().ref(`nicknames/${nickname}`).transaction((current) => {
+  const result = await db().ref(`nicknames/${nicknameKey(nickname)}`).transaction((current) => {
     if (current === null || current === uid) return uid;
     return undefined;
   });
@@ -33,7 +33,7 @@ export async function reserveNickname(nickname: string, uid: string): Promise<vo
 
 export async function releaseNickname(nickname: unknown, uid: string): Promise<void> {
   if (typeof nickname !== "string" || !nickname) return;
-  await db().ref(`nicknames/${nickname}`).transaction((current) => current === uid ? null : undefined);
+  await db().ref(`nicknames/${nicknameKey(nickname)}`).transaction((current) => current === uid ? null : undefined);
 }
 
 export async function communityIdsFor(uid: string): Promise<string[]> {
