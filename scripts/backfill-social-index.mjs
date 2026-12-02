@@ -6,7 +6,7 @@ import { createRequire } from "node:module";
 const requireFromFunctions = createRequire(new URL("../functions/package.json", import.meta.url));
 const { initializeApp, getApps } = requireFromFunctions("firebase-admin/app");
 const { getDatabase } = requireFromFunctions("firebase-admin/database");
-const { foldName, searchTokensFor } = requireFromFunctions("./lib/social/normalize.js");
+const { foldName, nicknameKey, searchTokensFor } = requireFromFunctions("./lib/social/normalize.js");
 
 const projectId = process.env.GOOGLE_CLOUD_PROJECT || process.env.GCLOUD_PROJECT || "koino-codex";
 const app = getApps().length ? getApps()[0] : initializeApp({ projectId });
@@ -16,7 +16,7 @@ const dryRun = process.argv.includes("--dry-run");
 function baseHandle(name) {
   const folded = foldName(name).replace(/[^a-z0-9 ]/g, "").trim();
   const words = folded.split(" ").filter(Boolean);
-  const base = (words.length > 1 ? `${words[0]}.${words[words.length - 1]}` : words[0] || "koino").slice(0, 16);
+  const base = (words.length > 1 ? `${words[0]}.${words[words.length - 1]}` : words[0] || "koino").slice(0, 20);
   return base.length >= 3 ? base : `${base}koino`.slice(0, 20);
 }
 
@@ -74,6 +74,7 @@ async function main() {
     };
     const updates = {
       [`encryptedData/profiles/${uid}/nickname`]: handle,
+      [`nicknames/${nicknameKey(handle)}`]: uid,
       [`userSearchIndex/${uid}`]: index,
     };
     for (const token of tokens) updates[`searchTokens/${token}/${uid}`] = true;

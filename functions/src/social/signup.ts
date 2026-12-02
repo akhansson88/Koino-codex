@@ -5,7 +5,7 @@ import { HttpsError, onCall } from "firebase-functions/v2/https";
 import { verificationEmailSecret, sendVerificationEmailToUser } from "../account-verification-email";
 import { serviceLanguage } from "../service-language";
 import { db, requireCaller, requireVerifiedCaller } from "./guards";
-import { rebuildSearchIndex, refreshProfileSnapshots, releaseNickname, reserveNickname, validateFullName, normalizeNickname } from "./search";
+import { rebuildSearchIndex, refreshProfileSnapshots, releaseNickname, reserveNickname, nicknameKey, validateFullName, normalizeNickname } from "./search";
 import type { ProfileRecord } from "./types";
 
 type QueueEntry = {
@@ -78,7 +78,7 @@ export async function completePendingSignup(uid: string): Promise<ProfileRecord 
   if (!user.emailVerified) throw new HttpsError("failed-precondition", "EMAIL_NOT_VERIFIED");
   let nickname = typeof entry.nickname === "string" && entry.nickname ? entry.nickname : "";
   if (!nickname) throw new HttpsError("failed-precondition", "NICKNAME_INVALID");
-  const reservation = await db().ref(`nicknames/${nickname}`).transaction((current) => {
+  const reservation = await db().ref(`nicknames/${nicknameKey(nickname)}`).transaction((current) => {
     if (current === null || current === uid) return uid;
     return undefined;
   });
@@ -90,7 +90,7 @@ export async function completePendingSignup(uid: string): Promise<ProfileRecord 
     const base = (entry.fullName ?? "koino").toLowerCase().replace(/[^a-z]+/g, ".").replace(/^\.+|\.+$/g, "").slice(0, 16) || "koino";
     for (const candidate of [base, `${base}2`, `${base}3`, `${base}4`]) {
       if (candidate.length < 3) continue;
-      const result = await db().ref(`nicknames/${candidate}`).transaction((current) => current === null || current === uid ? uid : undefined);
+      const result = await db().ref(`nicknames/${nicknameKey(candidate)}`).transaction((current) => current === null || current === uid ? uid : undefined);
       if (result.committed) { nickname = candidate; break; }
     }
   }
