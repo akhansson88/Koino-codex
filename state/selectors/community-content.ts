@@ -1,4 +1,5 @@
 import { normalizePostKind } from "@/state/product";
+import { isUidBlocked } from "@/state/social-blocklist";
 import type { BibleVerse, CheckIn, EntryKind, FeedItem, Id, Post, PrayerReaction } from "@/state/types";
 
 type CommunityPostItem = Extract<FeedItem, { type: "post" }>;
@@ -125,12 +126,14 @@ export function selectCommunityContent({ checkIns, groupId, posts }: CommunityCo
   const uniqueItems = new Map<string, FeedItem>();
 
   checkIns.forEach((checkIn) => {
+    if (isUidBlocked(checkIn.userId)) return;
     if (!isRenderableCheckIn(checkIn, groupId)) return;
     const item = checkInFeedItem(checkIn);
     uniqueItems.set(communityContentKey(item), item);
   });
 
   posts.forEach((post) => {
+    if (isUidBlocked(post.userId)) return;
     if (!isRenderablePost(post, groupId)) return;
     const item = postFeedItem(post);
     uniqueItems.set(communityContentKey(item), item);

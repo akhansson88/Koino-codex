@@ -4,8 +4,12 @@ import type { AudioClip, BibleHighlightColor, CheckIn, BibleVerse, BiblePlanDay,
 
 export type Profile = User & {
   email?: string | null;
+  nickname?: string;
   currentGroupId?: Id | null;
   theme?: string;
+  discoverable?: { name?: boolean; nickname?: boolean; email?: boolean };
+  messagePolicy?: "community" | "friends";
+  updatedAt?: string;
 };
 
 export type CreatePostKind = PostKind;
@@ -31,7 +35,7 @@ export type CommunitySubmissionRequest = {
 
 export type Action =
   | { type: "signIn"; email: string; password: string }
-  | { type: "signUp"; email: string; password: string; name: string; language?: string }
+  | { type: "signUp"; email: string; password: string; name: string; nickname: string; language?: string }
   | { type: "signOut"; expectedUserId?: Id }
   | { type: "accountDeleted" }
   | { type: "requestPasswordReset"; email: string; language?: string }

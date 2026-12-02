@@ -9,4 +9,5 @@ export { koinoSendPasswordReset } from "./account-email";
 export { koinoSendEmailVerification } from "./account-verification-email";
 export { koinoDeleteAccount, koinoAccountDeletionSweep, koinoDeletionRetentionPurge } from "./account-deletion";
 export { koinoSignupGuard } from "./signup-guard";
+export * from "./social";
 export { koinoSignupVerificationSweep } from "./signup-guard/verification";

@@ -77,6 +77,21 @@ export const DELETION_MANIFEST: Record<string, DeletionRule> = {
   accountDeletionJobs: { kind: "retained", reason: "deletion" },
   accountDeletionLedger: { kind: "retained", reason: "deletion" },
   pendingExpoPushReceipts: { kind: "recipient", collection: "pendingExpoPushReceipts", field: "recipientUserId" },
+  signupGuard: { kind: "retained", reason: "moderation" },
+  nicknames: { kind: "retained", reason: "moderation" },
+  userSearchIndex: { kind: "user", path: "userSearchIndex/{uid}" },
+  searchTokens: { kind: "retained", reason: "moderation" },
+  friendships: { kind: "retained", reason: "moderation" },
+  userFriends: { kind: "user", path: "userFriends/{uid}" },
+  blocks: { kind: "user", path: "blocks/{uid}" },
+  friendRemovals: { kind: "retained", reason: "moderation" },
+  dmThreads: { kind: "retained", reason: "moderation" },
+  dmMessages: { kind: "retained", reason: "moderation" },
+  userDmThreads: { kind: "user", path: "userDmThreads/{uid}" },
+  dmReads: { kind: "retained", reason: "moderation" },
+  dmClientReceipts: { kind: "retained", reason: "moderation" },
+  reports: { kind: "retained", reason: "moderation" },
+  rateLimits: { kind: "user", path: "rateLimits/{uid}" },
 };
 
 export const USER_COLLECTIONS = Object.entries(DELETION_MANIFEST)

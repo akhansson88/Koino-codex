@@ -4,6 +4,7 @@ import { logger } from "firebase-functions";
 import { onSchedule } from "firebase-functions/v2/scheduler";
 
 import { adminApp } from "../firebase-admin";
+import { completePendingSignup } from "../social/signup";
 import { deleteUnverifiedSignup, reportCleanupCounts, sweepExpired } from "./store";
 
 const db = () => getDatabase(adminApp);
@@ -49,6 +50,9 @@ export const koinoSignupVerificationSweep = onSchedule(
         try {
           const user = await auth().getUser(entry.uid);
           if (user.emailVerified) {
+            await completePendingSignup(entry.uid).catch((error) => {
+              logger.error("signup_guard_complete_failed", { code: safeErrorCode(error) });
+            });
             await db().ref(`signupGuard/verificationQueue/${entry.uid}`).remove();
             counts.verified += 1;
             continue;

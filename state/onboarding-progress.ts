@@ -1,7 +1,8 @@
 import * as FirebaseAuth from "@firebase/auth";
 
 import storage from "@/state/encryption/local-storage";
-import { sendVerificationEmail } from "@/state/send-verification-email";
+import { social } from "@/state/social";
+import { setSignupDraft, setSignupPending } from "@/state/signup-draft";
 import { auth } from "@/state/store/firebase";
 
 export type OnboardingChoice = "private" | "join" | "joinApproved" | "create";
@@ -63,29 +64,43 @@ export function writeOnboardingProgress(uid: string, progress: OnboardingProgres
   });
 }
 
-export async function registerForOnboarding(email: string, password: string, name: string, language?: string): Promise<void> {
-  if (auth.currentUser) throw new Error("Sign out before creating an account.");
-
+export async function registerForOnboarding(email: string, password: string, name: string, nickname: string, language?: string): Promise<void> {
   const trimmedEmail = email.trim();
-  // Firebase awaits this hook before persisting the new user and notifying the encryption boundary.
-  const unsubscribe = FirebaseAuth.beforeAuthStateChanged(auth, async (user) => {
-    if (!user) return;
-    if (auth.currentUser || user.email?.toLowerCase() !== trimmedEmail.toLowerCase()) {
-      throw new Error("The account changed during registration.");
+  const existing = auth.currentUser;
+  if (existing && (existing.email?.toLowerCase() !== trimmedEmail.toLowerCase() || existing.emailVerified)) {
+    throw new Error("Sign out before creating an account.");
+  }
+
+  if (!existing) {
+    // Firebase awaits this hook before persisting the new user and notifying the encryption boundary.
+    const unsubscribe = FirebaseAuth.beforeAuthStateChanged(auth, async (user) => {
+      if (!user) return;
+      if (auth.currentUser || user.email?.toLowerCase() !== trimmedEmail.toLowerCase()) {
+        throw new Error("The account changed during registration.");
+      }
+      const key = progressKey(user.uid);
+      const progress: JourneyProgress = { phase: "journey", signupName: name.trim() };
+      interruptedRegistrations.set(key, progress);
+      await writeOnboardingProgress(user.uid, progress);
+      interruptedRegistrations.delete(key);
+    });
+    try {
+      await FirebaseAuth.createUserWithEmailAndPassword(auth, trimmedEmail, password);
+    } finally {
+      unsubscribe();
     }
-    const key = progressKey(user.uid);
-    const progress: JourneyProgress = { phase: "journey", signupName: name.trim() };
-    interruptedRegistrations.set(key, progress);
-    await writeOnboardingProgress(user.uid, progress);
-    interruptedRegistrations.delete(key);
-  });
+  }
+
+  // The server reserves the handle and sends the branded verification email.
+  // Until the address is verified no KOINO profile exists.
+  const draft = { fullName: name.trim(), nickname: nickname.trim().toLowerCase(), ...(language ? { language } : {}) };
+  setSignupDraft(draft);
+  const request = social.beginSignup(draft);
+  setSignupPending(request);
   try {
-    await FirebaseAuth.createUserWithEmailAndPassword(auth, trimmedEmail, password);
-    // A failed verification email must never fail the signup itself; the app
-    // shows a resend banner for as long as the address is unverified.
-    await sendVerificationEmail(language).catch(() => undefined);
+    await request;
   } finally {
-    unsubscribe();
+    setSignupPending(undefined);
   }
 }
 

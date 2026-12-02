@@ -125,6 +125,27 @@ export default function NotificationSettingsScreen() {
             title={t("notifications.preferences.eventReminders")}
             subtitle={t("notifications.preferences.eventRemindersBody")}
           />
+          <View style={{ backgroundColor: colors.line, height: 1 }} />
+          <PreferenceRow
+            disabled={pushDisabled}
+            preferenceKey="dm"
+            title={t("notifications.preferences.dm")}
+            subtitle={t("notifications.preferences.dmBody")}
+          />
+          <View style={{ backgroundColor: colors.line, height: 1 }} />
+          <PreferenceRow
+            disabled={pushDisabled}
+            preferenceKey="messagePreview"
+            title={t("notifications.preferences.messagePreview")}
+            subtitle={t("notifications.preferences.messagePreviewBody")}
+          />
+          <View style={{ backgroundColor: colors.line, height: 1 }} />
+          <PreferenceRow
+            disabled={pushDisabled}
+            preferenceKey="friendRequests"
+            title={t("notifications.preferences.friendRequests")}
+            subtitle={t("notifications.preferences.friendRequestsBody")}
+          />
         </Card>
         <BodyText muted>{t("notifications.preferences.inboxNote")}</BodyText>
       </View>

@@ -10,6 +10,7 @@ process.env.FIREBASE_DATABASE_EMULATOR_HOST = "127.0.0.1:9001";
 const requireFromFunctions = createRequire(new URL("../functions/package.json", import.meta.url));
 const { initializeApp: initializeAdminApp, deleteApp: deleteAdminApp } = requireFromFunctions("firebase-admin/app");
 const { getDatabase: getAdminDatabase } = requireFromFunctions("firebase-admin/database");
+const { getAuth: getAdminAuth } = requireFromFunctions("firebase-admin/auth");
 const admin = initializeAdminApp({ projectId, databaseURL: `https://${namespace}.firebaseio.com` }, "query-fixtures");
 const apps = [];
 
@@ -26,6 +27,10 @@ async function client(label, existingAccount) {
   const credential = existingAccount
     ? await signInWithEmailAndPassword(auth, email, password)
     : await createUserWithEmailAndPassword(auth, email, password);
+  // Social writes require a verified address; the auth emulator starts false.
+  await getAdminAuth(admin).updateUser(credential.user.uid, { emailVerified: true });
+  await credential.user.reload();
+  await credential.user.getIdToken(true);
   return { auth, database, uid: credential.user.uid, email, password };
 }
 

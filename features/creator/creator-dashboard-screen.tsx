@@ -8,8 +8,11 @@ import {
   deleteCreatorUser,
   downloadWaitlistCsv,
   loadCreatorDashboard,
+  loadCreatorReports,
+  resolveCreatorReport,
   setCreatorUserRole,
   type CreatorDashboard,
+  type CreatorReport,
   type CreatorUser,
   type CreatorRole,
 } from "@/state/creator";
@@ -82,6 +85,7 @@ export function CreatorDashboardScreen() {
   const { currentUserId } = useKoinoFields(["currentUserId"] as const);
   const [screen, setScreen] = useState<ScreenState>("loading");
   const [dashboard, setDashboard] = useState<CreatorDashboard>();
+  const [reports, setReports] = useState<CreatorReport[]>([]);
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState<CreatorUser>();
   const [busy, setBusy] = useState<string>();
@@ -96,6 +100,7 @@ export function CreatorDashboardScreen() {
       .then((result) => {
         setDashboard(result);
         setScreen("ready");
+        void loadCreatorReports("open").then(setReports).catch(() => setReports([]));
       })
       .catch((error) => {
         setScreen(creatorErrorCode(error) === "CREATORS_ONLY" ? "restricted" : "error");
@@ -187,6 +192,19 @@ export function CreatorDashboardScreen() {
       .catch((error) => {
         if ((error as Error)?.message !== "CANCELLED") setFailure(t("creator.waitlist.saveFailed"));
       })
+      .finally(() => setBusy(undefined));
+  }
+
+  function resolveReport(report: CreatorReport, action: "resolve" | "delete_content") {
+    setBusy(`report:${report.id}`);
+    setFailure(undefined);
+    setNotice(undefined);
+    void resolveCreatorReport(report.id, action)
+      .then(() => {
+        setReports((current) => current.filter((item) => item.id !== report.id));
+        setNotice(t("creator.reports.resolve"));
+      })
+      .catch(() => setFailure(t("creator.reports.failed")))
       .finally(() => setBusy(undefined));
   }
 
@@ -318,6 +336,45 @@ export function CreatorDashboardScreen() {
             ) : (
               <Text style={[typography.body, { color: colors.muted }]}>{t("creator.waitlist.unavailable")}</Text>
             )}
+          </View>
+
+          <Separator />
+
+          <View style={{ gap: 10 }}>
+            <View style={{ alignItems: "baseline", flexDirection: "row", gap: 8, justifyContent: "space-between" }}>
+              <Text style={[typography.heading, { color: colors.ink }]}>{t("creator.reports.title")}</Text>
+              <Text style={[typography.caption, { color: colors.muted }]}>{reports.length}</Text>
+            </View>
+            {reports.length === 0 ? <BodyText muted>{t("creator.reports.empty")}</BodyText> : null}
+            {reports.map((report) => (
+              <Card key={report.id} style={{ gap: 8 }}>
+                <View style={{ alignItems: "center", flexDirection: "row", gap: 8 }}>
+                  <Feather name="flag" size={15} color={colors.danger} />
+                  <Text style={[typography.cardTitle, { color: colors.ink, flex: 1 }]}>{report.reason}</Text>
+                  <Text style={[typography.caption, { color: colors.muted }]}>{dateLabel(report.createdAt)}</Text>
+                </View>
+                <Text style={[typography.caption, { color: colors.muted }]}>
+                  {t("creator.reports.reportedBy")}: {report.reporterId}
+                </Text>
+                <Text style={[typography.caption, { color: colors.muted }]}>
+                  {t("creator.reports.reportedUser")}: {report.targetUserId}
+                </Text>
+                {report.messageSnapshot?.text ? (
+                  <Text style={[typography.body, { color: colors.ink }]}>{report.messageSnapshot.text}</Text>
+                ) : null}
+                {report.note ? <BodyText muted>{report.note}</BodyText> : null}
+                <View style={{ flexDirection: "row", gap: 8 }}>
+                  <SecondaryButton disabled={busy === `report:${report.id}`} icon="check" onPress={() => resolveReport(report, "resolve")} style={{ flex: 1 }}>
+                    {t("creator.reports.resolve")}
+                  </SecondaryButton>
+                  {report.messageId ? (
+                    <SecondaryButton disabled={busy === `report:${report.id}`} icon="trash-2" tone="danger" onPress={() => resolveReport(report, "delete_content")} style={{ flex: 1 }}>
+                      {t("creator.reports.deleteContent")}
+                    </SecondaryButton>
+                  ) : null}
+                </View>
+              </Card>
+            ))}
           </View>
 
           <Separator />

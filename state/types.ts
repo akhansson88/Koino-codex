@@ -451,6 +451,9 @@ export type NotificationPreferences = {
   followedDiscussions: boolean;
   prayerActivity: boolean;
   eventReminders: boolean;
+  dm: boolean;
+  friendRequests: boolean;
+  messagePreview: boolean;
 };
 
 export type PrayerReaction = {

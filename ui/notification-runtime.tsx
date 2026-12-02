@@ -38,6 +38,9 @@ type NotificationData = {
   prayerNotificationId?: unknown;
   koinoFast?: unknown;
   fastId?: unknown;
+  type?: unknown;
+  threadId?: unknown;
+  uid?: unknown;
 };
 
 function validTargetType(value: unknown): value is "post" | "check_in" {
@@ -104,6 +107,11 @@ export function NotificationRuntime() {
           await Notifications.setNotificationChannelAsync("event-reminders", {
             name: t("notifications.channel.eventReminders"),
             importance: Notifications.AndroidImportance.HIGH,
+          });
+          await Notifications.setNotificationChannelAsync("messages", {
+            name: t("notifications.channel.messages"),
+            importance: Notifications.AndroidImportance.HIGH,
+            vibrationPattern: [0, 200, 120, 200],
           });
           await Notifications.setNotificationChannelAsync("fasting-complete", {
             name: t("notifications.channel.fasting"),
@@ -185,7 +193,11 @@ export function NotificationRuntime() {
               ? () => dispatch({ type: "markPrayerNotificationRead", id: data.prayerNotificationId as string })
               : undefined;
       const navigate = () => {
-        if (typeof data.eventId === "string" && data.eventId) {
+        if (data.type === "dm" && typeof data.threadId === "string") {
+          router.push(`/dm/${data.threadId}` as never);
+        } else if ((data.type === "friend_request" || data.type === "friend_accepted") && typeof data.uid === "string") {
+          router.push(`/person/${data.uid}` as never);
+        } else if (typeof data.eventId === "string" && data.eventId) {
           router.push({ pathname: "/event-details", params: { eventId: data.eventId } } as never);
         } else if (validTargetType(data.targetType) && typeof data.targetId === "string") {
           router.push({

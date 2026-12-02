@@ -15,6 +15,10 @@ export type PushCopy = {
   inHour: string;
   inHours: string;
   inMinutes: string;
+  newMessageFrom: string;
+  dmPreview: string;
+  friendRequest: string;
+  friendAccepted: string;
 };
 
 export const pushCopy: Record<ServiceLanguage, PushCopy> = {
@@ -32,6 +36,10 @@ export const pushCopy: Record<ServiceLanguage, PushCopy> = {
     inHour: "In {count} hour",
     inHours: "In {count} hours",
     inMinutes: "In {count} minutes",
+    newMessageFrom: "New message from {name}",
+    dmPreview: "{name}: {text}",
+    friendRequest: "{name} sent you a friend request",
+    friendAccepted: "{name} accepted your friend request",
   },
   sv: {
     someone: "Någon",
@@ -47,6 +55,10 @@ export const pushCopy: Record<ServiceLanguage, PushCopy> = {
     inHour: "Om {count} timme",
     inHours: "Om {count} timmar",
     inMinutes: "Om {count} minuter",
+    newMessageFrom: "Nytt meddelande från {name}",
+    dmPreview: "{name}: {text}",
+    friendRequest: "{name} skickade en vänförfrågan till dig",
+    friendAccepted: "{name} accepterade din vänförfrågan",
   },
   de: {
     someone: "Jemand",
@@ -62,6 +74,10 @@ export const pushCopy: Record<ServiceLanguage, PushCopy> = {
     inHour: "In {count} Stunde",
     inHours: "In {count} Stunden",
     inMinutes: "In {count} Minuten",
+    newMessageFrom: "Neue Nachricht von {name}",
+    dmPreview: "{name}: {text}",
+    friendRequest: "{name} hat dir eine Freundschaftsanfrage geschickt",
+    friendAccepted: "{name} hat deine Freundschaftsanfrage angenommen",
   },
   es: {
     someone: "Alguien",
@@ -77,6 +93,10 @@ export const pushCopy: Record<ServiceLanguage, PushCopy> = {
     inHour: "En {count} hora",
     inHours: "En {count} horas",
     inMinutes: "En {count} minutos",
+    newMessageFrom: "Nuevo mensaje de {name}",
+    dmPreview: "{name}: {text}",
+    friendRequest: "{name} te envió una solicitud de amistad",
+    friendAccepted: "{name} aceptó tu solicitud de amistad",
   },
   fr: {
     someone: "Quelqu'un",
@@ -92,6 +112,10 @@ export const pushCopy: Record<ServiceLanguage, PushCopy> = {
     inHour: "Dans {count} heure",
     inHours: "Dans {count} heures",
     inMinutes: "Dans {count} minutes",
+    newMessageFrom: "Nouveau message de {name}",
+    dmPreview: "{name} : {text}",
+    friendRequest: "{name} vous a envoyé une demande d'ami",
+    friendAccepted: "{name} a accepté votre demande d'ami",
   },
   fi: {
     someone: "Joku",
@@ -107,6 +131,10 @@ export const pushCopy: Record<ServiceLanguage, PushCopy> = {
     inHour: "{count} tunnin kuluttua",
     inHours: "{count} tunnin kuluttua",
     inMinutes: "{count} minuutissa",
+    newMessageFrom: "Uusi viesti numerolta {name}",
+    dmPreview: "{name}: {text}",
+    friendRequest: "{name} lähetti sinulle kaveripyynnön",
+    friendAccepted: "{name} hyväksyi kaveripyyntösi",
   },
   nb: {
     someone: "Noen",
@@ -122,6 +150,10 @@ export const pushCopy: Record<ServiceLanguage, PushCopy> = {
     inHour: "Om {count} time",
     inHours: "Om {count} timer",
     inMinutes: "Om {count} minutter",
+    newMessageFrom: "Ny melding fra {name}",
+    dmPreview: "{name}: {text}",
+    friendRequest: "{name} sendte deg en venneforespørsel",
+    friendAccepted: "{name} godtok venneforespørselen din",
   },
   da: {
     someone: "Nogen",
@@ -137,6 +169,10 @@ export const pushCopy: Record<ServiceLanguage, PushCopy> = {
     inHour: "Om {count} time",
     inHours: "Om {count} timer",
     inMinutes: "Om {count} minutter",
+    newMessageFrom: "Ny besked fra {name}",
+    dmPreview: "{name}: {text}",
+    friendRequest: "{name} har sendt dig en venneanmodning",
+    friendAccepted: "{name} accepterede din venneanmodning",
   },
   is: {
     someone: "Einhver",
@@ -152,6 +188,10 @@ export const pushCopy: Record<ServiceLanguage, PushCopy> = {
     inHour: "Eftir {count} klukkustund",
     inHours: "Eftir {count} klukkustundir",
     inMinutes: "Eftir {count} mínútur",
+    newMessageFrom: "Ný skilaboð frá {name}",
+    dmPreview: "{name}: {text}",
+    friendRequest: "{name} sendi þér vinabeiðni",
+    friendAccepted: "{name} samþykkti vinabeiðni þína",
   },
   pt: {
     someone: "Alguém",
@@ -167,9 +207,13 @@ export const pushCopy: Record<ServiceLanguage, PushCopy> = {
     inHour: "Em {count} hora",
     inHours: "Em {count} horas",
     inMinutes: "Em {count} minutos",
+    newMessageFrom: "Nova mensagem de {name}",
+    dmPreview: "{name}: {text}",
+    friendRequest: "{name} enviou a você um pedido de amizade",
+    friendAccepted: "{name} aceitou seu pedido de amizade",
   },
   ms: {
-    someone: "seseorang",
+    someone: "Seseorang",
     newVoicePrayer: "Doa suara baru",
     voicePrayerShared: "{name} berkongsi doa suara.",
     someoneVoicePrayer: "Seseorang berkongsi doa suara.",
@@ -182,6 +226,10 @@ export const pushCopy: Record<ServiceLanguage, PushCopy> = {
     inHour: "Dalam {count} jam",
     inHours: "Dalam {count} jam",
     inMinutes: "Dalam {count} minit",
+    newMessageFrom: "Mesej baharu daripada {name}",
+    dmPreview: "{name}: {text}",
+    friendRequest: "{name} menghantar permintaan rakan kepada anda",
+    friendAccepted: "{name} menerima permintaan rakan anda",
   },
   ar: {
     someone: "شخص ما",
@@ -197,6 +245,10 @@ export const pushCopy: Record<ServiceLanguage, PushCopy> = {
     inHour: "خلال {count} ساعة",
     inHours: "خلال {count} ساعة",
     inMinutes: "خلال {count} دقيقة",
+    newMessageFrom: "رسالة جديدة من {name}",
+    dmPreview: "{name}: {text}",
+    friendRequest: "{name} أرسل لك طلب صداقة",
+    friendAccepted: "{name} قبلت طلب الصداقة الخاص بك",
   },
   ja: {
     someone: "誰か",
@@ -212,6 +264,10 @@ export const pushCopy: Record<ServiceLanguage, PushCopy> = {
     inHour: "{count} 時間以内",
     inHours: "{count} 時間以内",
     inMinutes: "{count}分以内",
+    newMessageFrom: "{name} からの新しいメッセージ",
+    dmPreview: "{name}: {text}",
+    friendRequest: "{name} さんが友達リクエストを送信しました",
+    friendAccepted: "{name} さんが友達リクエストを承認しました",
   },
   it: {
     someone: "Qualcuno",
@@ -227,6 +283,10 @@ export const pushCopy: Record<ServiceLanguage, PushCopy> = {
     inHour: "Tra {count} ora",
     inHours: "Tra {count} ore",
     inMinutes: "Tra {count} minuti",
+    newMessageFrom: "Nuovo messaggio da {name}",
+    dmPreview: "{name}: {text}",
+    friendRequest: "{name} ti ha inviato una richiesta di amicizia",
+    friendAccepted: "{name} ha accettato la tua richiesta di amicizia",
   },
   pl: {
     someone: "Ktoś",
@@ -235,12 +295,16 @@ export const pushCopy: Record<ServiceLanguage, PushCopy> = {
     someoneVoicePrayer: "Ktoś udostępnił modlitwę głosową.",
     newActivity: "Nowa aktywność w KOINO.",
     prayedForYou: "{name} modlił się za ciebie",
-    prayedForRequest: "{name} modlił się o Twoją prośbę modlitewną",
+    prayedForRequest: "{name} modlił się w intencji Twojej prośby modlitewnej",
     someonePrayedForYou: "Ktoś się za ciebie modlił",
     someonePrayedForRequest: "Ktoś modlił się o Twoją prośbę modlitewną",
     tomorrow: "Jutro",
     inHour: "Za {count} godz",
     inHours: "Za {count} godzin",
     inMinutes: "Za {count} minut",
+    newMessageFrom: "Nowa wiadomość od {name}",
+    dmPreview: "{name}: {text}",
+    friendRequest: "{name} wysłał Ci zaproszenie do znajomych",
+    friendAccepted: "{name} zaakceptował Twoje zaproszenie do grona znajomych",
   },
 };

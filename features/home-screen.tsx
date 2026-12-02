@@ -18,6 +18,7 @@ import { fastModeConfig } from "@/state/fasting-modes";
 import { formatFastDate } from "@/features/fasting/format";
 import { normalizeEntryKind } from "@/state/product";
 import { useKoinoActions, useKoinoFields } from "@/state/koino-store";
+import { useSocial } from "@/state/social-store";
 import { id, localDayKey } from "@/state/store/helpers";
 import {
   selectCommunityContent,
@@ -91,6 +92,7 @@ function HomeRhythm({ state, group, activeGroupId }: {
   activeGroupId: string | undefined;
 }) {
   const { dispatch } = useKoinoActions();
+  const { blocks } = useSocial();
   const { t, language } = useAppTranslation();
   useTheme();
   const params = useLocalSearchParams<{ checkIn?: string }>();
@@ -158,7 +160,7 @@ function HomeRhythm({ state, group, activeGroupId }: {
       groupId: visibleGroupId,
       posts: state.posts,
     });
-  }, [state.checkIns, visibleGroupId, state.posts]);
+  }, [state.checkIns, visibleGroupId, state.posts, blocks]);
   const latestCommunityItem = useMemo(
     () => selectLatestHomeCommunityItem(communityContent, state.currentUserId),
     [communityContent, state.currentUserId],

@@ -4,6 +4,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { markStartupMilestone } from "@/features/startup-performance";
 import { useKoinoActions } from "@/state/koino-store";
+import { SocialError } from "@/state/social";
 import { Card, PrimaryButton, SecondaryButton } from "@/ui/app-components";
 import { useAppTranslation } from "@/ui/app-language";
 import { AmbientBackground } from "@/ui/ambient-background";
@@ -107,20 +108,24 @@ function AccountForm({ mode, onBack }: { mode: AuthMode; onBack: () => void }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [name, setName] = useState("");
+  const [nickname, setNickname] = useState("");
+  const [suggestions, setSuggestions] = useState<string[]>([]);
   const [error, setError] = useState<TranslationKey>();
   const [resetEmail, setResetEmail] = useState("");
   const [pending, setPending] = useState<"auth" | "reset">();
   const running = useRef(false);
   const signingUp = mode === "signUp";
+  const nicknameValid = /^[a-z][a-z0-9._]*[a-z0-9]$/.test(nickname.trim().toLowerCase()) && nickname.trim().length >= 3 && nickname.trim().length <= 20 && !nickname.includes("..");
   const canSubmit = email.trim().includes("@")
     && (signingUp ? password.length >= 10 : password.length > 0)
-    && (!signingUp || name.trim().length > 1);
+    && (!signingUp || (name.trim().length > 1 && name.trim().split(/\s+/).length >= 2 && nicknameValid));
   const submitLabel = signingUp ? "onboarding.account.signUp" : "onboarding.account.signIn";
 
   async function submit(resetting = false) {
     if (running.current || (!resetting && !canSubmit)) return;
     setError(undefined);
     setResetEmail("");
+    setSuggestions([]);
     const address = email.trim();
     if (resetting && !address.includes("@")) {
       setError("onboarding.account.resetEmail");
@@ -134,17 +139,27 @@ function AccountForm({ mode, onBack }: { mode: AuthMode; onBack: () => void }) {
         await dispatch({ type: "requestPasswordReset", email: address, language });
         setResetEmail(address);
       } else {
-        await dispatch(signingUp ? { type: "signUp", email: address, password, name, language } : { type: "signIn", email: address, password });
+        await dispatch(signingUp
+          ? { type: "signUp", email: address, password, name, nickname: nickname.trim().toLowerCase(), language }
+          : { type: "signIn", email: address, password });
       }
     } catch (problem) {
-      setError(accountError(problem, resetting));
+      if (problem instanceof SocialError && problem.code === "NICKNAME_TAKEN") {
+        setError("signup.nicknameTaken");
+        setSuggestions(problem.suggestions);
+      } else if (problem instanceof SocialError && problem.code === "NICKNAME_INVALID") {
+        setError("friends.privacy.handleInvalid");
+      } else {
+        setError(accountError(problem, resetting));
+      }
     } finally {
       running.current = false;
       setPending(undefined);
     }
   }
 
-  const nameLabel = t("onboarding.account.name");
+  const nameLabel = t("signup.fullName");
+  const nicknameLabel = t("signup.nickname");
   const emailLabel = t("onboarding.account.email");
   const passwordLabel = t("onboarding.account.password");
 
@@ -160,10 +175,31 @@ function AccountForm({ mode, onBack }: { mode: AuthMode; onBack: () => void }) {
       </View>
       <Card>
         {signingUp ? (
-          <View style={{ gap: 6 }}>
-            <FieldLabel>{nameLabel}</FieldLabel>
-            <Field accessibilityLabel={nameLabel} autoCapitalize="words" autoComplete="name" editable={!pending} value={name} onChangeText={setName} />
-          </View>
+          <>
+            <View style={{ gap: 6 }}>
+              <FieldLabel>{nameLabel}</FieldLabel>
+              <Field accessibilityLabel={nameLabel} autoCapitalize="words" autoComplete="name" editable={!pending} value={name} onChangeText={setName} />
+              <Text style={[typography.caption, { color: colors.muted }]}>{t("signup.fullNameHint")}</Text>
+            </View>
+            <View style={{ gap: 6 }}>
+              <FieldLabel>{nicknameLabel}</FieldLabel>
+              <View style={{ alignItems: "center", flexDirection: "row", gap: 4 }}>
+                <Text style={[typography.body, { color: colors.muted }]}>@</Text>
+                <View style={{ flex: 1 }}>
+                  <Field
+                    accessibilityLabel={nicknameLabel}
+                    autoCapitalize="none"
+                    autoCorrect={false}
+                    editable={!pending}
+                    value={nickname}
+                    onChangeText={(value) => setNickname(value.toLowerCase().replace(/[^a-z0-9._]/g, ""))}
+                    placeholder={t("signup.nicknamePlaceholder")}
+                  />
+                </View>
+              </View>
+              <Text style={[typography.caption, { color: colors.muted }]}>{t("signup.nicknameHint")}</Text>
+            </View>
+          </>
         ) : null}
         <View style={{ gap: 6 }}>
           <FieldLabel>{emailLabel}</FieldLabel>
@@ -189,6 +225,20 @@ function AccountForm({ mode, onBack }: { mode: AuthMode; onBack: () => void }) {
         </View>
         {error ? (
           <Text accessibilityRole="alert" accessibilityLiveRegion="polite" style={[typography.body, { color: colors.danger }]}>{t(error)}</Text>
+        ) : null}
+        {suggestions.length ? (
+          <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
+            {suggestions.map((suggestion) => (
+              <Pressable
+                accessibilityRole="button"
+                key={suggestion}
+                onPress={() => { setNickname(suggestion); setSuggestions([]); setError(undefined); }}
+                style={{ borderColor: shadcn.border, borderRadius: radius.md, borderWidth: 1, minHeight: 40, paddingHorizontal: 12, justifyContent: "center" }}
+              >
+                <Text style={[typography.label, { color: colors.ink }]}>@{suggestion}</Text>
+              </Pressable>
+            ))}
+          </View>
         ) : null}
         {resetEmail ? (
           <Text accessibilityRole="alert" accessibilityLiveRegion="polite" style={[typography.body, { color: colors.ink }]}>

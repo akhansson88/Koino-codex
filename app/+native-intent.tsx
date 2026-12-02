@@ -8,6 +8,14 @@ import { parseJoinPayload } from "@/state/join-qr";
  */
 export function redirectSystemPath({ path }: { path: string; initial: boolean }) {
   try {
+    const url = new URL(path);
+    if ((url.protocol === "koino:" || url.protocol === "koino-dev:") && ["dm", "person", "messages"].includes(url.hostname)) {
+      return `/${url.hostname}${url.pathname}${url.search}`;
+    }
+  } catch {
+    // A normal in-app path is not an absolute URL.
+  }
+  try {
     const code = parseJoinPayload(path);
     return code ? `/join?code=${encodeURIComponent(code)}` : path;
   } catch {

@@ -9,7 +9,7 @@ const EXPO_SEND_URL = "https://exp.host/--/api/v2/push/send";
 const EXPO_RECEIPTS_URL = "https://exp.host/--/api/v2/push/getReceipts";
 const EXPO_BATCH_SIZE = 100;
 
-export type PushCategory = "ownContent" | "mentions" | "followedDiscussions" | "prayerActivity" | "eventReminders";
+export type PushCategory = "ownContent" | "mentions" | "followedDiscussions" | "prayerActivity" | "eventReminders" | "dm" | "friendRequests";
 
 export type ExpoPushMessage = {
   title: string;
@@ -17,7 +17,7 @@ export type ExpoPushMessage = {
   sound: "default";
   badge?: number;
   priority: "default" | "high";
-  channelId: "comments" | "mentions" | "prayer-activity" | "event-reminders";
+  channelId: "comments" | "mentions" | "prayer-activity" | "event-reminders" | "messages";
   data: Record<string, string | boolean>;
 };
 
@@ -57,6 +57,9 @@ type NotificationPreferences = {
   followedDiscussions?: boolean;
   prayerActivity?: boolean;
   eventReminders?: boolean;
+  dm?: boolean;
+  friendRequests?: boolean;
+  messagePreview?: boolean;
 };
 
 function tokenHash(token: string) {

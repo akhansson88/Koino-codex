@@ -1,6 +1,6 @@
 import type { EntryKind, FeedItem, HeartMood, JournalEntry, JournalEntryType, PostKind } from "@/state/types";
 
-export const tabs = ["Bible", "Today", "Me", "Community"] as const;
+export const tabs = ["Bible", "Today", "Messages", "Community", "Me"] as const;
 
 export const roomTabs = [
   { value: "recent", label: "Recent" },

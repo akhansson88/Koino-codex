@@ -19,6 +19,7 @@ import { Platform } from "react-native";
 import { useEffect, useState } from "react";
 
 import { KoinoProvider, useKoinoFields } from "@/state/koino-store";
+import { SocialProvider } from "@/state/social-store";
 import { auth } from "@/state/store/firebase";
 import { takePendingJoinCode } from "@/state/pending-join";
 import { BibleDatabaseProvider } from "@/features/bible-database-provider";
@@ -44,11 +45,13 @@ export default function RootLayout() {  useFonts({
   return (
     <GestureHandlerRootView style={{ flex: 1 }}><ThemeProvider><AppLanguageProvider>
       <EncryptionBoundary><KoinoProvider>
+        <SocialProvider>
         <BibleDatabaseProvider>
           <BibleAudioProvider>
             <AudioPlaybackProvider><RootNavigator /></AudioPlaybackProvider>
           </BibleAudioProvider>
         </BibleDatabaseProvider>
+        </SocialProvider>
       </KoinoProvider></EncryptionBoundary>
     </AppLanguageProvider></ThemeProvider></GestureHandlerRootView>
   );
@@ -128,6 +131,9 @@ function RootNavigator() {
           <Stack.Screen name="notifications" options={{ headerShown: false }} />
           <Stack.Screen name="notification-settings" options={{ headerShown: false }} />
           <Stack.Screen name="members" options={{ headerShown: false }} />
+          <Stack.Screen name="friends-settings" options={{ headerShown: true }} />
+          <Stack.Screen name="dm/[threadId]" options={{ headerShown: true }} />
+          <Stack.Screen name="person/[uid]" options={{ headerShown: true }} />
           <Stack.Screen name="me/history" options={{ headerShown: false }} />
           <Stack.Screen name="me/[id]" options={{ headerShown: false }} />
           <Stack.Screen name="(tabs)" options={{ gestureEnabled: false, headerShown: false }} />

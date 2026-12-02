@@ -7,6 +7,7 @@ import { HttpsError } from "firebase-functions/v2/https";
 import { logger } from "firebase-functions";
 import { adminApp, firestore } from "../firebase-admin";
 import { emulatorTestConfiguration } from "../emulator-safety";
+import { releaseNickname, removeSearchIndex } from "../social/search";
 import { GROUP_AUTHORED_COLLECTIONS, USER_COLLECTIONS } from "./manifest";
 
 type Obj = Record<string, any>;
@@ -499,6 +500,78 @@ async function deleteLegacy(uid: string): Promise<number> {
   return writer.commit();
 }
 
+async function deleteSocialData(uid: string): Promise<number> {
+  const removals = new Set<string>();
+  const updates: Record<string, unknown> = {};
+  const add = (path: string) => removals.add(path);
+
+  const profile = await read(`encryptedData/profiles/${uid}`);
+  if (typeof profile?.nickname === "string" && profile.nickname) {
+    await releaseNickname(profile.nickname, uid);
+  }
+  await removeSearchIndex(uid);
+  add(`userSearchIndex/${uid}`);
+  add(`userDmThreads/${uid}`);
+  add(`blocks/${uid}`);
+  add(`rateLimits/${uid}`);
+
+  const friendRows = await read("userFriends");
+  for (const [owner, rows] of Object.entries(friendRows ?? {})) {
+    if (owner === uid) add(`userFriends/${uid}`);
+    else if (isObject(rows) && Object.hasOwn(rows, uid)) add(`userFriends/${owner}/${uid}`);
+  }
+
+  const friendships = await read("friendships");
+  for (const [pair, value] of Object.entries(friendships ?? {})) {
+    if (isObject(value) && isObject(value.members) && value.members[uid]) add(`friendships/${pair}`);
+  }
+
+  const blockRows = await read("blocks");
+  for (const [owner, rows] of Object.entries(blockRows ?? {})) {
+    if (owner === uid) add(`blocks/${uid}`);
+    else if (isObject(rows) && Object.hasOwn(rows, uid)) add(`blocks/${owner}/${uid}`);
+  }
+
+  const removalsByPair = await read("friendRemovals");
+  for (const pair of Object.keys(removalsByPair ?? {})) {
+    if (pair.split("__").includes(uid)) add(`friendRemovals/${pair}`);
+  }
+
+  const threads = await read("dmThreads");
+  for (const [threadId, thread] of Object.entries(threads ?? {})) {
+    if (!isObject(thread) || !isObject(thread.members) || !thread.members[uid]) continue;
+    const messages = await read(`dmMessages/${threadId}`);
+    for (const [messageId, message] of Object.entries(messages ?? {})) {
+      if (!isObject(message) || message.senderId !== uid || message.deletedAt) continue;
+      const now = timestamp();
+      updates[`dmMessages/${threadId}/${messageId}/text`] = null;
+      updates[`dmMessages/${threadId}/${messageId}/meta`] = null;
+      updates[`dmMessages/${threadId}/${messageId}/deletedAt`] = now;
+      updates[`dmMessages/${threadId}/${messageId}/deletedBy`] = uid;
+    }
+    add(`dmThreads/${threadId}/members/${uid}`);
+    add(`dmReads/${threadId}/${uid}`);
+    add(`dmClientReceipts/${threadId}/${uid}`);
+  }
+
+  const threadRows = await read("userDmThreads");
+  for (const [owner, rows] of Object.entries(threadRows ?? {})) {
+    if (owner === uid) continue;
+    if (!isObject(rows)) continue;
+    for (const [threadId, row] of Object.entries(rows)) {
+      if (isObject(row) && row.otherUid === uid) add(`userDmThreads/${owner}/${threadId}`);
+    }
+  }
+
+  for (const path of removals) updates[path] = null;
+  const entries = Object.entries(updates);
+  for (let start = 0; start < entries.length; start += 400) {
+    const chunk = Object.fromEntries(entries.slice(start, start + 400));
+    await db().ref().update(chunk);
+  }
+  return entries.length;
+}
+
 async function deleteProfile(uid: string): Promise<number> {
   const writer = new DeletionWriter();
   for (const root of ROOTS) {
@@ -563,6 +636,7 @@ export async function runAccountDeletion(uid: string): Promise<void> {
     await runStep(uid, "notifications", () => deleteNotifications(uid, targets));
     await runStep(uid, "payments", () => deletePayments(uid));
     await runStep(uid, "legacy", () => deleteLegacy(uid));
+    await runStep(uid, "social", () => deleteSocialData(uid));
     await runStep(uid, "profile", () => deleteProfile(uid));
     await runStep(uid, "auth", () => deleteAuthUser(uid));
     await writeLedger(uid);

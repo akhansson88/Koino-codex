@@ -95,6 +95,7 @@ import { ensureProfile, createGroupForUser, joinGroupByInvite } from "@/state/st
 import { announceJoinRequestChange } from "@/state/community-join-requests";
 import { readOnboardingProgress, registerForOnboarding, signInToKoino, writeOnboardingProgress } from "@/state/onboarding-progress";
 import { sendVerificationEmail } from "@/state/send-verification-email";
+import { social } from "@/state/social";
 import {
   authMessage,
   asArray,
@@ -448,6 +449,9 @@ const defaultNotificationPreferences: NotificationPreferences = {
   followedDiscussions: true,
   prayerActivity: true,
   eventReminders: true,
+  dm: true,
+  friendRequests: true,
+  messagePreview: true,
 };
 
 const KoinoContext = createContext<KoinoContextValue | null>(null);
@@ -707,7 +711,7 @@ export function KoinoProvider({ children }: PropsWithChildren) {
   }, [firebaseUser?.uid]);
 
   useEffect(() => {
-    if (!firebaseUser) return;
+    if (!firebaseUser || !emailVerified) return;
 
     setProfileReady(false);
     setProfileSnapshotReady(false);
@@ -720,7 +724,13 @@ export function KoinoProvider({ children }: PropsWithChildren) {
         if (!active) return;
         if (!snapshot.exists()) {
           try {
-            await ensureProfile(firebaseUser);
+            // A verified pending signup is completed by the server; legacy
+            // accounts without a queue still get their local profile repaired.
+            const queue = await FirebaseDatabase.get(
+              FirebaseDatabase.ref(database, `signupGuard/verificationQueue/${firebaseUser.uid}`),
+            );
+            if (queue.exists()) await social.completeSignup();
+            else await ensureProfile(firebaseUser);
           } catch (error) {
             if (!active) return;
             setAuthError(authMessage(error));
@@ -735,6 +745,7 @@ export function KoinoProvider({ children }: PropsWithChildren) {
         setProfile(normalizeProfile(nextProfile));
         setProfileSnapshotReady(true);
         setProfileReady(true);
+        if (!nextProfile.nickname) void social.ensureHandle().catch(() => undefined);
         markStartupMilestone("profileReady");
       },
       (error) => {
@@ -747,7 +758,7 @@ export function KoinoProvider({ children }: PropsWithChildren) {
     );
 
     return () => { active = false; unsubscribe(); };
-  }, [firebaseUser]);
+  }, [firebaseUser, emailVerified]);
 
   useEffect(() => {
     if (!firebaseUser) return;
@@ -1869,7 +1880,7 @@ export function KoinoProvider({ children }: PropsWithChildren) {
             case "signUp": {
               authActionPending.current = true;
               try {
-                if (action.type === "signUp") await registerForOnboarding(action.email, action.password, action.name, action.language);
+                if (action.type === "signUp") await registerForOnboarding(action.email, action.password, action.name, action.nickname, action.language);
                 else await signInToKoino(action.email, action.password);
               } finally {
                 authActionPending.current = false;

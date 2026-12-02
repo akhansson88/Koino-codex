@@ -1,7 +1,9 @@
 import { Feather } from "@expo/vector-icons";
+import { router } from "expo-router";
 import { Pressable, Text, View } from "react-native";
 import { useCommunityPresence } from "@/state/presence";
 import type { PresenceInfo } from "@/state/presence-model";
+import { social } from "@/state/social";
 import type { Id, Membership } from "@/state/types";
 import { Avatar, BodyText } from "@/ui/app-components";
 import { useAppTranslation } from "@/ui/app-language";
@@ -38,6 +40,7 @@ export function MemberList({
         <View key={membership.id}>
           <RoomMemberRow
             currentUserId={currentUserId}
+            groupId={groupId}
             info={presence[membership.userId]}
             membership={membership}
             now={now}
@@ -59,7 +62,7 @@ function MemberAction({
   tone = "default",
 }: {
   accessibilityLabel: string;
-  icon: "award" | "user-check" | "user-minus" | "user-x";
+  icon: "award" | "user-check" | "user-minus" | "user-x" | "message-circle";
   onPress: () => void;
   tone?: "default" | "danger";
 }) {
@@ -88,6 +91,7 @@ function MemberAction({
 
 function RoomMemberRow({
   currentUserId,
+  groupId,
   info,
   membership,
   now,
@@ -97,6 +101,7 @@ function RoomMemberRow({
   onTransfer,
 }: {
   currentUserId?: Id;
+  groupId?: Id;
   info?: PresenceInfo;
   membership: Membership;
   now: number;
@@ -127,6 +132,13 @@ function RoomMemberRow({
         padding: 10,
       }}
     >
+      <Pressable
+        accessibilityLabel={membership.userName}
+        accessibilityRole="button"
+        disabled={membership.userId === currentUserId}
+        onPress={() => router.push(`/person/${membership.userId}${groupId ? `?groupId=${groupId}` : ""}` as never)}
+        style={{ alignItems: "center", flex: 1, flexDirection: "row", gap: 12, minWidth: 0 }}
+      >
       <Avatar
         image={membership.image}
         name={membership.userName}
@@ -155,6 +167,18 @@ function RoomMemberRow({
           </Text>
         </Text>
       </View>
+      </Pressable>
+      {membership.userId !== currentUserId ? (
+        <MemberAction
+          accessibilityLabel={t("friends.action.message")}
+          icon="message-circle"
+          onPress={() => {
+            void social.openDm(membership.userId, groupId)
+              .then((thread) => router.push(`/dm/${thread.threadId}` as never))
+              .catch(() => router.push(`/person/${membership.userId}${groupId ? `?groupId=${groupId}` : ""}` as never));
+          }}
+        />
+      ) : null}
       {canAppointLeader ? (
         <MemberAction
           accessibilityLabel={t("community.leaders.appointTo", { name: membership.userName })}

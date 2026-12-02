@@ -10,18 +10,20 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { AnimatedDockBackground, AnimatedDockTabBar, DockTabButton } from "@/ui/animated-dock-tab-bar";
 import { useAppTranslation } from "@/ui/app-language";
+import { useSocial } from "@/state/social-store";
 import { colors, typography } from "@/ui/theme";
 import { useTheme } from "@/ui/theme-provider";
 import { useReducedMotion } from "@/ui/use-reduced-motion";
 import { useTabSwipeLocked } from "@/ui/tab-swipe-lock";
 
-const TAB_ROUTES = ["/(tabs)/bible", "/(tabs)", "/(tabs)/me", "/(tabs)/community"] as const;
+const TAB_ROUTES = ["/(tabs)/bible", "/(tabs)", "/(tabs)/messages", "/(tabs)/community", "/(tabs)/me"] as const;
 
 function rootTabIndex(pathname: string) {
   if (pathname === "/bible") return 0;
   if (pathname === "/" || pathname === "/(tabs)") return 1;
-  if (pathname === "/me") return 2;
-  if (pathname === "/community") return 3;
+  if (pathname === "/messages" || pathname.startsWith("/messages/")) return 2;
+  if (pathname === "/community" || pathname.startsWith("/community/")) return 3;
+  if (pathname === "/me" || pathname.startsWith("/me/")) return 4;
   return -1;
 }
 
@@ -42,6 +44,7 @@ const sceneStyleInterpolator: NonNullable<BottomTabNavigationOptions["sceneStyle
 export default function TabLayout() {
   const insets = useSafeAreaInsets();
   const { t } = useAppTranslation();
+  const { unreadTotal } = useSocial();
   const reducedMotion = useReducedMotion();
   const { scheme } = useTheme();
   const pathname = usePathname();
@@ -140,13 +143,15 @@ export default function TabLayout() {
         }}
       />
       <Tabs.Screen
-        name="me"
+        name="messages"
         options={{
-          title: t("tabs.me"),
-          tabBarButtonTestID: "navigation-me",
-          tabBarAccessibilityLabel: t("tabs.me"),
+          headerShown: false,
+          title: t("tabs.messages"),
+          tabBarButtonTestID: "navigation-messages",
+          tabBarAccessibilityLabel: t("tabs.messages"),
+          tabBarBadge: unreadTotal > 0 ? (unreadTotal > 99 ? "99+" : unreadTotal) : undefined,
           tabBarIcon: ({ color }) => (
-            <Feather name="user" color={color} size={25} />
+            <Feather name="message-circle" color={color} size={25} />
           ),
         }}
       />
@@ -159,6 +164,17 @@ export default function TabLayout() {
           tabBarAccessibilityLabel: t("tabs.community"),
           tabBarIcon: ({ color }) => (
             <Feather name="users" color={color} size={25} />
+          ),
+        }}
+      />
+      <Tabs.Screen
+        name="me"
+        options={{
+          title: t("tabs.me"),
+          tabBarButtonTestID: "navigation-me",
+          tabBarAccessibilityLabel: t("tabs.me"),
+          tabBarIcon: ({ color }) => (
+            <Feather name="user" color={color} size={25} />
           ),
         }}
       />

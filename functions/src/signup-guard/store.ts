@@ -4,6 +4,7 @@ import { getDatabase } from "firebase-admin/database";
 import { logger } from "firebase-functions";
 
 import { adminApp } from "../firebase-admin";
+import { releaseNickname, removeSearchIndex } from "../social/search";
 import {
   DEFAULT_CONFIG,
   DEFAULT_LIMITS,
@@ -247,6 +248,7 @@ const PRIVATE_ACCOUNT_PATHS = [
  */
 export async function deleteUnverifiedSignup(uid: string): Promise<void> {
   const database = db();
+  const queue = (await database.ref(`signupGuard/verificationQueue/${uid}`).get()).val() as { nickname?: unknown } | null;
   const updates: Record<string, null> = {};
   for (const path of PRIVATE_ACCOUNT_PATHS) {
     updates[`${path}/${uid}`] = null;
@@ -270,6 +272,8 @@ export async function deleteUnverifiedSignup(uid: string): Promise<void> {
   updates[`encryptedData/userGroups/${uid}`] = null;
 
   await database.ref().update(updates);
+  await releaseNickname(queue?.nickname, uid);
+  await removeSearchIndex(uid);
   try {
     await auth().deleteUser(uid);
   } catch (error) {

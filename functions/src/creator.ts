@@ -6,6 +6,7 @@ import { defineSecret } from "firebase-functions/params";
 import { HttpsError, onCall } from "firebase-functions/v2/https";
 import { adminApp } from "./firebase-admin";
 import { accountRole, runAccountDeletion } from "./account-deletion/service";
+import { listReports, resolveReport } from "./social/reports";
 
 type Obj = Record<string, any>;
 type Role = "creator" | "member";
@@ -264,6 +265,18 @@ export const koinoCreator = onCall(
         const csv = await response.text();
         const date = new Date().toISOString().slice(0, 10);
         return { filename: `koino-waitlist-${device}-${date}.csv`, csv };
+      }
+
+      case "reportsList": {
+        const status = payload.status === "open" || payload.status === "resolved" ? payload.status : undefined;
+        return { reports: await listReports(status) };
+      }
+
+      case "reportResolve": {
+        const reportId = typeof payload.reportId === "string" ? payload.reportId : invalid("Choose a report.");
+        const action = payload.action === "delete_content" ? "delete_content" : "resolve";
+        const note = typeof payload.note === "string" ? payload.note.slice(0, 500) : undefined;
+        return await resolveReport(reportId, callerUid, action, note);
       }
 
       default:

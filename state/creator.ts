@@ -30,14 +30,31 @@ export type CreatorDashboard = {
   generatedAt: string;
 };
 
+export type CreatorReport = {
+  id: string;
+  reporterId: string;
+  targetType: "dm_message" | "profile";
+  targetUserId: string;
+  reason: string;
+  threadId?: string;
+  messageId?: string;
+  messageSnapshot?: { id?: string; senderId?: string; kind?: string; text?: string | null; createdAt?: string };
+  note?: string;
+  createdAt: string;
+  status: "open" | "resolved";
+  resolution?: string;
+};
+
 type CallableResult<T> = { data: T };
 type DashboardRequest = { operation: "dashboard" };
 type RoleRequest = { operation: "setRole"; uid: string; role: CreatorRole };
 type DeleteRequest = { operation: "deleteUser"; uid: string; confirmEmail: string };
 type CsvRequest = { operation: "waitlistCsv"; device: "ios" | "android" };
+type ReportsRequest = { operation: "reportsList"; status?: "open" | "resolved" };
+type ResolveReportRequest = { operation: "reportResolve"; reportId: string; action: "resolve" | "delete_content"; note?: string };
 type CsvResult = { filename: string; csv: string };
 
-async function call<T>(payload: DashboardRequest | RoleRequest | DeleteRequest | CsvRequest): Promise<T> {
+async function call<T>(payload: DashboardRequest | RoleRequest | DeleteRequest | CsvRequest | ReportsRequest | ResolveReportRequest): Promise<T> {
   const result = await httpsCallable<typeof payload, T>(functions, "koinoCreator")(payload) as CallableResult<T>;
   return result.data;
 }
@@ -75,6 +92,15 @@ export async function setCreatorUserRole(uid: string, role: CreatorRole): Promis
 
 export async function deleteCreatorUser(uid: string, confirmEmail: string): Promise<void> {
   await call({ operation: "deleteUser", uid, confirmEmail });
+}
+
+export async function loadCreatorReports(status?: "open" | "resolved"): Promise<CreatorReport[]> {
+  const result = await call<{ reports: CreatorReport[] }>({ operation: "reportsList", ...(status ? { status } : {}) });
+  return result.reports;
+}
+
+export async function resolveCreatorReport(reportId: string, action: "resolve" | "delete_content"): Promise<void> {
+  await call({ operation: "reportResolve", reportId, action });
 }
 
 /**

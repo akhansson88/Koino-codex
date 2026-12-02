@@ -23,6 +23,10 @@ export const pushCopyEn = {
   inHour: "In {count} hour",
   inHours: "In {count} hours",
   inMinutes: "In {count} minutes",
+  newMessageFrom: "New message from {name}",
+  dmPreview: "{name}: {text}",
+  friendRequest: "{name} sent you a friend request",
+  friendAccepted: "{name} accepted your friend request",
 };
 
 export const emailCopyEn = {

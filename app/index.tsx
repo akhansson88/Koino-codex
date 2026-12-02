@@ -3,6 +3,7 @@ import { useState } from "react";
 import { ActivityIndicator, View } from "react-native";
 
 import { OnboardingScreen } from "@/features/onboarding-screen";
+import { VerifyEmailScreen } from "@/features/verify-email-screen";
 import { OnboardingJourney } from "@/features/onboarding-journey";
 import { OnboardingGuide } from "@/features/onboarding-guide";
 import { useKoinoActions, useKoinoFields } from "@/state/koino-store";
@@ -13,7 +14,7 @@ import { useOnboardingProgress } from "@/ui/onboarding-progress";
 import { colors } from "@/ui/theme";
 
 export default function Index() {
-  const state = useKoinoFields(["authReady", "currentUserId", "signOutIncomplete"]);
+  const state = useKoinoFields(["authReady", "currentUserId", "signOutIncomplete", "emailVerified"]);
   const onboarding = useOnboardingProgress();
   const { t } = useAppTranslation();
 
@@ -29,6 +30,7 @@ export default function Index() {
   }
 
   if (state.currentUserId) {
+    if (!state.emailVerified) return <VerifyEmailScreen />;
     if (onboarding.pending) {
       return onboarding.journey
         ? <OnboardingGuide key={state.currentUserId} userId={state.currentUserId} journey={onboarding.journey} />
