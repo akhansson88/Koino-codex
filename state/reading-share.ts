@@ -195,12 +195,14 @@ export function useReadingShareSetting(groupId?: string, userId?: string, groupI
  * pretending the member is still reading.
  */
 export function useReadingPublisher({
+  enabled = true,
   groupId,
   userId,
   position,
   versionId,
   scope,
 }: {
+  enabled?: boolean;
   groupId?: string;
   userId?: string;
   position: BiblePosition;
@@ -213,7 +215,8 @@ export function useReadingPublisher({
   const trailing = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
   useEffect(() => {
-    if (!groupId || !userId || scope === "off") return undefined;
+    // A preloaded or background tab must not announce the reader's last place.
+    if (!enabled || !groupId || !userId || scope === "off") return undefined;
     let disposed = false;
 
     const write = () => {
@@ -275,6 +278,7 @@ export function useReadingPublisher({
       subscription.remove();
     };
   }, [
+    enabled,
     groupId,
     userId,
     scope,

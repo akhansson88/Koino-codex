@@ -1,3 +1,4 @@
+import { useNavigation } from "@react-navigation/native";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentProps } from "react";
 import { Feather } from "@expo/vector-icons";
 import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
@@ -74,6 +75,26 @@ const homeFields = [
   "profileReady", "savedVerses", "userGroupsReady", "users", "groupFasts", "groupFastsReady",
 ] as const;
 
+// Warm the Bible tab while Home is showing: the reader module is large and its
+// encrypted preferences plus the saved chapter have to be on screen before the
+// tab is tapped. Preloading keeps that work off the tap's critical path.
+let bibleTabPreloadRequested = false;
+
+function useBibleTabPreload() {
+  const navigation = useNavigation();
+  useEffect(() => {
+    if (bibleTabPreloadRequested) return;
+    const timer = setTimeout(() => {
+      const target = navigation as unknown as { isFocused?: () => boolean; preload?: (name: string) => void };
+      // A tap can win the race; preloading then would replace the live route.
+      if (!target.isFocused?.() || typeof target.preload !== "function") return;
+      bibleTabPreloadRequested = true;
+      target.preload("bible");
+    }, 350);
+    return () => clearTimeout(timer);
+  }, [navigation]);
+}
+
 export function HomeScreen() {
   // Theme-only updates also need to render Home because the palette is mutable.
   const state = useKoinoFields(homeFields);
@@ -95,6 +116,7 @@ function HomeRhythm({ state, group, activeGroupId }: {
   const { blocks } = useSocial();
   const { t, language } = useAppTranslation();
   useTheme();
+  useBibleTabPreload();
   const params = useLocalSearchParams<{ checkIn?: string }>();
   const [checkInVisible, setCheckInVisible] = useState(false);
   const [checkInStep, setCheckInStep] = useState<CheckInStep>("choose");

@@ -274,6 +274,7 @@ export function BibleScreen() {
   const readingGroupIds = useMemo(() => state.groups.map((group) => group.id), [state.groups]);
   const readingShare = useReadingShareSetting(state.currentGroupId, state.currentUserId, readingGroupIds);
   useReadingPublisher({
+    enabled: isAudioPageFocused,
     groupId: state.currentGroupId,
     userId: state.currentUserId,
     position,
