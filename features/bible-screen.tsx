@@ -24,7 +24,7 @@ import {
   View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import Animated, { useAnimatedStyle } from "react-native-reanimated";
+import Animated from "react-native-reanimated";
 import {
   initialBibleHistory,
   moveBibleHistory,
@@ -428,7 +428,6 @@ export function BibleScreen() {
   const activelyFollowingAudio = followAudio && !boundedAudioPending && (!audioPassageKey || followedAudioPassageKey === audioPassageKey);
   const [audioMiniHeight, setAudioMiniHeight] = useState(82);
   const [audioMiniTop, setAudioMiniTop] = useState<number | undefined>();
-  const [planOverlayHeight, setPlanOverlayHeight] = useState(0);
   const audioChapter = audio.chapterSelection ?? audio.session?.chapter;
   const hasAudioSelection = !!(audio.chapterSelection || audio.session);
   const spokenVerse = audio.chapterSelection?.verse ?? audio.session?.chapter.verses[audio.session.index].verse;
@@ -495,12 +494,6 @@ export function BibleScreen() {
       ? { day: selectedPlan.days[index], index, isBeforeStart: false, isAfterEnd: false }
       : currentPlanDay(selectedPlan);
   }, [selectedPlan, selectedPlanDayNumber]);
-  const planOverlayVisible = Boolean(selectedPlan && readerBiblePlans.length > 0 && !splitMode);
-  const planOverlayStyle = useAnimatedStyle(() => {
-    const headerHeight = Math.max(1, readerHeaderHeight);
-    const progress = Math.min(1, Math.max(0, headerMotion.hidden.value / headerHeight));
-    return { opacity: 1 - progress, transform: [{ translateY: -headerMotion.hidden.value }] };
-  }, [readerHeaderHeight]);
   const pagePlanMarkers = useMemo(() => Object.fromEntries(chapterPages.map(page => [page.key,
     selectedPlan ? planMarkersForChapter(selectedPlan, page.position, selectedPlanCurrentDay?.day) : [],
   ])), [chapterPages, selectedPlan, selectedPlanCurrentDay]);
@@ -1035,7 +1028,7 @@ export function BibleScreen() {
       readerViewportRef.current.measureInWindow((_x, y, _w, viewportHeight) => {
         if (layoutChapterKeyRef.current !== readerLayoutKey) return;
         if (AppState.currentState !== "active") return;
-        const topInset = Math.max(readerTopOcclusion(), planOverlayVisible && !readerHeaderHidden && planOverlayHeight > 0 ? planOverlayHeight + 12 : 0);
+        const topInset = readerTopOcclusion();
         const viewport = { y: y + topInset, height: viewportHeight - topInset };
         if (flowingParagraphText) {
           // Paragraph verses share a potentially very tall native Text node.
@@ -1063,7 +1056,7 @@ export function BibleScreen() {
       stopHeaderTracking();
       scrollRef.current?.scrollTo({ animated: true, y: offset });
     });
-  }, [isAudioPageFocused, activelyFollowingAudio, audioMatchesChapter, loadedChapter?.key, chapterKey, audioMiniTop, flowingParagraphText, readerLayoutKey, readerTopOcclusion, stopHeaderTracking, planOverlayVisible, planOverlayHeight]);
+  }, [isAudioPageFocused, activelyFollowingAudio, audioMatchesChapter, loadedChapter?.key, chapterKey, audioMiniTop, flowingParagraphText, readerLayoutKey, readerTopOcclusion, stopHeaderTracking]);
 
   const refreshAudioFollow = useCallback(() => {
     if (!spokenVerse || !isAudioPageFocused || !activelyFollowingAudio || !audioMatchesChapter) return;
@@ -2192,6 +2185,40 @@ export function BibleScreen() {
       .catch(() => setReaderToast({ message: t("ribbons.error"), tone: "error" }));
   }, [dispatch, t]);
 
+  const planCard = selectedPlan ? (
+    <BiblePlanReaderPanel
+      currentDay={selectedPlanCurrentDay}
+      markers={pagePlanMarkers[chapterKey] ?? []}
+      onJump={jumpToSelectedPlanDay}
+      onMarkRead={toggleSelectedPlanDay}
+      onSaveDay={() => {
+        const ranges = selectedPlanCurrentDay?.day?.ranges ?? [];
+        const verses = ranges
+          .map((range) => buildBibleVerse(
+            range.start.book,
+            range.start.chapter,
+            range.start.verse,
+            range.end.chapter === range.start.chapter ? range.end.verse : range.start.verse,
+            bibleVersionId,
+          ))
+          .filter((verse): verse is BibleVerse => Boolean(verse));
+        if (!verses.length) return;
+        void Promise.all(verses.map((verse) => dispatch({ type: "saveVerse", verse })))
+          .then(() => setReaderToast({ message: t("bible.plans.reader.savedDay"), tone: "success" }))
+          .catch(() => setReaderToast({ message: t("bible.plans.reader.saveDayError"), tone: "error" }));
+      }}
+      onSelectPlan={(id) => { setSelectedPlanId(id); setSelectedPlanDayNumber(undefined); }}
+      onSelectDay={(dayNumber) => {
+        const day = selectedPlan?.days.find((item) => item.dayNumber === dayNumber);
+        const start = firstPositionForPlanDay(day);
+        if (start) { setSelectedPlanDayNumber(dayNumber); jumpToPosition(start, { highlight: true }); }
+      }}
+      palette={readerPalette}
+      plan={selectedPlan}
+      plans={readerBiblePlans}
+    />
+  ) : null;
+
   return (
     <BibleBookVersionContext.Provider value={bibleVersionId}>
     <View pointerEvents={preferencesReady ? "auto" : "none"} style={{ backgroundColor: readerPalette.background, flex: 1 }}>
@@ -2236,51 +2263,6 @@ export function BibleScreen() {
           }}
           top={insets.top + (readerHeaderHidden ? 14 : readerHeaderHeight) + 10}
         />
-      ) : null}
-
-      {planOverlayVisible ? (
-        <Animated.View
-          accessibilityElementsHidden={readerHeaderHidden}
-          importantForAccessibility={readerHeaderHidden ? "no-hide-descendants" : "auto"}
-          pointerEvents={readerHeaderHidden ? "none" : "box-none"}
-          onLayout={({ nativeEvent }) => {
-            const next = nativeEvent.layout.height;
-            setPlanOverlayHeight(current => Math.abs(current - next) < 0.5 ? current : next);
-          }}
-          style={[{ left: 18, position: "absolute", right: 18, top: insets.top + readerHeaderHeight + 6, zIndex: 25 }, planOverlayStyle]}
-        >
-          <BiblePlanReaderPanel
-            currentDay={selectedPlanCurrentDay}
-            markers={pagePlanMarkers[chapterKey] ?? []}
-            onJump={jumpToSelectedPlanDay}
-            onMarkRead={toggleSelectedPlanDay}
-            onSaveDay={() => {
-              const ranges = selectedPlanCurrentDay?.day?.ranges ?? [];
-              const verses = ranges
-                .map((range) => buildBibleVerse(
-                  range.start.book,
-                  range.start.chapter,
-                  range.start.verse,
-                  range.end.chapter === range.start.chapter ? range.end.verse : range.start.verse,
-                  bibleVersionId,
-                ))
-                .filter((verse): verse is BibleVerse => Boolean(verse));
-              if (!verses.length) return;
-              void Promise.all(verses.map((verse) => dispatch({ type: "saveVerse", verse })))
-                .then(() => setReaderToast({ message: t("bible.plans.reader.savedDay"), tone: "success" }))
-                .catch(() => setReaderToast({ message: t("bible.plans.reader.saveDayError"), tone: "error" }));
-            }}
-            onSelectPlan={(id) => { setSelectedPlanId(id); setSelectedPlanDayNumber(undefined); }}
-            onSelectDay={(dayNumber) => {
-              const day = selectedPlan?.days.find((item) => item.dayNumber === dayNumber);
-              const start = firstPositionForPlanDay(day);
-              if (start) { setSelectedPlanDayNumber(dayNumber); jumpToPosition(start, { highlight: true }); }
-            }}
-            palette={readerPalette}
-            plan={selectedPlan}
-            plans={readerBiblePlans}
-          />
-        </Animated.View>
       ) : null}
 
       {showSplit ? (
@@ -2382,9 +2364,10 @@ export function BibleScreen() {
           scrollEventThrottle={16}
           showsVerticalScrollIndicator={false}
           style={{ flex: 1 }}
-          contentContainerStyle={{ alignSelf: "stretch", paddingBottom: readerBottomPadding, paddingHorizontal: 22, paddingTop: insets.top + readerHeaderHeight + 18 + (selectedPlan ? 68 : 0) }}
+          contentContainerStyle={{ alignSelf: "stretch", paddingBottom: readerBottomPadding, paddingHorizontal: 22, paddingTop: insets.top + readerHeaderHeight + 18 }}
           contentStyle={{ alignSelf: "center", gap: 28, maxWidth: contentWidth, width: "100%" }}
         >
+          {planCard}
           {page.chapter ? <BibleText
             key={`${page.key}:${flowingParagraphText}:${fontId}:${fontSize}:${showVerseNumbers}:${width}`}
             flowingParagraphText={flowingParagraphText}
