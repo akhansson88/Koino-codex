@@ -1,6 +1,7 @@
 import { initialBibleHistory, readBibleHistory } from "@/features/bible-history";
 import { isBibleVersionId, normalizeBiblePosition } from "@/features/bible-kjv";
 import { defaultBibleVersionId } from "@/features/bible-preferences";
+import { normalizeFontSize } from "@/features/bible-reader/pinch-size";
 import type { TranslationFunction } from "@/ui/localization";
 import {
   type BibleReaderFontId,
@@ -38,20 +39,11 @@ export const defaultShowVerseNumbers = true;
 
 export const defaultFlowingParagraphText = false;
 
-export const minFontSize = 16;
+export { maxFontSize, minFontSize, fontSizeStep, normalizeFontSize, fontSizeForPinch } from "@/features/bible-reader/pinch-size";
 
-export const maxFontSize = 28;
-
-export const fontSizeStep = 2;
 
 function isReaderFontId(value: unknown): value is BibleReaderFontId {
   return typeof value === "string" && readerFonts.some((font) => font.id === value);
-}
-
-export function normalizeFontSize(value: unknown) {
-  const numericValue = typeof value === "number" && Number.isFinite(value) ? value : defaultFontSize;
-  const clamped = Math.min(maxFontSize, Math.max(minFontSize, numericValue));
-  return minFontSize + Math.round((clamped - minFontSize) / fontSizeStep) * fontSizeStep;
 }
 
 export function parsePreferences(value: string | null): BibleReaderPreferences {

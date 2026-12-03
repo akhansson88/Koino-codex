@@ -105,6 +105,7 @@ import {
   bibleVersionShortLabel,
 } from "@/features/bible-reader/verse-helpers";
 import { BibleReaderHeader } from "@/features/bible-reader/header";
+import { FontPinchArea } from "@/features/bible-reader/font-pinch";
 import { ReadingNowSheet } from "@/features/community/reading-now-sheet";
 import { ReadingBubble } from "@/features/community/reading-bubble";
 import { ReadingMirrorBar, ReadingMirrorOutline, type MirrorBarStatus } from "@/features/community/reading-mirror";
@@ -2264,6 +2265,12 @@ export function BibleScreen() {
         />
       ) : null}
 
+      <FontPinchArea
+        enabled={readerInteractionsEnabled && !mirrorSession}
+        fontSize={fontSize}
+        onFontSizeChange={setFontSize}
+        palette={readerPalette}
+      >
       {showSplit ? (
         <SplitReader
           audioAnchor={activelyFollowingAudio && audioChapter ? { book: audioChapter.book, chapter: audioChapter.chapter, verse: spokenVerse ?? 1 } : undefined}
@@ -2404,6 +2411,7 @@ export function BibleScreen() {
         </ChapterPageScrollView>}
       />
       )}
+      </FontPinchArea>
       {mirrorSession ? (
         <ReadingMirrorOutline reducedMotion={reducedMotion} status={mirrorStatus} />
       ) : null}
