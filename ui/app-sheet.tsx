@@ -36,6 +36,7 @@ export type AppSheetProps = PropsWithChildren<{
   onBack?: () => void;
   title?: string;
   backgroundColor?: string;
+  backdropOpacity?: number;
   foregroundColor?: string;
   height?: number;
   dismissible?: boolean;
@@ -49,7 +50,7 @@ export type AppSheetProps = PropsWithChildren<{
 /** Native sheets own a modal; transparent route sheets reuse their navigation host. */
 export const AppSheet = forwardRef<AppSheetHandle, AppSheetProps>(function AppSheet({
   children, visible, modal = true, onShow, onClose, onDismiss, onBack, title, height, dismissible = true,
-  reducedMotion, backgroundColor = colors.paper, foregroundColor = colors.ink,
+  reducedMotion, backgroundColor = colors.paper, backdropOpacity = 0.35, foregroundColor = colors.ink,
   scroll = false, contentPanning = true, header, returnFocusRef,
 }, ref) {
   const { t } = useAppTranslation();
@@ -126,9 +127,9 @@ export const AppSheet = forwardRef<AppSheetHandle, AppSheetProps>(function AppSh
 
   const backdrop = useCallback((props: BottomSheetBackdropProps) => (
     <BottomSheetBackdrop {...props} appearsOnIndex={0} disappearsOnIndex={-1}
-      opacity={0.35} pressBehavior="none" onPress={() => dismiss()}
+      opacity={backdropOpacity} pressBehavior="none" onPress={() => dismiss()}
       accessible={dismissible} accessibilityLabel={t("shared.sheet.close")} accessibilityRole="button" />
-  ), [dismiss, dismissible, t]);
+  ), [backdropOpacity, dismiss, dismissible, t]);
 
   const renderHeader = useCallback(() => <View onLayout={({ nativeEvent }) => setHeaderHeight(nativeEvent.layout.height)}>
     <View style={{ alignItems: "center", paddingBottom: 8, paddingTop: 10 }}><View style={{ height: 4, borderRadius: 2, width: 36, backgroundColor: colors.accentSubtle }} /></View>
