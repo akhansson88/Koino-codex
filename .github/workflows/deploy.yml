@@ -1,0 +1,102 @@
+name: Deploy backend
+
+# Manual only. Nothing deploys because a branch moved.
+# prod additionally requires the "production" environment approval.
+
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: Where to deploy
+        required: true
+        type: choice
+        options:
+          - dev
+          - prod
+        default: dev
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-${{ inputs.target }}
+  cancel-in-progress: false
+
+jobs:
+  guard:
+    name: Release guard
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Production gates
+        if: inputs.target == 'prod'
+        env:
+          KOINO_CI: '1'
+        run: node scripts/deploy.mjs prod --check-only
+
+  deploy-dev:
+    name: Deploy to koino-dev
+    needs: guard
+    if: inputs.target == 'dev'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/cache@v4
+        with:
+          path: ~/.npm
+          key: firebase-tools-${{ runner.os }}
+      - name: Deploy
+        env:
+          FIREBASE_TOKEN: ${{ secrets.FIREBASE_TOKEN }}
+        run: |
+          if [ -z "$FIREBASE_TOKEN" ]; then
+            echo "::error::FIREBASE_TOKEN is not configured. Add a firebase login:ci token as a repository secret."
+            exit 1
+          fi
+          npx --yes firebase-tools@15 deploy --only database,functions --project koino-dev --token "$FIREBASE_TOKEN" --non-interactive
+
+  deploy-prod:
+    name: Deploy to koino-codex
+    needs: guard
+    if: inputs.target == 'prod'
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/cache@v4
+        with:
+          path: ~/.npm
+          key: firebase-tools-${{ runner.os }}
+      - name: Deploy
+        env:
+          FIREBASE_TOKEN: ${{ secrets.FIREBASE_PROD_TOKEN }}
+        run: |
+          if [ -z "$FIREBASE_TOKEN" ]; then
+            echo "::error::FIREBASE_PROD_TOKEN is not configured. It must be a token that can only reach koino-codex."
+            exit 1
+          fi
+          npx --yes firebase-tools@15 deploy --only database,functions --project koino-codex --token "$FIREBASE_TOKEN" --non-interactive

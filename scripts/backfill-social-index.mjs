@@ -8,7 +8,17 @@ const { initializeApp, getApps } = requireFromFunctions("firebase-admin/app");
 const { getDatabase } = requireFromFunctions("firebase-admin/database");
 const { foldName, nicknameKey, searchTokensFor } = requireFromFunctions("./lib/social/normalize.js");
 
-const projectId = process.env.GOOGLE_CLOUD_PROJECT || process.env.GCLOUD_PROJECT || "koino-codex";
+// Never default to production: an explicit project is required, and touching
+// koino-codex also requires --prod so a typo cannot backfill the live database.
+const projectId = process.env.GOOGLE_CLOUD_PROJECT || process.env.GCLOUD_PROJECT;
+if (!projectId) {
+  console.error("Set GOOGLE_CLOUD_PROJECT (koino-dev or koino-codex) before running this backfill.");
+  process.exit(1);
+}
+if (projectId === "koino-codex" && !process.argv.includes("--prod")) {
+  console.error("Refusing to write to production without --prod.");
+  process.exit(1);
+}
 const app = getApps().length ? getApps()[0] : initializeApp({ projectId });
 const db = getDatabase(app);
 const dryRun = process.argv.includes("--dry-run");

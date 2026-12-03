@@ -19,8 +19,13 @@ import { homedir } from "node:os";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
 
-const project = process.env.GOOGLE_CLOUD_PROJECT || "koino-codex";
-const databaseUrl = process.env.KOINO_DATABASE_URL || "https://koino-codex-default-rtdb.europe-west1.firebasedatabase.app";
+// Development is the default; production needs both the project and --prod.
+const project = process.env.GOOGLE_CLOUD_PROJECT || "koino-dev";
+if (project === "koino-codex" && !process.argv.includes("--prod")) {
+  console.error("Refusing to touch koino-codex without --prod.");
+  process.exit(1);
+}
+const databaseUrl = process.env.KOINO_DATABASE_URL || `https://${project}-default-rtdb.europe-west1.firebasedatabase.app`;
 const configPath = join(homedir(), ".config", "configstore", "firebase-tools.json");
 
 function accessToken() {

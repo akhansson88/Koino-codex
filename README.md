@@ -202,9 +202,9 @@ settings screen reports whether the current device granted permission and
 successfully registered an Expo push token.
 
 ```sh
-npx firebase-tools deploy --only database,functions --project koino-codex
-eas build --platform android --profile production
-eas build --platform ios --profile production
+npm run deploy:dev
+npm run release:build:android
+npm run release:build:ios
 ```
 
 Use two accounts on physical devices to test replies, mentions, followed
@@ -409,3 +409,41 @@ transitions without waking the phone, beyond the chapter prefetched before locki
 ## Content encryption
 
 See [ENCRYPTION.md](./ENCRYPTION.md) for the implementation, readable metadata, recovery behavior, migration, validation and required release checks. A new native binary is required.
+
+## Releases and environments
+
+There are two Firebase projects and one repository. Development is the default;
+production is opt-in and gated.
+
+| | Development | Production |
+|---|---|---|
+| Firebase project | `koino-dev` | `koino-codex` |
+| Firebase default in `.firebaserc` | yes | no |
+| Deploy command | `npm run deploy:dev` | `npm run deploy:prod` |
+| Git requirement | any branch | `main`, clean tree, HEAD = origin/main, pushed `prod-YYYY.MM.DD-N` tag |
+| App variant | `APP_VARIANT=development` | `APP_VARIANT=production` |
+| EAS channel | `development` | `production` |
+
+A plain `firebase deploy` now lands in `koino-dev`. Reaching production requires
+the guarded commands:
+
+```sh
+npm run release:status          # branch, commit, tags, default project
+npm run release:promote         # fast-forward main to feat/i18n
+npm run release:tag             # tag main and push the tag
+npm run release:build:android   # EAS build (guard + production variant check)
+npm run release:submit:android  # Play internal submit
+npm run release:update          # EAS Update to the production branch
+```
+
+`scripts/release-guard.mjs` refuses production work unless the tree is clean,
+HEAD is on `main`, HEAD equals `origin/main`, a `prod-*` tag points at HEAD and
+is pushed, and the resolved Expo config is the production app
+(`KOINO`, `com.akhansson.koinomvp`, Firebase project `koino-codex`).
+Local `*.log` files and `android.backup-production/` do not block a release.
+
+Backend deploys can also run from GitHub Actions (`.github/workflows/deploy.yml`,
+manual dispatch). The `prod` job sits behind the `production` environment, so it
+waits for approval. It needs two repository secrets: `FIREBASE_TOKEN` (dev
+project only) and `FIREBASE_PROD_TOKEN` (production, kept separate so a dev
+token cannot reach production).

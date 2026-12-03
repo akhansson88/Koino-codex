@@ -22,6 +22,9 @@
     "store-internal": {
       "channel": "production",
       "autoIncrement": true,
+      "env": {
+        "APP_VARIANT": "production"
+      },
       "android": {
         "buildType": "app-bundle"
       }
@@ -29,6 +32,9 @@
     "production": {
       "channel": "production",
       "autoIncrement": true,
+      "env": {
+        "APP_VARIANT": "production"
+      },
       "android": {
         "buildType": "app-bundle"
       }

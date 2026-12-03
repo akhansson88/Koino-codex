@@ -1,5 +1,7 @@
 {
   "projects": {
-    "default": "koino-codex"
+    "default": "koino-dev",
+    "dev": "koino-dev",
+    "prod": "koino-codex"
   }
 }
