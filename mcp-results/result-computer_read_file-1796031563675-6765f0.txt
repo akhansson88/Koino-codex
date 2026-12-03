@@ -1,0 +1,5950 @@
+C:\Users\alexh\Downloads\koino-nkjv-audio\logs\jobs-all.json (57.5 KB):
+[
+[
+{
+"osis": "1Chr",
+"book": "1Chr",
+"ch": 1
+},
+{
+"osis": "1Chr",
+"book": "1Chr",
+"ch": 10
+},
+{
+"osis": "1Chr",
+"book": "1Chr",
+"ch": 11
+},
+{
+"osis": "1Chr",
+"book": "1Chr",
+"ch": 12
+},
+{
+"osis": "1Chr",
+"book": "1Chr",
+"ch": 13
+},
+{
+"osis": "1Chr",
+"book": "1Chr",
+"ch": 14
+},
+{
+"osis": "1Chr",
+"book": "1Chr",
+"ch": 15
+},
+{
+"osis": "1Chr",
+"book": "1Chr",
+"ch": 16
+},
+{
+"osis": "1Chr",
+"book": "1Chr",
+"ch": 17
+},
+{
+"osis": "1Chr",
+"book": "1Chr",
+"ch": 18
+},
+{
+"osis": "1Chr",
+"book": "1Chr",
+"ch": 19
+},
+{
+"osis": "1Chr",
+"book": "1Chr",
+"ch": 2
+},
+{
+"osis": "1Chr",
+"book": "1Chr",
+"ch": 20
+},
+{
+"osis": "1Chr",
+"book": "1Chr",
+"ch": 21
+},
+{
+"osis": "1Chr",
+"book": "1Chr",
+"ch": 22
+},
+{
+"osis": "1Chr",
+"book": "1Chr",
+"ch": 23
+},
+{
+"osis": "1Chr",
+"book": "1Chr",
+"ch": 24
+},
+{
+"osis": "1Chr",
+"book": "1Chr",
+"ch": 25
+},
+{
+"osis": "1Chr",
+"book": "1Chr",
+"ch": 26
+},
+{
+"osis": "1Chr",
+"book": "1Chr",
+"ch": 27
+},
+{
+"osis": "1Chr",
+"book": "1Chr",
+"ch": 28
+},
+{
+"osis": "1Chr",
+"book": "1Chr",
+"ch": 29
+},
+{
+"osis": "1Chr",
+"book": "1Chr",
+"ch": 3
+},
+{
+"osis": "1Chr",
+"book": "1Chr",
+"ch": 4
+},
+{
+"osis": "1Chr",
+"book": "1Chr",
+"ch": 5
+},
+{
+"osis": "1Chr",
+"book": "1Chr",
+"ch": 6
+},
+{
+"osis": "1Chr",
+"book": "1Chr",
+"ch": 7
+},
+{
+"osis": "1Chr",
+"book": "1Chr",
+"ch": 8
+},
+{
+"osis": "1Chr",
+"book": "1Chr",
+"ch": 9
+},
+{
+"osis": "1Cor",
+"book": "1Cor",
+"ch": 1
+},
+{
+"osis": "1Cor",
+"book": "1Cor",
+"ch": 10
+},
+{
+"osis": "1Cor",
+"book": "1Cor",
+"ch": 11
+},
+{
+"osis": "1Cor",
+"book": "1Cor",
+"ch": 12
+},
+{
+"osis": "1Cor",
+"book": "1Cor",
+"ch": 13
+},
+{
+"osis": "1Cor",
+"book": "1Cor",
+"ch": 14
+},
+{
+"osis": "1Cor",
+"book": "1Cor",
+"ch": 15
+},
+{
+"osis": "1Cor",
+"book": "1Cor",
+"ch": 16
+},
+{
+"osis": "1Cor",
+"book": "1Cor",
+"ch": 2
+},
+{
+"osis": "1Cor",
+"book": "1Cor",
+"ch": 3
+},
+{
+"osis": "1Cor",
+"book": "1Cor",
+"ch": 4
+},
+{
+"osis": "1Cor",
+"book": "1Cor",
+"ch": 5
+},
+{
+"osis": "1Cor",
+"book": "1Cor",
+"ch": 6
+},
+{
+"osis": "1Cor",
+"book": "1Cor",
+"ch": 7
+},
+{
+"osis": "1Cor",
+"book": "1Cor",
+"ch": 8
+},
+{
+"osis": "1Cor",
+"book": "1Cor",
+"ch": 9
+},
+{
+"osis": "1John",
+"book": "1John",
+"ch": 1
+},
+{
+"osis": "1John",
+"book": "1John",
+"ch": 2
+},
+{
+"osis": "1John",
+"book": "1John",
+"ch": 3
+},
+{
+"osis": "1John",
+"book": "1John",
+"ch": 4
+},
+{
+"osis": "1John",
+"book": "1John",
+"ch": 5
+},
+{
+"osis": "1Kgs",
+"book": "1Kgs",
+"ch": 1
+},
+{
+"osis": "1Kgs",
+"book": "1Kgs",
+"ch": 10
+},
+{
+"osis": "1Kgs",
+"book": "1Kgs",
+"ch": 11
+},
+{
+"osis": "1Kgs",
+"book": "1Kgs",
+"ch": 12
+},
+{
+"osis": "1Kgs",
+"book": "1Kgs",
+"ch": 13
+},
+{
+"osis": "1Kgs",
+"book": "1Kgs",
+"ch": 14
+},
+{
+"osis": "1Kgs",
+"book": "1Kgs",
+"ch": 15
+},
+{
+"osis": "1Kgs",
+"book": "1Kgs",
+"ch": 16
+},
+{
+"osis": "1Kgs",
+"book": "1Kgs",
+"ch": 17
+},
+{
+"osis": "1Kgs",
+"book": "1Kgs",
+"ch": 18
+},
+{
+"osis": "1Kgs",
+"book": "1Kgs",
+"ch": 19
+},
+{
+"osis": "1Kgs",
+"book": "1Kgs",
+"ch": 2
+},
+{
+"osis": "1Kgs",
+"book": "1Kgs",
+"ch": 20
+},
+{
+"osis": "1Kgs",
+"book": "1Kgs",
+"ch": 21
+},
+{
+"osis": "1Kgs",
+"book": "1Kgs",
+"ch": 22
+},
+{
+"osis": "1Kgs",
+"book": "1Kgs",
+"ch": 3
+},
+{
+"osis": "1Kgs",
+"book": "1Kgs",
+"ch": 4
+},
+{
+"osis": "1Kgs",
+"book": "1Kgs",
+"ch": 5
+},
+{
+"osis": "1Kgs",
+"book": "1Kgs",
+"ch": 6
+},
+{
+"osis": "1Kgs",
+"book": "1Kgs",
+"ch": 7
+},
+{
+"osis": "1Kgs",
+"book": "1Kgs",
+"ch": 8
+},
+{
+"osis": "1Kgs",
+"book": "1Kgs",
+"ch": 9
+},
+{
+"osis": "1Pet",
+"book": "1Pet",
+"ch": 1
+},
+{
+"osis": "1Pet",
+"book": "1Pet",
+"ch": 2
+},
+{
+"osis": "1Pet",
+"book": "1Pet",
+"ch": 3
+},
+{
+"osis": "1Pet",
+"book": "1Pet",
+"ch": 4
+},
+{
+"osis": "1Pet",
+"book": "1Pet",
+"ch": 5
+},
+{
+"osis": "1Sam",
+"book": "1Sam",
+"ch": 1
+},
+{
+"osis": "1Sam",
+"book": "1Sam",
+"ch": 10
+},
+{
+"osis": "1Sam",
+"book": "1Sam",
+"ch": 11
+},
+{
+"osis": "1Sam",
+"book": "1Sam",
+"ch": 12
+},
+{
+"osis": "1Sam",
+"book": "1Sam",
+"ch": 13
+},
+{
+"osis": "1Sam",
+"book": "1Sam",
+"ch": 14
+},
+{
+"osis": "1Sam",
+"book": "1Sam",
+"ch": 15
+},
+{
+"osis": "1Sam",
+"book": "1Sam",
+"ch": 16
+},
+{
+"osis": "1Sam",
+"book": "1Sam",
+"ch": 17
+},
+{
+"osis": "1Sam",
+"book": "1Sam",
+"ch": 18
+},
+{
+"osis": "1Sam",
+"book": "1Sam",
+"ch": 19
+},
+{
+"osis": "1Sam",
+"book": "1Sam",
+"ch": 2
+},
+{
+"osis": "1Sam",
+"book": "1Sam",
+"ch": 20
+},
+{
+"osis": "1Sam",
+"book": "1Sam",
+"ch": 21
+},
+{
+"osis": "1Sam",
+"book": "1Sam",
+"ch": 22
+},
+{
+"osis": "1Sam",
+"book": "1Sam",
+"ch": 23
+},
+{
+"osis": "1Sam",
+"book": "1Sam",
+"ch": 24
+},
+{
+"osis": "1Sam",
+"book": "1Sam",
+"ch": 25
+},
+{
+"osis": "1Sam",
+"book": "1Sam",
+"ch": 26
+},
+{
+"osis": "1Sam",
+"book": "1Sam",
+"ch": 27
+},
+{
+"osis": "1Sam",
+"book": "1Sam",
+"ch": 28
+},
+{
+"osis": "1Sam",
+"book": "1Sam",
+"ch": 29
+},
+{
+"osis": "1Sam",
+"book": "1Sam",
+"ch": 3
+},
+{
+"osis": "1Sam",
+"book": "1Sam",
+"ch": 30
+},
+{
+"osis": "1Sam",
+"book": "1Sam",
+"ch": 31
+},
+{
+"osis": "1Sam",
+"book": "1Sam",
+"ch": 4
+},
+{
+"osis": "1Sam",
+"book": "1Sam",
+"ch": 5
+},
+{
+"osis": "1Sam",
+"book": "1Sam",
+"ch": 6
+},
+{
+"osis": "1Sam",
+"book": "1Sam",
+"ch": 7
+},
+{
+"osis": "1Sam",
+"book": "1Sam",
+"ch": 8
+},
+{
+"osis": "1Sam",
+"book": "1Sam",
+"ch": 9
+},
+{
+"osis": "1Thess",
+"book": "1Thess",
+"ch": 1
+},
+{
+"osis": "1Thess",
+"book": "1Thess",
+"ch": 2
+},
+{
+"osis": "1Thess",
+"book": "1Thess",
+"ch": 3
+},
+{
+"osis": "1Thess",
+"book": "1Thess",
+"ch": 4
+},
+{
+"osis": "1Thess",
+"book": "1Thess",
+"ch": 5
+},
+{
+"osis": "1Tim",
+"book": "1Tim",
+"ch": 1
+},
+{
+"osis": "1Tim",
+"book": "1Tim",
+"ch": 2
+},
+{
+"osis": "1Tim",
+"book": "1Tim",
+"ch": 3
+},
+{
+"osis": "1Tim",
+"book": "1Tim",
+"ch": 4
+},
+{
+"osis": "1Tim",
+"book": "1Tim",
+"ch": 5
+},
+{
+"osis": "1Tim",
+"book": "1Tim",
+"ch": 6
+},
+{
+"osis": "2Chr",
+"book": "2Chr",
+"ch": 1
+},
+{
+"osis": "2Chr",
+"book": "2Chr",
+"ch": 10
+},
+{
+"osis": "2Chr",
+"book": "2Chr",
+"ch": 11
+},
+{
+"osis": "2Chr",
+"book": "2Chr",
+"ch": 12
+},
+{
+"osis": "2Chr",
+"book": "2Chr",
+"ch": 13
+},
+{
+"osis": "2Chr",
+"book": "2Chr",
+"ch": 14
+},
+{
+"osis": "2Chr",
+"book": "2Chr",
+"ch": 15
+},
+{
+"osis": "2Chr",
+"book": "2Chr",
+"ch": 16
+},
+{
+"osis": "2Chr",
+"book": "2Chr",
+"ch": 17
+},
+{
+"osis": "2Chr",
+"book": "2Chr",
+"ch": 18
+},
+{
+"osis": "2Chr",
+"book": "2Chr",
+"ch": 19
+},
+{
+"osis": "2Chr",
+"book": "2Chr",
+"ch": 2
+},
+{
+"osis": "2Chr",
+"book": "2Chr",
+"ch": 20
+},
+{
+"osis": "2Chr",
+"book": "2Chr",
+"ch": 21
+},
+{
+"osis": "2Chr",
+"book": "2Chr",
+"ch": 22
+},
+{
+"osis": "2Chr",
+"book": "2Chr",
+"ch": 23
+},
+{
+"osis": "2Chr",
+"book": "2Chr",
+"ch": 24
+},
+{
+"osis": "2Chr",
+"book": "2Chr",
+"ch": 25
+},
+{
+"osis": "2Chr",
+"book": "2Chr",
+"ch": 26
+},
+{
+"osis": "2Chr",
+"book": "2Chr",
+"ch": 27
+},
+{
+"osis": "2Chr",
+"book": "2Chr",
+"ch": 28
+},
+{
+"osis": "2Chr",
+"book": "2Chr",
+"ch": 29
+},
+{
+"osis": "2Chr",
+"book": "2Chr",
+"ch": 3
+},
+{
+"osis": "2Chr",
+"book": "2Chr",
+"ch": 30
+},
+{
+"osis": "2Chr",
+"book": "2Chr",
+"ch": 31
+},
+{
+"osis": "2Chr",
+"book": "2Chr",
+"ch": 32
+},
+{
+"osis": "2Chr",
+"book": "2Chr",
+"ch": 33
+},
+{
+"osis": "2Chr",
+"book": "2Chr",
+"ch": 34
+},
+{
+"osis": "2Chr",
+"book": "2Chr",
+"ch": 35
+},
+{
+"osis": "2Chr",
+"book": "2Chr",
+"ch": 36
+},
+{
+"osis": "2Chr",
+"book": "2Chr",
+"ch": 4
+},
+{
+"osis": "2Chr",
+"book": "2Chr",
+"ch": 5
+},
+{
+"osis": "2Chr",
+"book": "2Chr",
+"ch": 6
+},
+{
+"osis": "2Chr",
+"book": "2Chr",
+"ch": 7
+},
+{
+"osis": "2Chr",
+"book": "2Chr",
+"ch": 8
+},
+{
+"osis": "2Chr",
+"book": "2Chr",
+"ch": 9
+},
+{
+"osis": "2Cor",
+"book": "2Cor",
+"ch": 1
+},
+{
+"osis": "2Cor",
+"book": "2Cor",
+"ch": 10
+},
+{
+"osis": "2Cor",
+"book": "2Cor",
+"ch": 11
+},
+{
+"osis": "2Cor",
+"book": "2Cor",
+"ch": 12
+},
+{
+"osis": "2Cor",
+"book": "2Cor",
+"ch": 13
+},
+{
+"osis": "2Cor",
+"book": "2Cor",
+"ch": 2
+},
+{
+"osis": "2Cor",
+"book": "2Cor",
+"ch": 3
+},
+{
+"osis": "2Cor",
+"book": "2Cor",
+"ch": 4
+},
+{
+"osis": "2Cor",
+"book": "2Cor",
+"ch": 5
+},
+{
+"osis": "2Cor",
+"book": "2Cor",
+"ch": 6
+},
+{
+"osis": "2Cor",
+"book": "2Cor",
+"ch": 7
+},
+{
+"osis": "2Cor",
+"book": "2Cor",
+"ch": 8
+},
+{
+"osis": "2Cor",
+"book": "2Cor",
+"ch": 9
+},
+{
+"osis": "2John",
+"book": "2John",
+"ch": 1
+},
+{
+"osis": "2Kgs",
+"book": "2Kgs",
+"ch": 1
+},
+{
+"osis": "2Kgs",
+"book": "2Kgs",
+"ch": 10
+},
+{
+"osis": "2Kgs",
+"book": "2Kgs",
+"ch": 11
+},
+{
+"osis": "2Kgs",
+"book": "2Kgs",
+"ch": 12
+},
+{
+"osis": "2Kgs",
+"book": "2Kgs",
+"ch": 13
+},
+{
+"osis": "2Kgs",
+"book": "2Kgs",
+"ch": 14
+},
+{
+"osis": "2Kgs",
+"book": "2Kgs",
+"ch": 15
+},
+{
+"osis": "2Kgs",
+"book": "2Kgs",
+"ch": 16
+},
+{
+"osis": "2Kgs",
+"book": "2Kgs",
+"ch": 17
+},
+{
+"osis": "2Kgs",
+"book": "2Kgs",
+"ch": 18
+},
+{
+"osis": "2Kgs",
+"book": "2Kgs",
+"ch": 19
+},
+{
+"osis": "2Kgs",
+"book": "2Kgs",
+"ch": 2
+},
+{
+"osis": "2Kgs",
+"book": "2Kgs",
+"ch": 20
+},
+{
+"osis": "2Kgs",
+"book": "2Kgs",
+"ch": 21
+},
+{
+"osis": "2Kgs",
+"book": "2Kgs",
+"ch": 22
+},
+{
+"osis": "2Kgs",
+"book": "2Kgs",
+"ch": 23
+},
+{
+"osis": "2Kgs",
+"book": "2Kgs",
+"ch": 24
+},
+{
+"osis": "2Kgs",
+"book": "2Kgs",
+"ch": 25
+},
+{
+"osis": "2Kgs",
+"book": "2Kgs",
+"ch": 3
+},
+{
+"osis": "2Kgs",
+"book": "2Kgs",
+"ch": 4
+},
+{
+"osis": "2Kgs",
+"book": "2Kgs",
+"ch": 5
+},
+{
+"osis": "2Kgs",
+"book": "2Kgs",
+"ch": 6
+},
+{
+"osis": "2Kgs",
+"book": "2Kgs",
+"ch": 7
+},
+{
+"osis": "2Kgs",
+"book": "2Kgs",
+"ch": 8
+},
+{
+"osis": "2Kgs",
+"book": "2Kgs",
+"ch": 9
+},
+{
+"osis": "2Pet",
+"book": "2Pet",
+"ch": 1
+},
+{
+"osis": "2Pet",
+"book": "2Pet",
+"ch": 2
+},
+{
+"osis": "2Pet",
+"book": "2Pet",
+"ch": 3
+},
+{
+"osis": "2Sam",
+"book": "2Sam",
+"ch": 1
+},
+{
+"osis": "2Sam",
+"book": "2Sam",
+"ch": 10
+},
+{
+"osis": "2Sam",
+"book": "2Sam",
+"ch": 11
+},
+{
+"osis": "2Sam",
+"book": "2Sam",
+"ch": 12
+},
+{
+"osis": "2Sam",
+"book": "2Sam",
+"ch": 13
+},
+{
+"osis": "2Sam",
+"book": "2Sam",
+"ch": 14
+},
+{
+"osis": "2Sam",
+"book": "2Sam",
+"ch": 15
+},
+{
+"osis": "2Sam",
+"book": "2Sam",
+"ch": 16
+},
+{
+"osis": "2Sam",
+"book": "2Sam",
+"ch": 17
+},
+{
+"osis": "2Sam",
+"book": "2Sam",
+"ch": 18
+},
+{
+"osis": "2Sam",
+"book": "2Sam",
+"ch": 19
+},
+{
+"osis": "2Sam",
+"book": "2Sam",
+"ch": 2
+},
+{
+"osis": "2Sam",
+"book": "2Sam",
+"ch": 20
+},
+{
+"osis": "2Sam",
+"book": "2Sam",
+"ch": 21
+},
+{
+"osis": "2Sam",
+"book": "2Sam",
+"ch": 22
+},
+{
+"osis": "2Sam",
+"book": "2Sam",
+"ch": 23
+},
+{
+"osis": "2Sam",
+"book": "2Sam",
+"ch": 24
+},
+{
+"osis": "2Sam",
+"book": "2Sam",
+"ch": 3
+},
+{
+"osis": "2Sam",
+"book": "2Sam",
+"ch": 4
+},
+{
+"osis": "2Sam",
+"book": "2Sam",
+"ch": 5
+},
+{
+"osis": "2Sam",
+"book": "2Sam",
+"ch": 6
+},
+{
+"osis": "2Sam",
+"book": "2Sam",
+"ch": 7
+},
+{
+"osis": "2Sam",
+"book": "2Sam",
+"ch": 8
+},
+{
+"osis": "2Sam",
+"book": "2Sam",
+"ch": 9
+},
+{
+"osis": "2Thess",
+"book": "2Thess",
+"ch": 1
+},
+{
+"osis": "2Thess",
+"book": "2Thess",
+"ch": 2
+},
+{
+"osis": "2Thess",
+"book": "2Thess",
+"ch": 3
+},
+{
+"osis": "2Tim",
+"book": "2Tim",
+"ch": 1
+},
+{
+"osis": "2Tim",
+"book": "2Tim",
+"ch": 2
+},
+{
+"osis": "2Tim",
+"book": "2Tim",
+"ch": 3
+},
+{
+"osis": "2Tim",
+"book": "2Tim",
+"ch": 4
+},
+{
+"osis": "3John",
+"book": "3John",
+"ch": 1
+},
+{
+"osis": "Acts",
+"book": "Acts",
+"ch": 1
+},
+{
+"osis": "Acts",
+"book": "Acts",
+"ch": 10
+},
+{
+"osis": "Acts",
+"book": "Acts",
+"ch": 11
+},
+{
+"osis": "Acts",
+"book": "Acts",
+"ch": 12
+},
+{
+"osis": "Acts",
+"book": "Acts",
+"ch": 13
+},
+{
+"osis": "Acts",
+"book": "Acts",
+"ch": 14
+},
+{
+"osis": "Acts",
+"book": "Acts",
+"ch": 15
+},
+{
+"osis": "Acts",
+"book": "Acts",
+"ch": 16
+},
+{
+"osis": "Acts",
+"book": "Acts",
+"ch": 17
+},
+{
+"osis": "Acts",
+"book": "Acts",
+"ch": 18
+},
+{
+"osis": "Acts",
+"book": "Acts",
+"ch": 19
+},
+{
+"osis": "Acts",
+"book": "Acts",
+"ch": 2
+},
+{
+"osis": "Acts",
+"book": "Acts",
+"ch": 20
+},
+{
+"osis": "Acts",
+"book": "Acts",
+"ch": 21
+},
+{
+"osis": "Acts",
+"book": "Acts",
+"ch": 22
+},
+{
+"osis": "Acts",
+"book": "Acts",
+"ch": 23
+},
+{
+"osis": "Acts",
+"book": "Acts",
+"ch": 24
+},
+{
+"osis": "Acts",
+"book": "Acts",
+"ch": 25
+},
+{
+"osis": "Acts",
+"book": "Acts",
+"ch": 26
+},
+{
+"osis": "Acts",
+"book": "Acts",
+"ch": 27
+},
+{
+"osis": "Acts",
+"book": "Acts",
+"ch": 28
+},
+{
+"osis": "Acts",
+"book": "Acts",
+"ch": 3
+},
+{
+"osis": "Acts",
+"book": "Acts",
+"ch": 4
+},
+{
+"osis": "Acts",
+"book": "Acts",
+"ch": 5
+},
+{
+"osis": "Acts",
+"book": "Acts",
+"ch": 6
+},
+{
+"osis": "Acts",
+"book": "Acts",
+"ch": 7
+},
+{
+"osis": "Acts",
+"book": "Acts",
+"ch": 8
+},
+{
+"osis": "Acts",
+"book": "Acts",
+"ch": 9
+},
+{
+"osis": "Amos",
+"book": "Amos",
+"ch": 1
+},
+{
+"osis": "Amos",
+"book": "Amos",
+"ch": 2
+},
+{
+"osis": "Amos",
+"book": "Amos",
+"ch": 3
+},
+{
+"osis": "Amos",
+"book": "Amos",
+"ch": 4
+},
+{
+"osis": "Amos",
+"book": "Amos",
+"ch": 5
+},
+{
+"osis": "Amos",
+"book": "Amos",
+"ch": 6
+},
+{
+"osis": "Amos",
+"book": "Amos",
+"ch": 7
+},
+{
+"osis": "Amos",
+"book": "Amos",
+"ch": 8
+},
+{
+"osis": "Amos",
+"book": "Amos",
+"ch": 9
+},
+{
+"osis": "Col",
+"book": "Col",
+"ch": 1
+},
+{
+"osis": "Col",
+"book": "Col",
+"ch": 2
+},
+{
+"osis": "Col",
+"book": "Col",
+"ch": 3
+},
+{
+"osis": "Col",
+"book": "Col",
+"ch": 4
+},
+{
+"osis": "Dan",
+"book": "Dan",
+"ch": 1
+},
+{
+"osis": "Dan",
+"book": "Dan",
+"ch": 10
+},
+{
+"osis": "Dan",
+"book": "Dan",
+"ch": 11
+},
+{
+"osis": "Dan",
+"book": "Dan",
+"ch": 12
+},
+{
+"osis": "Dan",
+"book": "Dan",
+"ch": 2
+},
+{
+"osis": "Dan",
+"book": "Dan",
+"ch": 3
+},
+{
+"osis": "Dan",
+"book": "Dan",
+"ch": 4
+},
+{
+"osis": "Dan",
+"book": "Dan",
+"ch": 5
+},
+{
+"osis": "Dan",
+"book": "Dan",
+"ch": 6
+},
+{
+"osis": "Dan",
+"book": "Dan",
+"ch": 7
+},
+{
+"osis": "Dan",
+"book": "Dan",
+"ch": 8
+},
+{
+"osis": "Dan",
+"book": "Dan",
+"ch": 9
+},
+{
+"osis": "Deut",
+"book": "Deut",
+"ch": 1
+},
+{
+"osis": "Deut",
+"book": "Deut",
+"ch": 10
+},
+{
+"osis": "Deut",
+"book": "Deut",
+"ch": 11
+},
+{
+"osis": "Deut",
+"book": "Deut",
+"ch": 12
+},
+{
+"osis": "Deut",
+"book": "Deut",
+"ch": 13
+},
+{
+"osis": "Deut",
+"book": "Deut",
+"ch": 14
+},
+{
+"osis": "Deut",
+"book": "Deut",
+"ch": 15
+},
+{
+"osis": "Deut",
+"book": "Deut",
+"ch": 16
+},
+{
+"osis": "Deut",
+"book": "Deut",
+"ch": 17
+},
+{
+"osis": "Deut",
+"book": "Deut",
+"ch": 18
+},
+{
+"osis": "Deut",
+"book": "Deut",
+"ch": 19
+},
+{
+"osis": "Deut",
+"book": "Deut",
+"ch": 2
+},
+{
+"osis": "Deut",
+"book": "Deut",
+"ch": 20
+},
+{
+"osis": "Deut",
+"book": "Deut",
+"ch": 21
+},
+{
+"osis": "Deut",
+"book": "Deut",
+"ch": 22
+},
+{
+"osis": "Deut",
+"book": "Deut",
+"ch": 23
+},
+{
+"osis": "Deut",
+"book": "Deut",
+"ch": 24
+},
+{
+"osis": "Deut",
+"book": "Deut",
+"ch": 25
+},
+{
+"osis": "Deut",
+"book": "Deut",
+"ch": 26
+},
+{
+"osis": "Deut",
+"book": "Deut",
+"ch": 27
+},
+{
+"osis": "Deut",
+"book": "Deut",
+"ch": 28
+},
+{
+"osis": "Deut",
+"book": "Deut",
+"ch": 29
+},
+{
+"osis": "Deut",
+"book": "Deut",
+"ch": 3
+},
+{
+"osis": "Deut",
+"book": "Deut",
+"ch": 30
+},
+{
+"osis": "Deut",
+"book": "Deut",
+"ch": 31
+},
+{
+"osis": "Deut",
+"book": "Deut",
+"ch": 32
+},
+{
+"osis": "Deut",
+"book": "Deut",
+"ch": 33
+},
+{
+"osis": "Deut",
+"book": "Deut",
+"ch": 34
+},
+{
+"osis": "Deut",
+"book": "Deut",
+"ch": 4
+},
+{
+"osis": "Deut",
+"book": "Deut",
+"ch": 5
+},
+{
+"osis": "Deut",
+"book": "Deut",
+"ch": 6
+},
+{
+"osis": "Deut",
+"book": "Deut",
+"ch": 7
+},
+{
+"osis": "Deut",
+"book": "Deut",
+"ch": 8
+},
+{
+"osis": "Deut",
+"book": "Deut",
+"ch": 9
+},
+{
+"osis": "Eccl",
+"book": "Eccl",
+"ch": 1
+},
+{
+"osis": "Eccl",
+"book": "Eccl",
+"ch": 10
+},
+{
+"osis": "Eccl",
+"book": "Eccl",
+"ch": 11
+},
+{
+"osis": "Eccl",
+"book": "Eccl",
+"ch": 12
+},
+{
+"osis": "Eccl",
+"book": "Eccl",
+"ch": 2
+},
+{
+"osis": "Eccl",
+"book": "Eccl",
+"ch": 3
+},
+{
+"osis": "Eccl",
+"book": "Eccl",
+"ch": 4
+},
+{
+"osis": "Eccl",
+"book": "Eccl",
+"ch": 5
+},
+{
+"osis": "Eccl",
+"book": "Eccl",
+"ch": 6
+},
+{
+"osis": "Eccl",
+"book": "Eccl",
+"ch": 7
+},
+{
+"osis": "Eccl",
+"book": "Eccl",
+"ch": 8
+},
+{
+"osis": "Eccl",
+"book": "Eccl",
+"ch": 9
+},
+{
+"osis": "Eph",
+"book": "Eph",
+"ch": 1
+},
+{
+"osis": "Eph",
+"book": "Eph",
+"ch": 2
+},
+{
+"osis": "Eph",
+"book": "Eph",
+"ch": 3
+},
+{
+"osis": "Eph",
+"book": "Eph",
+"ch": 4
+},
+{
+"osis": "Eph",
+"book": "Eph",
+"ch": 5
+},
+{
+"osis": "Eph",
+"book": "Eph",
+"ch": 6
+},
+{
+"osis": "Esth",
+"book": "Esth",
+"ch": 1
+},
+{
+"osis": "Esth",
+"book": "Esth",
+"ch": 10
+},
+{
+"osis": "Esth",
+"book": "Esth",
+"ch": 2
+},
+{
+"osis": "Esth",
+"book": "Esth",
+"ch": 3
+},
+{
+"osis": "Esth",
+"book": "Esth",
+"ch": 4
+},
+{
+"osis": "Esth",
+"book": "Esth",
+"ch": 5
+},
+{
+"osis": "Esth",
+"book": "Esth",
+"ch": 6
+},
+{
+"osis": "Esth",
+"book": "Esth",
+"ch": 7
+},
+{
+"osis": "Esth",
+"book": "Esth",
+"ch": 8
+},
+{
+"osis": "Esth",
+"book": "Esth",
+"ch": 9
+},
+{
+"osis": "Exod",
+"book": "Exod",
+"ch": 1
+},
+{
+"osis": "Exod",
+"book": "Exod",
+"ch": 10
+},
+{
+"osis": "Exod",
+"book": "Exod",
+"ch": 11
+},
+{
+"osis": "Exod",
+"book": "Exod",
+"ch": 12
+},
+{
+"osis": "Exod",
+"book": "Exod",
+"ch": 13
+},
+{
+"osis": "Exod",
+"book": "Exod",
+"ch": 14
+},
+{
+"osis": "Exod",
+"book": "Exod",
+"ch": 15
+},
+{
+"osis": "Exod",
+"book": "Exod",
+"ch": 16
+},
+{
+"osis": "Exod",
+"book": "Exod",
+"ch": 17
+},
+{
+"osis": "Exod",
+"book": "Exod",
+"ch": 18
+},
+{
+"osis": "Exod",
+"book": "Exod",
+"ch": 19
+},
+{
+"osis": "Exod",
+"book": "Exod",
+"ch": 2
+},
+{
+"osis": "Exod",
+"book": "Exod",
+"ch": 20
+},
+{
+"osis": "Exod",
+"book": "Exod",
+"ch": 21
+},
+{
+"osis": "Exod",
+"book": "Exod",
+"ch": 22
+},
+{
+"osis": "Exod",
+"book": "Exod",
+"ch": 23
+},
+{
+"osis": "Exod",
+"book": "Exod",
+"ch": 24
+},
+{
+"osis": "Exod",
+"book": "Exod",
+"ch": 25
+},
+{
+"osis": "Exod",
+"book": "Exod",
+"ch": 26
+},
+{
+"osis": "Exod",
+"book": "Exod",
+"ch": 27
+},
+{
+"osis": "Exod",
+"book": "Exod",
+"ch": 28
+},
+{
+"osis": "Exod",
+"book": "Exod",
+"ch": 29
+},
+{
+"osis": "Exod",
+"book": "Exod",
+"ch": 3
+},
+{
+"osis": "Exod",
+"book": "Exod",
+"ch": 30
+},
+{
+"osis": "Exod",
+"book": "Exod",
+"ch": 31
+},
+{
+"osis": "Exod",
+"book": "Exod",
+"ch": 32
+},
+{
+"osis": "Exod",
+"book": "Exod",
+"ch": 33
+},
+{
+"osis": "Exod",
+"book": "Exod",
+"ch": 34
+},
+{
+"osis": "Exod",
+"book": "Exod",
+"ch": 35
+},
+{
+"osis": "Exod",
+"book": "Exod",
+"ch": 36
+},
+{
+"osis": "Exod",
+"book": "Exod",
+"ch": 37
+},
+{
+"osis": "Exod",
+"book": "Exod",
+"ch": 38
+},
+{
+"osis": "Exod",
+"book": "Exod",
+"ch": 39
+},
+{
+"osis": "Exod",
+"book": "Exod",
+"ch": 4
+},
+{
+"osis": "Exod",
+"book": "Exod",
+"ch": 40
+},
+{
+"osis": "Exod",
+"book": "Exod",
+"ch": 5
+},
+{
+"osis": "Exod",
+"book": "Exod",
+"ch": 6
+},
+{
+"osis": "Exod",
+"book": "Exod",
+"ch": 7
+},
+{
+"osis": "Exod",
+"book": "Exod",
+"ch": 8
+},
+{
+"osis": "Exod",
+"book": "Exod",
+"ch": 9
+},
+{
+"osis": "Ezek",
+"book": "Ezek",
+"ch": 1
+},
+{
+"osis": "Ezek",
+"book": "Ezek",
+"ch": 10
+},
+{
+"osis": "Ezek",
+"book": "Ezek",
+"ch": 11
+},
+{
+"osis": "Ezek",
+"book": "Ezek",
+"ch": 12
+},
+{
+"osis": "Ezek",
+"book": "Ezek",
+"ch": 13
+},
+{
+"osis": "Ezek",
+"book": "Ezek",
+"ch": 14
+},
+{
+"osis": "Ezek",
+"book": "Ezek",
+"ch": 15
+},
+{
+"osis": "Ezek",
+"book": "Ezek",
+"ch": 16
+},
+{
+"osis": "Ezek",
+"book": "Ezek",
+"ch": 17
+},
+{
+"osis": "Ezek",
+"book": "Ezek",
+"ch": 18
+},
+{
+"osis": "Ezek",
+"book": "Ezek",
+"ch": 19
+},
+{
+"osis": "Ezek",
+"book": "Ezek",
+"ch": 2
+},
+{
+"osis": "Ezek",
+"book": "Ezek",
+"ch": 20
+},
+{
+"osis": "Ezek",
+"book": "Ezek",
+"ch": 21
+},
+{
+"osis": "Ezek",
+"book": "Ezek",
+"ch": 22
+},
+{
+"osis": "Ezek",
+"book": "Ezek",
+"ch": 23
+},
+{
+"osis": "Ezek",
+"book": "Ezek",
+"ch": 24
+},
+{
+"osis": "Ezek",
+"book": "Ezek",
+"ch": 25
+},
+{
+"osis": "Ezek",
+"book": "Ezek",
+"ch": 26
+},
+{
+"osis": "Ezek",
+"book": "Ezek",
+"ch": 27
+},
+{
+"osis": "Ezek",
+"book": "Ezek",
+"ch": 28
+},
+{
+"osis": "Ezek",
+"book": "Ezek",
+"ch": 29
+},
+{
+"osis": "Ezek",
+"book": "Ezek",
+"ch": 3
+},
+{
+"osis": "Ezek",
+"book": "Ezek",
+"ch": 30
+},
+{
+"osis": "Ezek",
+"book": "Ezek",
+"ch": 31
+},
+{
+"osis": "Ezek",
+"book": "Ezek",
+"ch": 32
+},
+{
+"osis": "Ezek",
+"book": "Ezek",
+"ch": 33
+},
+{
+"osis": "Ezek",
+"book": "Ezek",
+"ch": 34
+},
+{
+"osis": "Ezek",
+"book": "Ezek",
+"ch": 35
+},
+{
+"osis": "Ezek",
+"book": "Ezek",
+"ch": 36
+},
+{
+"osis": "Ezek",
+"book": "Ezek",
+"ch": 37
+},
+{
+"osis": "Ezek",
+"book": "Ezek",
+"ch": 38
+},
+{
+"osis": "Ezek",
+"book": "Ezek",
+"ch": 39
+},
+{
+"osis": "Ezek",
+"book": "Ezek",
+"ch": 4
+},
+{
+"osis": "Ezek",
+"book": "Ezek",
+"ch": 40
+},
+{
+"osis": "Ezek",
+"book": "Ezek",
+"ch": 41
+},
+{
+"osis": "Ezek",
+"book": "Ezek",
+"ch": 42
+},
+{
+"osis": "Ezek",
+"book": "Ezek",
+"ch": 43
+},
+{
+"osis": "Ezek",
+"book": "Ezek",
+"ch": 44
+},
+{
+"osis": "Ezek",
+"book": "Ezek",
+"ch": 45
+},
+{
+"osis": "Ezek",
+"book": "Ezek",
+"ch": 46
+},
+{
+"osis": "Ezek",
+"book": "Ezek",
+"ch": 47
+},
+{
+"osis": "Ezek",
+"book": "Ezek",
+"ch": 48
+},
+{
+"osis": "Ezek",
+"book": "Ezek",
+"ch": 5
+},
+{
+"osis": "Ezek",
+"book": "Ezek",
+"ch": 6
+},
+{
+"osis": "Ezek",
+"book": "Ezek",
+"ch": 7
+},
+{
+"osis": "Ezek",
+"book": "Ezek",
+"ch": 8
+},
+{
+"osis": "Ezek",
+"book": "Ezek",
+"ch": 9
+},
+{
+"osis": "Ezra",
+"book": "Ezra",
+"ch": 1
+},
+{
+"osis": "Ezra",
+"book": "Ezra",
+"ch": 10
+},
+{
+"osis": "Ezra",
+"book": "Ezra",
+"ch": 2
+},
+{
+"osis": "Ezra",
+"book": "Ezra",
+"ch": 3
+},
+{
+"osis": "Ezra",
+"book": "Ezra",
+"ch": 4
+},
+{
+"osis": "Ezra",
+"book": "Ezra",
+"ch": 5
+},
+{
+"osis": "Ezra",
+"book": "Ezra",
+"ch": 6
+},
+{
+"osis": "Ezra",
+"book": "Ezra",
+"ch": 7
+},
+{
+"osis": "Ezra",
+"book": "Ezra",
+"ch": 8
+},
+{
+"osis": "Ezra",
+"book": "Ezra",
+"ch": 9
+},
+{
+"osis": "Gal",
+"book": "Gal",
+"ch": 1
+},
+{
+"osis": "Gal",
+"book": "Gal",
+"ch": 2
+},
+{
+"osis": "Gal",
+"book": "Gal",
+"ch": 3
+},
+{
+"osis": "Gal",
+"book": "Gal",
+"ch": 4
+},
+{
+"osis": "Gal",
+"book": "Gal",
+"ch": 5
+},
+{
+"osis": "Gal",
+"book": "Gal",
+"ch": 6
+},
+{
+"osis": "Gen",
+"book": "Gen",
+"ch": 1
+},
+{
+"osis": "Gen",
+"book": "Gen",
+"ch": 10
+},
+{
+"osis": "Gen",
+"book": "Gen",
+"ch": 11
+},
+{
+"osis": "Gen",
+"book": "Gen",
+"ch": 12
+},
+{
+"osis": "Gen",
+"book": "Gen",
+"ch": 13
+},
+{
+"osis": "Gen",
+"book": "Gen",
+"ch": 14
+},
+{
+"osis": "Gen",
+"book": "Gen",
+"ch": 15
+},
+{
+"osis": "Gen",
+"book": "Gen",
+"ch": 16
+},
+{
+"osis": "Gen",
+"book": "Gen",
+"ch": 17
+},
+{
+"osis": "Gen",
+"book": "Gen",
+"ch": 18
+},
+{
+"osis": "Gen",
+"book": "Gen",
+"ch": 19
+},
+{
+"osis": "Gen",
+"book": "Gen",
+"ch": 2
+},
+{
+"osis": "Gen",
+"book": "Gen",
+"ch": 20
+},
+{
+"osis": "Gen",
+"book": "Gen",
+"ch": 21
+},
+{
+"osis": "Gen",
+"book": "Gen",
+"ch": 22
+},
+{
+"osis": "Gen",
+"book": "Gen",
+"ch": 23
+},
+{
+"osis": "Gen",
+"book": "Gen",
+"ch": 24
+},
+{
+"osis": "Gen",
+"book": "Gen",
+"ch": 25
+},
+{
+"osis": "Gen",
+"book": "Gen",
+"ch": 26
+},
+{
+"osis": "Gen",
+"book": "Gen",
+"ch": 27
+},
+{
+"osis": "Gen",
+"book": "Gen",
+"ch": 28
+},
+{
+"osis": "Gen",
+"book": "Gen",
+"ch": 29
+},
+{
+"osis": "Gen",
+"book": "Gen",
+"ch": 3
+},
+{
+"osis": "Gen",
+"book": "Gen",
+"ch": 30
+},
+{
+"osis": "Gen",
+"book": "Gen",
+"ch": 31
+},
+{
+"osis": "Gen",
+"book": "Gen",
+"ch": 32
+},
+{
+"osis": "Gen",
+"book": "Gen",
+"ch": 33
+},
+{
+"osis": "Gen",
+"book": "Gen",
+"ch": 34
+},
+{
+"osis": "Gen",
+"book": "Gen",
+"ch": 35
+},
+{
+"osis": "Gen",
+"book": "Gen",
+"ch": 36
+},
+{
+"osis": "Gen",
+"book": "Gen",
+"ch": 37
+},
+{
+"osis": "Gen",
+"book": "Gen",
+"ch": 38
+},
+{
+"osis": "Gen",
+"book": "Gen",
+"ch": 39
+},
+{
+"osis": "Gen",
+"book": "Gen",
+"ch": 4
+},
+{
+"osis": "Gen",
+"book": "Gen",
+"ch": 40
+},
+{
+"osis": "Gen",
+"book": "Gen",
+"ch": 41
+},
+{
+"osis": "Gen",
+"book": "Gen",
+"ch": 42
+},
+{
+"osis": "Gen",
+"book": "Gen",
+"ch": 43
+},
+{
+"osis": "Gen",
+"book": "Gen",
+"ch": 44
+},
+{
+"osis": "Gen",
+"book": "Gen",
+"ch": 45
+},
+{
+"osis": "Gen",
+"book": "Gen",
+"ch": 46
+},
+{
+"osis": "Gen",
+"book": "Gen",
+"ch": 47
+},
+{
+"osis": "Gen",
+"book": "Gen",
+"ch": 48
+},
+{
+"osis": "Gen",
+"book": "Gen",
+"ch": 49
+},
+{
+"osis": "Gen",
+"book": "Gen",
+"ch": 5
+},
+{
+"osis": "Gen",
+"book": "Gen",
+"ch": 50
+},
+{
+"osis": "Gen",
+"book": "Gen",
+"ch": 6
+},
+{
+"osis": "Gen",
+"book": "Gen",
+"ch": 7
+},
+{
+"osis": "Gen",
+"book": "Gen",
+"ch": 8
+},
+{
+"osis": "Gen",
+"book": "Gen",
+"ch": 9
+},
+{
+"osis": "Hab",
+"book": "Hab",
+"ch": 1
+},
+{
+"osis": "Hab",
+"book": "Hab",
+"ch": 2
+},
+{
+"osis": "Hab",
+"book": "Hab",
+"ch": 3
+},
+{
+"osis": "Hag",
+"book": "Hag",
+"ch": 1
+},
+{
+"osis": "Hag",
+"book": "Hag",
+"ch": 2
+},
+{
+"osis": "Heb",
+"book": "Heb",
+"ch": 1
+},
+{
+"osis": "Heb",
+"book": "Heb",
+"ch": 10
+},
+{
+"osis": "Heb",
+"book": "Heb",
+"ch": 11
+},
+{
+"osis": "Heb",
+"book": "Heb",
+"ch": 12
+},
+{
+"osis": "Heb",
+"book": "Heb",
+"ch": 13
+},
+{
+"osis": "Heb",
+"book": "Heb",
+"ch": 2
+},
+{
+"osis": "Heb",
+"book": "Heb",
+"ch": 3
+},
+{
+"osis": "Heb",
+"book": "Heb",
+"ch": 4
+},
+{
+"osis": "Heb",
+"book": "Heb",
+"ch": 5
+},
+{
+"osis": "Heb",
+"book": "Heb",
+"ch": 6
+},
+{
+"osis": "Heb",
+"book": "Heb",
+"ch": 7
+},
+{
+"osis": "Heb",
+"book": "Heb",
+"ch": 8
+},
+{
+"osis": "Heb",
+"book": "Heb",
+"ch": 9
+},
+{
+"osis": "Hos",
+"book": "Hos",
+"ch": 1
+},
+{
+"osis": "Hos",
+"book": "Hos",
+"ch": 10
+},
+{
+"osis": "Hos",
+"book": "Hos",
+"ch": 11
+},
+{
+"osis": "Hos",
+"book": "Hos",
+"ch": 12
+},
+{
+"osis": "Hos",
+"book": "Hos",
+"ch": 13
+},
+{
+"osis": "Hos",
+"book": "Hos",
+"ch": 14
+},
+{
+"osis": "Hos",
+"book": "Hos",
+"ch": 2
+},
+{
+"osis": "Hos",
+"book": "Hos",
+"ch": 3
+},
+{
+"osis": "Hos",
+"book": "Hos",
+"ch": 4
+},
+{
+"osis": "Hos",
+"book": "Hos",
+"ch": 5
+},
+{
+"osis": "Hos",
+"book": "Hos",
+"ch": 6
+},
+{
+"osis": "Hos",
+"book": "Hos",
+"ch": 7
+},
+{
+"osis": "Hos",
+"book": "Hos",
+"ch": 8
+},
+{
+"osis": "Hos",
+"book": "Hos",
+"ch": 9
+},
+{
+"osis": "Isa",
+"book": "Isa",
+"ch": 1
+},
+{
+"osis": "Isa",
+"book": "Isa",
+"ch": 10
+},
+{
+"osis": "Isa",
+"book": "Isa",
+"ch": 11
+},
+{
+"osis": "Isa",
+"book": "Isa",
+"ch": 12
+},
+{
+"osis": "Isa",
+"book": "Isa",
+"ch": 13
+},
+{
+"osis": "Isa",
+"book": "Isa",
+"ch": 14
+},
+{
+"osis": "Isa",
+"book": "Isa",
+"ch": 15
+},
+{
+"osis": "Isa",
+"book": "Isa",
+"ch": 16
+},
+{
+"osis": "Isa",
+"book": "Isa",
+"ch": 17
+},
+{
+"osis": "Isa",
+"book": "Isa",
+"ch": 18
+},
+{
+"osis": "Isa",
+"book": "Isa",
+"ch": 19
+},
+{
+"osis": "Isa",
+"book": "Isa",
+"ch": 2
+},
+{
+"osis": "Isa",
+"book": "Isa",
+"ch": 20
+},
+{
+"osis": "Isa",
+"book": "Isa",
+"ch": 21
+},
+{
+"osis": "Isa",
+"book": "Isa",
+"ch": 22
+},
+{
+"osis": "Isa",
+"book": "Isa",
+"ch": 23
+},
+{
+"osis": "Isa",
+"book": "Isa",
+"ch": 24
+},
+{
+"osis": "Isa",
+"book": "Isa",
+"ch": 25
+},
+{
+"osis": "Isa",
+"book": "Isa",
+"ch": 26
+},
+{
+"osis": "Isa",
+"book": "Isa",
+"ch": 27
+},
+{
+"osis": "Isa",
+"book": "Isa",
+"ch": 28
+},
+{
+"osis": "Isa",
+"book": "Isa",
+"ch": 29
+},
+{
+"osis": "Isa",
+"book": "Isa",
+"ch": 3
+},
+{
+"osis": "Isa",
+"book": "Isa",
+"ch": 30
+},
+{
+"osis": "Isa",
+"book": "Isa",
+"ch": 31
+},
+{
+"osis": "Isa",
+"book": "Isa",
+"ch": 32
+},
+{
+"osis": "Isa",
+"book": "Isa",
+"ch": 33
+},
+{
+"osis": "Isa",
+"book": "Isa",
+"ch": 34
+},
+{
+"osis": "Isa",
+"book": "Isa",
+"ch": 35
+},
+{
+"osis": "Isa",
+"book": "Isa",
+"ch": 36
+},
+{
+"osis": "Isa",
+"book": "Isa",
+"ch": 37
+},
+{
+"osis": "Isa",
+"book": "Isa",
+"ch": 38
+},
+{
+"osis": "Isa",
+"book": "Isa",
+"ch": 39
+},
+{
+"osis": "Isa",
+"book": "Isa",
+"ch": 4
+},
+{
+"osis": "Isa",
+"book": "Isa",
+"ch": 40
+},
+{
+"osis": "Isa",
+"book": "Isa",
+"ch": 41
+},
+{
+"osis": "Isa",
+"book": "Isa",
+"ch": 42
+},
+{
+"osis": "Isa",
+"book": "Isa",
+"ch": 43
+},
+{
+"osis": "Isa",
+"book": "Isa",
+"ch": 44
+},
+{
+"osis": "Isa",
+"book": "Isa",
+"ch": 45
+},
+{
+"osis": "Isa",
+"book": "Isa",
+"ch": 46
+},
+{
+"osis": "Isa",
+"book": "Isa",
+"ch": 47
+},
+{
+"osis": "Isa",
+"book": "Isa",
+"ch": 48
+},
+{
+"osis": "Isa",
+"book": "Isa",
+"ch": 49
+},
+{
+"osis": "Isa",
+"book": "Isa",
+"ch": 5
+},
+{
+"osis": "Isa",
+"book": "Isa",
+"ch": 50
+},
+{
+"osis": "Isa",
+"book": "Isa",
+"ch": 51
+},
+{
+"osis": "Isa",
+"book": "Isa",
+"ch": 52
+},
+{
+"osis": "Isa",
+"book": "Isa",
+"ch": 53
+},
+{
+"osis": "Isa",
+"book": "Isa",
+"ch": 54
+},
+{
+"osis": "Isa",
+"book": "Isa",
+"ch": 55
+},
+{
+"osis": "Isa",
+"book": "Isa",
+"ch": 56
+},
+{
+"osis": "Isa",
+"book": "Isa",
+"ch": 57
+},
+{
+"osis": "Isa",
+"book": "Isa",
+"ch": 58
+},
+{
+"osis": "Isa",
+"book": "Isa",
+"ch": 59
+},
+{
+"osis": "Isa",
+"book": "Isa",
+"ch": 6
+},
+{
+"osis": "Isa",
+"book": "Isa",
+"ch": 60
+},
+{
+"osis": "Isa",
+"book": "Isa",
+"ch": 61
+},
+{
+"osis": "Isa",
+"book": "Isa",
+"ch": 62
+},
+{
+"osis": "Isa",
+"book": "Isa",
+"ch": 63
+},
+{
+"osis": "Isa",
+"book": "Isa",
+"ch": 64
+},
+{
+"osis": "Isa",
+"book": "Isa",
+"ch": 65
+},
+{
+"osis": "Isa",
+"book": "Isa",
+"ch": 66
+},
+{
+"osis": "Isa",
+"book": "Isa",
+"ch": 7
+},
+{
+"osis": "Isa",
+"book": "Isa",
+"ch": 8
+},
+{
+"osis": "Isa",
+"book": "Isa",
+"ch": 9
+},
+{
+"osis": "Jas",
+"book": "Jas",
+"ch": 1
+},
+{
+"osis": "Jas",
+"book": "Jas",
+"ch": 2
+},
+{
+"osis": "Jas",
+"book": "Jas",
+"ch": 3
+},
+{
+"osis": "Jas",
+"book": "Jas",
+"ch": 4
+},
+{
+"osis": "Jas",
+"book": "Jas",
+"ch": 5
+},
+{
+"osis": "Jer",
+"book": "Jer",
+"ch": 1
+},
+{
+"osis": "Jer",
+"book": "Jer",
+"ch": 10
+},
+{
+"osis": "Jer",
+"book": "Jer",
+"ch": 11
+},
+{
+"osis": "Jer",
+"book": "Jer",
+"ch": 12
+},
+{
+"osis": "Jer",
+"book": "Jer",
+"ch": 13
+},
+{
+"osis": "Jer",
+"book": "Jer",
+"ch": 14
+},
+{
+"osis": "Jer",
+"book": "Jer",
+"ch": 15
+},
+{
+"osis": "Jer",
+"book": "Jer",
+"ch": 16
+},
+{
+"osis": "Jer",
+"book": "Jer",
+"ch": 17
+},
+{
+"osis": "Jer",
+"book": "Jer",
+"ch": 18
+},
+{
+"osis": "Jer",
+"book": "Jer",
+"ch": 19
+},
+{
+"osis": "Jer",
+"book": "Jer",
+"ch": 2
+},
+{
+"osis": "Jer",
+"book": "Jer",
+"ch": 20
+},
+{
+"osis": "Jer",
+"book": "Jer",
+"ch": 21
+},
+{
+"osis": "Jer",
+"book": "Jer",
+"ch": 22
+},
+{
+"osis": "Jer",
+"book": "Jer",
+"ch": 23
+},
+{
+"osis": "Jer",
+"book": "Jer",
+"ch": 24
+},
+{
+"osis": "Jer",
+"book": "Jer",
+"ch": 25
+},
+{
+"osis": "Jer",
+"book": "Jer",
+"ch": 26
+},
+{
+"osis": "Jer",
+"book": "Jer",
+"ch": 27
+},
+{
+"osis": "Jer",
+"book": "Jer",
+"ch": 28
+},
+{
+"osis": "Jer",
+"book": "Jer",
+"ch": 29
+},
+{
+"osis": "Jer",
+"book": "Jer",
+"ch": 3
+},
+{
+"osis": "Jer",
+"book": "Jer",
+"ch": 30
+},
+{
+"osis": "Jer",
+"book": "Jer",
+"ch": 31
+},
+{
+"osis": "Jer",
+"book": "Jer",
+"ch": 32
+},
+{
+"osis": "Jer",
+"book": "Jer",
+"ch": 33
+},
+{
+"osis": "Jer",
+"book": "Jer",
+"ch": 34
+},
+{
+"osis": "Jer",
+"book": "Jer",
+"ch": 35
+},
+{
+"osis": "Jer",
+"book": "Jer",
+"ch": 36
+},
+{
+"osis": "Jer",
+"book": "Jer",
+"ch": 37
+},
+{
+"osis": "Jer",
+"book": "Jer",
+"ch": 38
+},
+{
+"osis": "Jer",
+"book": "Jer",
+"ch": 39
+},
+{
+"osis": "Jer",
+"book": "Jer",
+"ch": 4
+},
+{
+"osis": "Jer",
+"book": "Jer",
+"ch": 40
+},
+{
+"osis": "Jer",
+"book": "Jer",
+"ch": 41
+},
+{
+"osis": "Jer",
+"book": "Jer",
+"ch": 42
+},
+{
+"osis": "Jer",
+"book": "Jer",
+"ch": 43
+},
+{
+"osis": "Jer",
+"book": "Jer",
+"ch": 44
+},
+{
+"osis": "Jer",
+"book": "Jer",
+"ch": 45
+},
+{
+"osis": "Jer",
+"book": "Jer",
+"ch": 46
+},
+{
+"osis": "Jer",
+"book": "Jer",
+"ch": 47
+},
+{
+"osis": "Jer",
+"book": "Jer",
+"ch": 48
+},
+{
+"osis": "Jer",
+"book": "Jer",
+"ch": 49
+},
+{
+"osis": "Jer",
+"book": "Jer",
+"ch": 5
+},
+{
+"osis": "Jer",
+"book": "Jer",
+"ch": 50
+},
+{
+"osis": "Jer",
+"book": "Jer",
+"ch": 51
+},
+{
+"osis": "Jer",
+"book": "Jer",
+"ch": 52
+},
+{
+"osis": "Jer",
+"book": "Jer",
+"ch": 6
+},
+{
+"osis": "Jer",
+"book": "Jer",
+"ch": 7
+},
+{
+"osis": "Jer",
+"book": "Jer",
+"ch": 8
+},
+{
+"osis": "Jer",
+"book": "Jer",
+"ch": 9
+},
+{
+"osis": "Job",
+"book": "Job",
+"ch": 1
+},
+{
+"osis": "Job",
+"book": "Job",
+"ch": 10
+},
+{
+"osis": "Job",
+"book": "Job",
+"ch": 11
+},
+{
+"osis": "Job",
+"book": "Job",
+"ch": 12
+},
+{
+"osis": "Job",
+"book": "Job",
+"ch": 13
+},
+{
+"osis": "Job",
+"book": "Job",
+"ch": 14
+},
+{
+"osis": "Job",
+"book": "Job",
+"ch": 15
+},
+{
+"osis": "Job",
+"book": "Job",
+"ch": 16
+},
+{
+"osis": "Job",
+"book": "Job",
+"ch": 17
+},
+{
+"osis": "Job",
+"book": "Job",
+"ch": 18
+},
+{
+"osis": "Job",
+"book": "Job",
+"ch": 19
+},
+{
+"osis": "Job",
+"book": "Job",
+"ch": 2
+},
+{
+"osis": "Job",
+"book": "Job",
+"ch": 20
+},
+{
+"osis": "Job",
+"book": "Job",
+"ch": 21
+},
+{
+"osis": "Job",
+"book": "Job",
+"ch": 22
+},
+{
+"osis": "Job",
+"book": "Job",
+"ch": 23
+},
+{
+"osis": "Job",
+"book": "Job",
+"ch": 24
+},
+{
+"osis": "Job",
+"book": "Job",
+"ch": 25
+},
+{
+"osis": "Job",
+"book": "Job",
+"ch": 26
+},
+{
+"osis": "Job",
+"book": "Job",
+"ch": 27
+},
+{
+"osis": "Job",
+"book": "Job",
+"ch": 28
+},
+{
+"osis": "Job",
+"book": "Job",
+"ch": 29
+},
+{
+"osis": "Job",
+"book": "Job",
+"ch": 3
+},
+{
+"osis": "Job",
+"book": "Job",
+"ch": 30
+},
+{
+"osis": "Job",
+"book": "Job",
+"ch": 31
+},
+{
+"osis": "Job",
+"book": "Job",
+"ch": 32
+},
+{
+"osis": "Job",
+"book": "Job",
+"ch": 33
+},
+{
+"osis": "Job",
+"book": "Job",
+"ch": 34
+},
+{
+"osis": "Job",
+"book": "Job",
+"ch": 35
+},
+{
+"osis": "Job",
+"book": "Job",
+"ch": 36
+},
+{
+"osis": "Job",
+"book": "Job",
+"ch": 37
+},
+{
+"osis": "Job",
+"book": "Job",
+"ch": 38
+},
+{
+"osis": "Job",
+"book": "Job",
+"ch": 39
+},
+{
+"osis": "Job",
+"book": "Job",
+"ch": 4
+},
+{
+"osis": "Job",
+"book": "Job",
+"ch": 40
+},
+{
+"osis": "Job",
+"book": "Job",
+"ch": 41
+},
+{
+"osis": "Job",
+"book": "Job",
+"ch": 42
+},
+{
+"osis": "Job",
+"book": "Job",
+"ch": 5
+},
+{
+"osis": "Job",
+"book": "Job",
+"ch": 6
+},
+{
+"osis": "Job",
+"book": "Job",
+"ch": 7
+},
+{
+"osis": "Job",
+"book": "Job",
+"ch": 8
+},
+{
+"osis": "Job",
+"book": "Job",
+"ch": 9
+},
+{
+"osis": "Joel",
+"book": "Joel",
+"ch": 1
+},
+{
+"osis": "Joel",
+"book": "Joel",
+"ch": 2
+},
+{
+"osis": "Joel",
+"book": "Joel",
+"ch": 3
+},
+{
+"osis": "John",
+"book": "John",
+"ch": 1
+},
+{
+"osis": "John",
+"book": "John",
+"ch": 10
+},
+{
+"osis": "John",
+"book": "John",
+"ch": 11
+},
+{
+"osis": "John",
+"book": "John",
+"ch": 12
+},
+{
+"osis": "John",
+"book": "John",
+"ch": 13
+},
+{
+"osis": "John",
+"book": "John",
+"ch": 14
+},
+{
+"osis": "John",
+"book": "John",
+"ch": 15
+},
+{
+"osis": "John",
+"book": "John",
+"ch": 16
+},
+{
+"osis": "John",
+"book": "John",
+"ch": 17
+},
+{
+"osis": "John",
+"book": "John",
+"ch": 18
+},
+{
+"osis": "John",
+"book": "John",
+"ch": 19
+},
+{
+"osis": "John",
+"book": "John",
+"ch": 2
+},
+{
+"osis": "John",
+"book": "John",
+"ch": 20
+},
+{
+"osis": "John",
+"book": "John",
+"ch": 21
+},
+{
+"osis": "John",
+"book": "John",
+"ch": 3
+},
+{
+"osis": "John",
+"book": "John",
+"ch": 4
+},
+{
+"osis": "John",
+"book": "John",
+"ch": 5
+},
+{
+"osis": "John",
+"book": "John",
+"ch": 6
+},
+{
+"osis": "John",
+"book": "John",
+"ch": 7
+},
+{
+"osis": "John",
+"book": "John",
+"ch": 8
+},
+{
+"osis": "John",
+"book": "John",
+"ch": 9
+},
+{
+"osis": "Jonah",
+"book": "Jonah",
+"ch": 1
+},
+{
+"osis": "Jonah",
+"book": "Jonah",
+"ch": 2
+},
+{
+"osis": "Jonah",
+"book": "Jonah",
+"ch": 3
+},
+{
+"osis": "Jonah",
+"book": "Jonah",
+"ch": 4
+},
+{
+"osis": "Josh",
+"book": "Josh",
+"ch": 1
+},
+{
+"osis": "Josh",
+"book": "Josh",
+"ch": 10
+},
+{
+"osis": "Josh",
+"book": "Josh",
+"ch": 11
+},
+{
+"osis": "Josh",
+"book": "Josh",
+"ch": 12
+},
+{
+"osis": "Josh",
+"book": "Josh",
+"ch": 13
+},
+{
+"osis": "Josh",
+"book": "Josh",
+"ch": 14
+},
+{
+"osis": "Josh",
+"book": "Josh",
+"ch": 15
+},
+{
+"osis": "Josh",
+"book": "Josh",
+"ch": 16
+},
+{
+"osis": "Josh",
+"book": "Josh",
+"ch": 17
+},
+{
+"osis": "Josh",
+"book": "Josh",
+"ch": 18
+},
+{
+"osis": "Josh",
+"book": "Josh",
+"ch": 19
+},
+{
+"osis": "Josh",
+"book": "Josh",
+"ch": 2
+},
+{
+"osis": "Josh",
+"book": "Josh",
+"ch": 20
+},
+{
+"osis": "Josh",
+"book": "Josh",
+"ch": 21
+},
+{
+"osis": "Josh",
+"book": "Josh",
+"ch": 22
+},
+{
+"osis": "Josh",
+"book": "Josh",
+"ch": 23
+},
+{
+"osis": "Josh",
+"book": "Josh",
+"ch": 24
+},
+{
+"osis": "Josh",
+"book": "Josh",
+"ch": 3
+},
+{
+"osis": "Josh",
+"book": "Josh",
+"ch": 4
+},
+{
+"osis": "Josh",
+"book": "Josh",
+"ch": 5
+},
+{
+"osis": "Josh",
+"book": "Josh",
+"ch": 6
+},
+{
+"osis": "Josh",
+"book": "Josh",
+"ch": 7
+},
+{
+"osis": "Josh",
+"book": "Josh",
+"ch": 8
+},
+{
+"osis": "Josh",
+"book": "Josh",
+"ch": 9
+},
+{
+"osis": "Jude",
+"book": "Jude",
+"ch": 1
+},
+{
+"osis": "Judg",
+"book": "Judg",
+"ch": 1
+},
+{
+"osis": "Judg",
+"book": "Judg",
+"ch": 10
+},
+{
+"osis": "Judg",
+"book": "Judg",
+"ch": 11
+},
+{
+"osis": "Judg",
+"book": "Judg",
+"ch": 12
+},
+{
+"osis": "Judg",
+"book": "Judg",
+"ch": 13
+},
+{
+"osis": "Judg",
+"book": "Judg",
+"ch": 14
+},
+{
+"osis": "Judg",
+"book": "Judg",
+"ch": 15
+},
+{
+"osis": "Judg",
+"book": "Judg",
+"ch": 16
+},
+{
+"osis": "Judg",
+"book": "Judg",
+"ch": 17
+},
+{
+"osis": "Judg",
+"book": "Judg",
+"ch": 18
+},
+{
+"osis": "Judg",
+"book": "Judg",
+"ch": 19
+},
+{
+"osis": "Judg",
+"book": "Judg",
+"ch": 2
+},
+{
+"osis": "Judg",
+"book": "Judg",
+"ch": 20
+},
+{
+"osis": "Judg",
+"book": "Judg",
+"ch": 21
+},
+{
+"osis": "Judg",
+"book": "Judg",
+"ch": 3
+},
+{
+"osis": "Judg",
+"book": "Judg",
+"ch": 4
+},
+{
+"osis": "Judg",
+"book": "Judg",
+"ch": 5
+},
+{
+"osis": "Judg",
+"book": "Judg",
+"ch": 6
+},
+{
+"osis": "Judg",
+"book": "Judg",
+"ch": 7
+},
+{
+"osis": "Judg",
+"book": "Judg",
+"ch": 8
+},
+{
+"osis": "Judg",
+"book": "Judg",
+"ch": 9
+},
+{
+"osis": "Lam",
+"book": "Lam",
+"ch": 1
+},
+{
+"osis": "Lam",
+"book": "Lam",
+"ch": 2
+},
+{
+"osis": "Lam",
+"book": "Lam",
+"ch": 3
+},
+{
+"osis": "Lam",
+"book": "Lam",
+"ch": 4
+},
+{
+"osis": "Lam",
+"book": "Lam",
+"ch": 5
+},
+{
+"osis": "Lev",
+"book": "Lev",
+"ch": 1
+},
+{
+"osis": "Lev",
+"book": "Lev",
+"ch": 10
+},
+{
+"osis": "Lev",
+"book": "Lev",
+"ch": 11
+},
+{
+"osis": "Lev",
+"book": "Lev",
+"ch": 12
+},
+{
+"osis": "Lev",
+"book": "Lev",
+"ch": 13
+},
+{
+"osis": "Lev",
+"book": "Lev",
+"ch": 14
+},
+{
+"osis": "Lev",
+"book": "Lev",
+"ch": 15
+},
+{
+"osis": "Lev",
+"book": "Lev",
+"ch": 16
+},
+{
+"osis": "Lev",
+"book": "Lev",
+"ch": 17
+},
+{
+"osis": "Lev",
+"book": "Lev",
+"ch": 18
+},
+{
+"osis": "Lev",
+"book": "Lev",
+"ch": 19
+},
+{
+"osis": "Lev",
+"book": "Lev",
+"ch": 2
+},
+{
+"osis": "Lev",
+"book": "Lev",
+"ch": 20
+},
+{
+"osis": "Lev",
+"book": "Lev",
+"ch": 21
+},
+{
+"osis": "Lev",
+"book": "Lev",
+"ch": 22
+},
+{
+"osis": "Lev",
+"book": "Lev",
+"ch": 23
+},
+{
+"osis": "Lev",
+"book": "Lev",
+"ch": 24
+},
+{
+"osis": "Lev",
+"book": "Lev",
+"ch": 25
+},
+{
+"osis": "Lev",
+"book": "Lev",
+"ch": 26
+},
+{
+"osis": "Lev",
+"book": "Lev",
+"ch": 27
+},
+{
+"osis": "Lev",
+"book": "Lev",
+"ch": 3
+},
+{
+"osis": "Lev",
+"book": "Lev",
+"ch": 4
+},
+{
+"osis": "Lev",
+"book": "Lev",
+"ch": 5
+},
+{
+"osis": "Lev",
+"book": "Lev",
+"ch": 6
+},
+{
+"osis": "Lev",
+"book": "Lev",
+"ch": 7
+},
+{
+"osis": "Lev",
+"book": "Lev",
+"ch": 8
+},
+{
+"osis": "Lev",
+"book": "Lev",
+"ch": 9
+},
+{
+"osis": "Luke",
+"book": "Luke",
+"ch": 1
+},
+{
+"osis": "Luke",
+"book": "Luke",
+"ch": 10
+},
+{
+"osis": "Luke",
+"book": "Luke",
+"ch": 11
+},
+{
+"osis": "Luke",
+"book": "Luke",
+"ch": 12
+},
+{
+"osis": "Luke",
+"book": "Luke",
+"ch": 13
+},
+{
+"osis": "Luke",
+"book": "Luke",
+"ch": 14
+},
+{
+"osis": "Luke",
+"book": "Luke",
+"ch": 15
+},
+{
+"osis": "Luke",
+"book": "Luke",
+"ch": 16
+},
+{
+"osis": "Luke",
+"book": "Luke",
+"ch": 17
+},
+{
+"osis": "Luke",
+"book": "Luke",
+"ch": 18
+},
+{
+"osis": "Luke",
+"book": "Luke",
+"ch": 19
+},
+{
+"osis": "Luke",
+"book": "Luke",
+"ch": 2
+},
+{
+"osis": "Luke",
+"book": "Luke",
+"ch": 20
+},
+{
+"osis": "Luke",
+"book": "Luke",
+"ch": 21
+},
+{
+"osis": "Luke",
+"book": "Luke",
+"ch": 22
+},
+{
+"osis": "Luke",
+"book": "Luke",
+"ch": 23
+},
+{
+"osis": "Luke",
+"book": "Luke",
+"ch": 24
+},
+{
+"osis": "Luke",
+"book": "Luke",
+"ch": 3
+},
+{
+"osis": "Luke",
+"book": "Luke",
+"ch": 4
+},
+{
+"osis": "Luke",
+"book": "Luke",
+"ch": 5
+},
+{
+"osis": "Luke",
+"book": "Luke",
+"ch": 6
+},
+{
+"osis": "Luke",
+"book": "Luke",
+"ch": 7
+},
+{
+"osis": "Luke",
+"book": "Luke",
+"ch": 8
+},
+{
+"osis": "Luke",
+"book": "Luke",
+"ch": 9
+},
+{
+"osis": "Mal",
+"book": "Mal",
+"ch": 1
+},
+{
+"osis": "Mal",
+"book": "Mal",
+"ch": 2
+},
+{
+"osis": "Mal",
+"book": "Mal",
+"ch": 3
+},
+{
+"osis": "Mal",
+"book": "Mal",
+"ch": 4
+},
+{
+"osis": "Mark",
+"book": "Mark",
+"ch": 1
+},
+{
+"osis": "Mark",
+"book": "Mark",
+"ch": 10
+},
+{
+"osis": "Mark",
+"book": "Mark",
+"ch": 11
+},
+{
+"osis": "Mark",
+"book": "Mark",
+"ch": 12
+},
+{
+"osis": "Mark",
+"book": "Mark",
+"ch": 13
+},
+{
+"osis": "Mark",
+"book": "Mark",
+"ch": 14
+},
+{
+"osis": "Mark",
+"book": "Mark",
+"ch": 15
+},
+{
+"osis": "Mark",
+"book": "Mark",
+"ch": 16
+},
+{
+"osis": "Mark",
+"book": "Mark",
+"ch": 2
+},
+{
+"osis": "Mark",
+"book": "Mark",
+"ch": 3
+},
+{
+"osis": "Mark",
+"book": "Mark",
+"ch": 4
+},
+{
+"osis": "Mark",
+"book": "Mark",
+"ch": 5
+},
+{
+"osis": "Mark",
+"book": "Mark",
+"ch": 6
+},
+{
+"osis": "Mark",
+"book": "Mark",
+"ch": 7
+},
+{
+"osis": "Mark",
+"book": "Mark",
+"ch": 8
+},
+{
+"osis": "Mark",
+"book": "Mark",
+"ch": 9
+},
+{
+"osis": "Matt",
+"book": "Matt",
+"ch": 1
+},
+{
+"osis": "Matt",
+"book": "Matt",
+"ch": 10
+},
+{
+"osis": "Matt",
+"book": "Matt",
+"ch": 11
+},
+{
+"osis": "Matt",
+"book": "Matt",
+"ch": 12
+},
+{
+"osis": "Matt",
+"book": "Matt",
+"ch": 13
+},
+{
+"osis": "Matt",
+"book": "Matt",
+"ch": 14
+},
+{
+"osis": "Matt",
+"book": "Matt",
+"ch": 15
+},
+{
+"osis": "Matt",
+"book": "Matt",
+"ch": 16
+},
+{
+"osis": "Matt",
+"book": "Matt",
+"ch": 17
+},
+{
+"osis": "Matt",
+"book": "Matt",
+"ch": 18
+},
+{
+"osis": "Matt",
+"book": "Matt",
+"ch": 19
+},
+{
+"osis": "Matt",
+"book": "Matt",
+"ch": 2
+},
+{
+"osis": "Matt",
+"book": "Matt",
+"ch": 20
+},
+{
+"osis": "Matt",
+"book": "Matt",
+"ch": 21
+},
+{
+"osis": "Matt",
+"book": "Matt",
+"ch": 22
+},
+{
+"osis": "Matt",
+"book": "Matt",
+"ch": 23
+},
+{
+"osis": "Matt",
+"book": "Matt",
+"ch": 24
+},
+{
+"osis": "Matt",
+"book": "Matt",
+"ch": 25
+},
+{
+"osis": "Matt",
+"book": "Matt",
+"ch": 26
+},
+{
+"osis": "Matt",
+"book": "Matt",
+"ch": 27
+},
+{
+"osis": "Matt",
+"book": "Matt",
+"ch": 28
+},
+{
+"osis": "Matt",
+"book": "Matt",
+"ch": 3
+},
+{
+"osis": "Matt",
+"book": "Matt",
+"ch": 4
+},
+{
+"osis": "Matt",
+"book": "Matt",
+"ch": 5
+},
+{
+"osis": "Matt",
+"book": "Matt",
+"ch": 6
+},
+{
+"osis": "Matt",
+"book": "Matt",
+"ch": 7
+},
+{
+"osis": "Matt",
+"book": "Matt",
+"ch": 8
+},
+{
+"osis": "Matt",
+"book": "Matt",
+"ch": 9
+},
+{
+"osis": "Mic",
+"book": "Mic",
+"ch": 1
+},
+{
+"osis": "Mic",
+"book": "Mic",
+"ch": 2
+},
+{
+"osis": "Mic",
+"book": "Mic",
+"ch": 3
+},
+{
+"osis": "Mic",
+"book": "Mic",
+"ch": 4
+},
+{
+"osis": "Mic",
+"book": "Mic",
+"ch": 5
+},
+{
+"osis": "Mic",
+"book": "Mic",
+"ch": 6
+},
+{
+"osis": "Mic",
+"book": "Mic",
+"ch": 7
+},
+{
+"osis": "Nah",
+"book": "Nah",
+"ch": 1
+},
+{
+"osis": "Nah",
+"book": "Nah",
+"ch": 2
+},
+{
+"osis": "Nah",
+"book": "Nah",
+"ch": 3
+},
+{
+"osis": "Neh",
+"book": "Neh",
+"ch": 1
+},
+{
+"osis": "Neh",
+"book": "Neh",
+"ch": 10
+},
+{
+"osis": "Neh",
+"book": "Neh",
+"ch": 11
+},
+{
+"osis": "Neh",
+"book": "Neh",
+"ch": 12
+},
+{
+"osis": "Neh",
+"book": "Neh",
+"ch": 13
+},
+{
+"osis": "Neh",
+"book": "Neh",
+"ch": 2
+},
+{
+"osis": "Neh",
+"book": "Neh",
+"ch": 3
+},
+{
+"osis": "Neh",
+"book": "Neh",
+"ch": 4
+},
+{
+"osis": "Neh",
+"book": "Neh",
+"ch": 5
+},
+{
+"osis": "Neh",
+"book": "Neh",
+"ch": 6
+},
+{
+"osis": "Neh",
+"book": "Neh",
+"ch": 7
+},
+{
+"osis": "Neh",
+"book": "Neh",
+"ch": 8
+},
+{
+"osis": "Neh",
+"book": "Neh",
+"ch": 9
+},
+{
+"osis": "Num",
+"book": "Num",
+"ch": 1
+},
+{
+"osis": "Num",
+"book": "Num",
+"ch": 10
+},
+{
+"osis": "Num",
+"book": "Num",
+"ch": 11
+},
+{
+"osis": "Num",
+"book": "Num",
+"ch": 12
+},
+{
+"osis": "Num",
+"book": "Num",
+"ch": 13
+},
+{
+"osis": "Num",
+"book": "Num",
+"ch": 14
+},
+{
+"osis": "Num",
+"book": "Num",
+"ch": 15
+},
+{
+"osis": "Num",
+"book": "Num",
+"ch": 16
+},
+{
+"osis": "Num",
+"book": "Num",
+"ch": 17
+},
+{
+"osis": "Num",
+"book": "Num",
+"ch": 18
+},
+{
+"osis": "Num",
+"book": "Num",
+"ch": 19
+},
+{
+"osis": "Num",
+"book": "Num",
+"ch": 2
+},
+{
+"osis": "Num",
+"book": "Num",
+"ch": 20
+},
+{
+"osis": "Num",
+"book": "Num",
+"ch": 21
+},
+{
+"osis": "Num",
+"book": "Num",
+"ch": 22
+},
+{
+"osis": "Num",
+"book": "Num",
+"ch": 23
+},
+{
+"osis": "Num",
+"book": "Num",
+"ch": 24
+},
+{
+"osis": "Num",
+"book": "Num",
+"ch": 25
+},
+{
+"osis": "Num",
+"book": "Num",
+"ch": 26
+},
+{
+"osis": "Num",
+"book": "Num",
+"ch": 27
+},
+{
+"osis": "Num",
+"book": "Num",
+"ch": 28
+},
+{
+"osis": "Num",
+"book": "Num",
+"ch": 29
+},
+{
+"osis": "Num",
+"book": "Num",
+"ch": 3
+},
+{
+"osis": "Num",
+"book": "Num",
+"ch": 30
+},
+{
+"osis": "Num",
+"book": "Num",
+"ch": 31
+},
+{
+"osis": "Num",
+"book": "Num",
+"ch": 32
+},
+{
+"osis": "Num",
+"book": "Num",
+"ch": 33
+},
+{
+"osis": "Num",
+"book": "Num",
+"ch": 34
+},
+{
+"osis": "Num",
+"book": "Num",
+"ch": 35
+},
+{
+"osis": "Num",
+"book": "Num",
+"ch": 36
+},
+{
+"osis": "Num",
+"book": "Num",
+"ch": 4
+},
+{
+"osis": "Num",
+"book": "Num",
+"ch": 5
+},
+{
+"osis": "Num",
+"book": "Num",
+"ch": 6
+},
+{
+"osis": "Num",
+"book": "Num",
+"ch": 7
+},
+{
+"osis": "Num",
+"book": "Num",
+"ch": 8
+},
+{
+"osis": "Num",
+"book": "Num",
+"ch": 9
+},
+{
+"osis": "Obad",
+"book": "Obad",
+"ch": 1
+},
+{
+"osis": "Phil",
+"book": "Phil",
+"ch": 1
+},
+{
+"osis": "Phil",
+"book": "Phil",
+"ch": 2
+},
+{
+"osis": "Phil",
+"book": "Phil",
+"ch": 3
+},
+{
+"osis": "Phil",
+"book": "Phil",
+"ch": 4
+},
+{
+"osis": "Phlm",
+"book": "Phlm",
+"ch": 1
+},
+{
+"osis": "Prov",
+"book": "Prov",
+"ch": 1
+},
+{
+"osis": "Prov",
+"book": "Prov",
+"ch": 10
+},
+{
+"osis": "Prov",
+"book": "Prov",
+"ch": 11
+},
+{
+"osis": "Prov",
+"book": "Prov",
+"ch": 12
+},
+{
+"osis": "Prov",
+"book": "Prov",
+"ch": 13
+},
+{
+"osis": "Prov",
+"book": "Prov",
+"ch": 14
+},
+{
+"osis": "Prov",
+"book": "Prov",
+"ch": 15
+},
+{
+"osis": "Prov",
+"book": "Prov",
+"ch": 16
+},
+{
+"osis": "Prov",
+"book": "Prov",
+"ch": 17
+},
+{
+"osis": "Prov",
+"book": "Prov",
+"ch": 18
+},
+{
+"osis": "Prov",
+"book": "Prov",
+"ch": 19
+},
+{
+"osis": "Prov",
+"book": "Prov",
+"ch": 2
+},
+{
+"osis": "Prov",
+"book": "Prov",
+"ch": 20
+},
+{
+"osis": "Prov",
+"book": "Prov",
+"ch": 21
+},
+{
+"osis": "Prov",
+"book": "Prov",
+"ch": 22
+},
+{
+"osis": "Prov",
+"book": "Prov",
+"ch": 23
+},
+{
+"osis": "Prov",
+"book": "Prov",
+"ch": 24
+},
+{
+"osis": "Prov",
+"book": "Prov",
+"ch": 25
+},
+{
+"osis": "Prov",
+"book": "Prov",
+"ch": 26
+},
+{
+"osis": "Prov",
+"book": "Prov",
+"ch": 27
+},
+{
+"osis": "Prov",
+"book": "Prov",
+"ch": 28
+},
+{
+"osis": "Prov",
+"book": "Prov",
+"ch": 29
+},
+{
+"osis": "Prov",
+"book": "Prov",
+"ch": 3
+},
+{
+"osis": "Prov",
+"book": "Prov",
+"ch": 30
+},
+{
+"osis": "Prov",
+"book": "Prov",
+"ch": 31
+},
+{
+"osis": "Prov",
+"book": "Prov",
+"ch": 4
+},
+{
+"osis": "Prov",
+"book": "Prov",
+"ch": 5
+},
+{
+"osis": "Prov",
+"book": "Prov",
+"ch": 6
+},
+{
+"osis": "Prov",
+"book": "Prov",
+"ch": 7
+},
+{
+"osis": "Prov",
+"book": "Prov",
+"ch": 8
+},
+{
+"osis": "Prov",
+"book": "Prov",
+"ch": 9
+},
+{
+"osis": "Ps",
+"book": "Ps",
+"ch": 1
+},
+{
+"osis": "Ps",
+"book": "Ps",
+"ch": 10
+},
+{
+"osis": "Ps",
+"book": "Ps",
+"ch": 100
+},
+{
+"osis": "Ps",
+"book": "Ps",
+"ch": 101
+},
+{
+"osis": "Ps",
+"book": "Ps",
+"ch": 102
+},
+{
+"osis": "Ps",
+"book": "Ps",
+"ch": 103
+},
+{
+"osis": "Ps",
+"book": "Ps",
+"ch": 104
+},
+{
+"osis": "Ps",
+"book": "Ps",
+"ch": 105
+},
+{
+"osis": "Ps",
+"book": "Ps",
+"ch": 106
+},
+{
+"osis": "Ps",
+"book": "Ps",
+"ch": 107
+},
+{
+"osis": "Ps",
+"book": "Ps",
+"ch": 108
+},
+{
+"osis": "Ps",
+"book": "Ps",
+"ch": 109
+},
+{
+"osis": "Ps",
+"book": "Ps",
+"ch": 11
+},
+{
+"osis": "Ps",
+"book": "Ps",
+"ch": 110
+},
+{
+"osis": "Ps",
+"book": "Ps",
+"ch": 111
+},
+{
+"osis": "Ps",
+"book": "Ps",
+"ch": 112
+},
+{
+"osis": "Ps",
+"book": "Ps",
+"ch": 113
+},
+{
+"osis": "Ps",
+"book": "Ps",
+"ch": 114
+},
+{
+"osis": "Ps",
+"book": "Ps",
+"ch": 115
+},
+{
+"osis": "Ps",
+"book": "Ps",
+"ch": 116
+},
+{
+"osis": "Ps",
+"book": "Ps",
+"ch": 117
+},
+{
+"osis": "Ps",
+"book": "Ps",
+"ch": 118
+},
+{
+"osis": "Ps",
+"book": "Ps",
+"ch": 119
+},
+{
+"osis": "Ps",
+"book": "Ps",
+"ch": 12
+},
+{
+"osis": "Ps",
+"book": "Ps",
+"ch": 120
+},
+{
+"osis": "Ps",
+"book": "Ps",
+"ch": 121
+},
+{
+"osis": "Ps",
+"book": "Ps",
+"ch": 122
+},
+{
+"osis": "Ps",
+"book": "Ps",
+"ch": 123
+},
+{
+"osis": "Ps",
+"book": "Ps",
+"ch": 124
+},
+{
+"osis": "Ps",
+"book": "Ps",
+"ch": 125
+},
+{
+"osis": "Ps",
+"book": "Ps",
+"ch": 126
+},
+{
+"osis": "Ps",
+"book": "Ps",
+"ch": 127
+},
+{
+"osis": "Ps",
+"book": "Ps",
+"ch": 128
+},
+{
+"osis": "Ps",
+"book": "Ps",
+"ch": 129
+},
+{
+"osis": "Ps",
+"book": "Ps",
+"ch": 13
+},
+{
+"osis": "Ps",
+"book": "Ps",
+"ch": 130
+},
+{
+"osis": "Ps",
+"book": "Ps",
+"ch": 131
+},
+{
+"osis": "Ps",
+"book": "Ps",
+"ch": 132
+},
+{
+"osis": "Ps",
+"book": "Ps",
+"ch": 133
+},
+{
+"osis": "Ps",
+"book": "Ps",
+"ch": 134
+},
+{
+"osis": "Ps",
+"book": "Ps",
+"ch": 135
+},
+{
+"osis": "Ps",
+"book": "Ps",
+"ch": 136
+},
+{
+"osis": "Ps",
+"book": "Ps",
+"ch": 137
+},
+{
+"osis": "Ps",
+"book": "Ps",
+"ch": 138
+},
+{
+"osis": "Ps",
+"book": "Ps",
+"ch": 139
+},
+{
+"osis": "Ps",
+"book": "Ps",
+"ch": 14
+},
+{
+"osis": "Ps",
+"book": "Ps",
+"ch": 140
+},
+{
+"osis": "Ps",
+"book": "Ps",
+"ch": 141
+},
+{
+"osis": "Ps",
+"book": "Ps",
+"ch": 142
+},
+{
+"osis": "Ps",
+"book": "Ps",
+"ch": 143
+},
+{
+"osis": "Ps",
+"book": "Ps",
+"ch": 144
+},
+{
+"osis": "Ps",
+"book": "Ps",
+"ch": 145
+},
+{
+"osis": "Ps",
+"book": "Ps",
+"ch": 146
+},
+{
+"osis": "Ps",
+"book": "Ps",
+"ch": 147
+},
+{
+"osis": "Ps",
+"book": "Ps",
+"ch": 148
+},
+{
+"osis": "Ps",
+"book": "Ps",
+"ch": 149
+},
+{
+"osis": "Ps",
+"book": "Ps",
+"ch": 15
+},
+{
+"osis": "Ps",
+"book": "Ps",
+"ch": 150
+},
+{
+"osis": "Ps",
+"book": "Ps",
+"ch": 16
+},
+{
+"osis": "Ps",
+"book": "Ps",
+"ch": 17
+},
+{
+"osis": "Ps",
+"book": "Ps",
+"ch": 18
+},
+{
+"osis": "Ps",
+"book": "Ps",
+"ch": 19
+},
+{
+"osis": "Ps",
+"book": "Ps",
+"ch": 2
+},
+{
+"osis": "Ps",
+"book": "Ps",
+"ch": 20
+},
+{
+"osis": "Ps",
+"book": "Ps",
+"ch": 21
+},
+{
+"osis": "Ps",
+"book": "Ps",
+"ch": 22
+},
+{
+"osis": "Ps",
+"book": "Ps",
+"ch": 23
+},
+{
+"osis": "Ps",
+"book": "Ps",
+"ch": 24
+},
+{
+"osis": "Ps",
+"book": "Ps",
+"ch": 25
+},
+{
+"osis": "Ps",
+"book": "Ps",
+"ch": 26
+},
+{
+"osis": "Ps",
+"book": "Ps",
+"ch": 27
+},
+{
+"osis": "Ps",
+"book": "Ps",
+"ch": 28
+},
+{
+"osis": "Ps",
+"book": "Ps",
+"ch": 29
+},
+{
+"osis": "Ps",
+"book": "Ps",
+"ch": 3
+},
+{
+"osis": "Ps",
+"book": "Ps",
+"ch": 30
+},
+{
+"osis": "Ps",
+"book": "Ps",
+"ch": 31
+},
+{
+"osis": "Ps",
+"book": "Ps",
+"ch": 32
+},
+{
+"osis": "Ps",
+"book": "Ps",
+"ch": 33
+},
+{
+"osis": "Ps",
+"book": "Ps",
+"ch": 34
+},
+{
+"osis": "Ps",
+"book": "Ps",
+"ch": 35
+},
+{
+"osis": "Ps",
+"book": "Ps",
+"ch": 36
+},
+{
+"osis": "Ps",
+"book": "Ps",
+"ch": 37
+},
+{
+"osis": "Ps",
+"book": "Ps",
+"ch": 38
+},
+{
+"osis": "Ps",
+"book": "Ps",
+"ch": 39
+},
+{
+"osis": "Ps",
+"book": "Ps",
+"ch": 4
+},
+{
+"osis": "Ps",
+"book": "Ps",
+"ch": 40
+},
+{
+"osis": "Ps",
+"book": "Ps",
+"ch": 41
+},
+{
+"osis": "Ps",
+"book": "Ps",
+"ch": 42
+},
+{
+"osis": "Ps",
+"book": "Ps",
+"ch": 43
+},
+{
+"osis": "Ps",
+"book": "Ps",
+"ch": 44
+},
+{
+"osis": "Ps",
+"book": "Ps",
+"ch": 45
+},
+{
+"osis": "Ps",
+"book": "Ps",
+"ch": 46
+},
+{
+"osis": "Ps",
+"book": "Ps",
+"ch": 47
+},
+{
+"osis": "Ps",
+"book": "Ps",
+"ch": 48
+},
+{
+"osis": "Ps",
+"book": "Ps",
+"ch": 49
+},
+{
+"osis": "Ps",
+"book": "Ps",
+"ch": 5
+},
+{
+"osis": "Ps",
+"book": "Ps",
+"ch": 50
+},
+{
+"osis": "Ps",
+"book": "Ps",
+"ch": 51
+},
+{
+"osis": "Ps",
+"book": "Ps",
+"ch": 52
+},
+{
+"osis": "Ps",
+"book": "Ps",
+"ch": 53
+},
+{
+"osis": "Ps",
+"book": "Ps",
+"ch": 54
+},
+{
+"osis": "Ps",
+"book": "Ps",
+"ch": 55
+},
+{
+"osis": "Ps",
+"book": "Ps",
+"ch": 56
+},
+{
+"osis": "Ps",
+"book": "Ps",
+"ch": 57
+},
+{
+"osis": "Ps",
+"book": "Ps",
+"ch": 58
+},
+{
+"osis": "Ps",
+"book": "Ps",
+"ch": 59
+},
+{
+"osis": "Ps",
+"book": "Ps",
+"ch": 6
+},
+{
+"osis": "Ps",
+"book": "Ps",
+"ch": 60
+},
+{
+"osis": "Ps",
+"book": "Ps",
+"ch": 61
+},
+{
+"osis": "Ps",
+"book": "Ps",
+"ch": 62
+},
+{
+"osis": "Ps",
+"book": "Ps",
+"ch": 63
+},
+{
+"osis": "Ps",
+"book": "Ps",
+"ch": 64
+},
+{
+"osis": "Ps",
+"book": "Ps",
+"ch": 65
+},
+{
+"osis": "Ps",
+"book": "Ps",
+"ch": 66
+},
+{
+"osis": "Ps",
+"book": "Ps",
+"ch": 67
+},
+{
+"osis": "Ps",
+"book": "Ps",
+"ch": 68
+},
+{
+"osis": "Ps",
+"book": "Ps",
+"ch": 69
+},
+{
+"osis": "Ps",
+"book": "Ps",
+"ch": 7
+},
+{
+"osis": "Ps",
+"book": "Ps",
+"ch": 70
+},
+{
+"osis": "Ps",
+"book": "Ps",
+"ch": 71
+},
+{
+"osis": "Ps",
+"book": "Ps",
+"ch": 72
+},
+{
+"osis": "Ps",
+"book": "Ps",
+"ch": 73
+},
+{
+"osis": "Ps",
+"book": "Ps",
+"ch": 74
+},
+{
+"osis": "Ps",
+"book": "Ps",
+"ch": 75
+},
+{
+"osis": "Ps",
+"book": "Ps",
+"ch": 76
+},
+{
+"osis": "Ps",
+"book": "Ps",
+"ch": 77
+},
+{
+"osis": "Ps",
+"book": "Ps",
+"ch": 78
+},
+{
+"osis": "Ps",
+"book": "Ps",
+"ch": 79
+},
+{
+"osis": "Ps",
+"book": "Ps",
+"ch": 8
+},
+{
+"osis": "Ps",
+"book": "Ps",
+"ch": 80
+},
+{
+"osis": "Ps",
+"book": "Ps",
+"ch": 81
+},
+{
+"osis": "Ps",
+"book": "Ps",
+"ch": 82
+},
+{
+"osis": "Ps",
+"book": "Ps",
+"ch": 83
+},
+{
+"osis": "Ps",
+"book": "Ps",
+"ch": 84
+},
+{
+"osis": "Ps",
+"book": "Ps",
+"ch": 85
+},
+{
+"osis": "Ps",
+"book": "Ps",
+"ch": 86
+},
+{
+"osis": "Ps",
+"book": "Ps",
+"ch": 87
+},
+{
+"osis": "Ps",
+"book": "Ps",
+"ch": 88
+},
+{
+"osis": "Ps",
+"book": "Ps",
+"ch": 89
+},
+{
+"osis": "Ps",
+"book": "Ps",
+"ch": 9
+},
+{
+"osis": "Ps",
+"book": "Ps",
+"ch": 90
+},
+{
+"osis": "Ps",
+"book": "Ps",
+"ch": 91
+},
+{
+"osis": "Ps",
+"book": "Ps",
+"ch": 92
+},
+{
+"osis": "Ps",
+"book": "Ps",
+"ch": 93
+},
+{
+"osis": "Ps",
+"book": "Ps",
+"ch": 94
+},
+{
+"osis": "Ps",
+"book": "Ps",
+"ch": 95
+},
+{
+"osis": "Ps",
+"book": "Ps",
+"ch": 96
+},
+{
+"osis": "Ps",
+"book": "Ps",
+"ch": 97
+},
+{
+"osis": "Ps",
+"book": "Ps",
+"ch": 98
+},
+{
+"osis": "Ps",
+"book": "Ps",
+"ch": 99
+},
+{
+"osis": "Rev",
+"book": "Rev",
+"ch": 1
+},
+{
+"osis": "Rev",
+"book": "Rev",
+"ch": 10
+},
+{
+"osis": "Rev",
+"book": "Rev",
+"ch": 11
+},
+{
+"osis": "Rev",
+"book": "Rev",
+"ch": 12
+},
+{
+"osis": "Rev",
+"book": "Rev",
+"ch": 13
+},
+{
+"osis": "Rev",
+"book": "Rev",
+"ch": 14
+},
+{
+"osis": "Rev",
+"book": "Rev",
+"ch": 15
+},
+{
+"osis": "Rev",
+"book": "Rev",
+"ch": 16
+},
+{
+"osis": "Rev",
+"book": "Rev",
+"ch": 17
+},
+{
+"osis": "Rev",
+"book": "Rev",
+"ch": 18
+},
+{
+"osis": "Rev",
+"book": "Rev",
+"ch": 19
+},
+{
+"osis": "Rev",
+"book": "Rev",
+"ch": 2
+},
+{
+"osis": "Rev",
+"book": "Rev",
+"ch": 20
+},
+{
+"osis": "Rev",
+"book": "Rev",
+"ch": 21
+},
+{
+"osis": "Rev",
+"book": "Rev",
+"ch": 22
+},
+{
+"osis": "Rev",
+"book": "Rev",
+"ch": 3
+},
+{
+"osis": "Rev",
+"book": "Rev",
+"ch": 4
+},
+{
+"osis": "Rev",
+"book": "Rev",
+"ch": 5
+},
+{
+"osis": "Rev",
+"book": "Rev",
+"ch": 6
+},
+{
+"osis": "Rev",
+"book": "Rev",
+"ch": 7
+},
+{
+"osis": "Rev",
+"book": "Rev",
+"ch": 8
+},
+{
+"osis": "Rev",
+"book": "Rev",
+"ch": 9
+},
+{
+"osis": "Rom",
+"book": "Rom",
+"ch": 1
+},
+{
+"osis": "Rom",
+"book": "Rom",
+"ch": 10
+},
+{
+"osis": "Rom",
+"book": "Rom",
+"ch": 11
+},
+{
+"osis": "Rom",
+"book": "Rom",
+"ch": 12
+},
+{
+"osis": "Rom",
+"book": "Rom",
+"ch": 13
+},
+{
+"osis": "Rom",
+"book": "Rom",
+"ch": 14
+},
+{
+"osis": "Rom",
+"book": "Rom",
+"ch": 15
+},
+{
+"osis": "Rom",
+"book": "Rom",
+"ch": 16
+},
+{
+"osis": "Rom",
+"book": "Rom",
+"ch": 2
+},
+{
+"osis": "Rom",
+"book": "Rom",
+"ch": 3
+},
+{
+"osis": "Rom",
+"book": "Rom",
+"ch": 4
+},
+{
+"osis": "Rom",
+"book": "Rom",
+"ch": 5
+},
+{
+"osis": "Rom",
+"book": "Rom",
+"ch": 6
+},
+{
+"osis": "Rom",
+"book": "Rom",
+"ch": 7
+},
+{
+"osis": "Rom",
+"book": "Rom",
+"ch": 8
+},
+{
+"osis": "Rom",
+"book": "Rom",
+"ch": 9
+},
+{
+"osis": "Ruth",
+"book": "Ruth",
+"ch": 1
+},
+{
+"osis": "Ruth",
+"book": "Ruth",
+"ch": 2
+},
+{
+"osis": "Ruth",
+"book": "Ruth",
+"ch": 3
+},
+{
+"osis": "Ruth",
+"book": "Ruth",
+"ch": 4
+},
+{
+"osis": "Song",
+"book": "Song",
+"ch": 1
+},
+{
+"osis": "Song",
+"book": "Song",
+"ch": 2
+},
+{
+"osis": "Song",
+"book": "Song",
+"ch": 3
+},
+{
+"osis": "Song",
+"book": "Song",
+"ch": 4
+},
+{
+"osis": "Song",
+"book": "Song",
+"ch": 5
+},
+{
+"osis": "Song",
+"book": "Song",
+"ch": 6
+},
+{
+"osis": "Song",
+"book": "Song",
+"ch": 7
+},
+{
+"osis": "Song",
+"book": "Song",
+"ch": 8
+},
+{
+"osis": "Titus",
+"book": "Titus",
+"ch": 1
+},
+{
+"osis": "Titus",
+"book": "Titus",
+"ch": 2
+},
+{
+"osis": "Titus",
+"book": "Titus",
+"ch": 3
+},
+{
+"osis": "Zech",
+"book": "Zech",
+"ch": 1
+},
+{
+"osis": "Zech",
+"book": "Zech",
+"ch": 10
+},
+{
+"osis": "Zech",
+"book": "Zech",
+"ch": 11
+},
+{
+"osis": "Zech",
+"book": "Zech",
+"ch": 12
+},
+{
+"osis": "Zech",
+"book": "Zech",
+"ch": 13
+},
+{
+"osis": "Zech",
+"book": "Zech",
+"ch": 14
+},
+{
+"osis": "Zech",
+"book": "Zech",
+"ch": 2
+},
+{
+"osis": "Zech",
+"book": "Zech",
+"ch": 3
+},
+{
+"osis": "Zech",
+"book": "Zech",
+"ch": 4
+},
+{
+"osis": "Zech",
+"book": "Zech",
+"ch": 5
+},
+{
+"osis": "Zech",
+"book": "Zech",
+"ch": 6
+},
+{
+"osis": "Zech",
+"book": "Zech",
+"ch": 7
+},
+{
+"osis": "Zech",
+"book": "Zech",
+"ch": 8
+},
+{
+"osis": "Zech",
+"book": "Zech",
+"ch": 9
+},
+{
+"osis": "Zeph",
+"book": "Zeph",
+"ch": 1
+},
+{
+"osis": "Zeph",
+"book": "Zeph",
+"ch": 2
+},
+{
+"osis": "Zeph",
+"book": "Zeph",
+"ch": 3
+}
+]
+]

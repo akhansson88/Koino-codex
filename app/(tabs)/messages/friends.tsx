@@ -68,12 +68,27 @@ export default function FriendsScreen() {
     return () => clearTimeout(timer);
   }, [query]);
 
-  async function act(uid: string, action: () => Promise<unknown>, fallback: TranslationKey = "friends.action.failed") {
+  function patchStatus(uid: string, status: string) {
+    const mapped: Person["friendStatus"] | undefined = status === "pending_out" || status === "pending_in" || status === "friend"
+      ? status
+      : status === "declined" || status === "cancelled" || status === "removed"
+        ? "none"
+        : undefined;
+    if (!mapped) return;
+    const patch = (list: Person[] | undefined) =>
+      list?.map((person) => (person.uid === uid ? { ...person, friendStatus: mapped } : person));
+    setResults((current) => patch(current));
+    setSuggestions((current) => patch(current) ?? current);
+  }
+
+  async function act(uid: string, action: () => Promise<{ status?: unknown } | unknown>, fallback: TranslationKey = "friends.action.failed") {
     if (busy) return;
     setBusy(uid);
     setError(undefined);
     try {
-      await action();
+      const result = await action();
+      const status = (result as { status?: unknown } | null)?.status;
+      if (typeof status === "string") patchStatus(uid, status);
     } catch (problem) {
       setError(socialErrorKey(problem, fallback));
     } finally {

@@ -1,68 +1,736 @@
-
-> koino-mvp@1.0.0 start
-> cross-env APP_VARIANT=development EXPO_NO_DOTENV=1 expo start --dev-client
-
 Starting project at C:\Users\alexh\Downloads\Koino-codex
 Starting Metro Bundler
 Waiting on http://localhost:8081
 Logs for your project will appear below.
 Android .\index.js ░░░░░░░░░░░░░░░░  0.0% (0/1)
-Android .\index.js ▓░░░░░░░░░░░░░░░  9.0% ( 17/124)
-Android .\index.js ▓░░░░░░░░░░░░░░░ 10.4% ( 62/192)
-Android .\index.js ▓▓▓▓▓▓░░░░░░░░░░ 41.5% (288/447)
-Android .\index.js ▓▓▓▓▓▓▓▓▓▓▓▓░░░░ 77.8% (547/620)
-Android .\index.js ▓▓▓▓▓▓▓▓▓▓▓▓░░░░ 78.2% (725/942)
-Android .\index.js ▓▓▓▓▓▓▓▓▓▓▓▓░░░░ 78.2% ( 820/1137)
-Android .\index.js ▓▓▓▓▓▓▓▓▓▓▓▓░░░░ 78.2% ( 948/1274)
-Android .\index.js ▓▓▓▓▓▓▓▓▓▓▓▓░░░░ 78.2% (1055/1376)
-Android .\index.js ▓▓▓▓▓▓▓▓▓▓▓▓░░░░ 78.2% (1198/1605)
-Android .\index.js ▓▓▓▓▓▓▓▓▓▓▓▓░░░░ 78.2% (1337/1704)
-Android .\index.js ▓▓▓▓▓▓▓▓▓▓▓▓░░░░ 78.2% (1516/1814)
-Android .\index.js ▓▓▓▓▓▓▓▓▓▓▓▓░░░░ 79.2% (1704/1917)
-Android .\index.js ▓▓▓▓▓▓▓▓▓▓▓▓▓▓░░ 88.2% (1924/2124)
-Android .\index.js ▓▓▓▓▓▓▓▓▓▓▓▓▓▓░░ 89.4% (2109/2231)
-Android .\index.js ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░ 96.7% (2576/2637)
-Android Bundled 54309ms index.js (2657 modules)
+Android .\index.js ▓▓▓▓▓▓▓▓▓░░░░░░░ 58.7% ( 993/1372)
+Android .\index.js ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░ 95.2% (2442/2508)
+Android Bundled 7709ms index.js (2657 modules)
  LOG  calling Libsodium.install
- INFO  [startup] jsStart +0.1ms
+ INFO  [startup] jsStart +0.3ms
  WARN  [Layout children]: No route named "_sitemap" exists in nested children: ["bible-plans", "bookmarks", "community-statistics", "delete-account", "donation-amount", "donation-confirm", "donation-thank-you", "event-details", "events", "fasting", "group-fasting", "group-invite", "identity", "index", "join-scan", "join", "members", "native-encryption-check", "native-search-check", "notification-settings", "notifications", "reset-password", "room-details", "(tabs)", "community/[groupId]/prayers/[prayerRequestId]", "feed/[targetType]/[id]", "home/[groupId]/prayer", "me/[id]", "me/history"]
  WARN  [Layout children]: No route named "+not-found" exists in nested children: ["bible-plans", "bookmarks", "community-statistics", "delete-account", "donation-amount", "donation-confirm", "donation-thank-you", "event-details", "events", "fasting", "group-fasting", "group-invite", "identity", "index", "join-scan", "join", "members", "native-encryption-check", "native-search-check", "notification-settings", "notifications", "reset-password", "room-details", "(tabs)", "community/[groupId]/prayers/[prayerRequestId]", "feed/[targetType]/[id]", "home/[groupId]/prayer", "me/[id]", "me/history"]
- INFO  [startup] authReady +9723.1ms (signed-in)
+ INFO  [startup] authReady +57805.2ms (signed-in)
  WARN  [Layout children]: No route named "_sitemap" exists in nested children: ["bible-plans", "bookmarks", "community-statistics", "delete-account", "donation-amount", "donation-confirm", "donation-thank-you", "event-details", "events", "fasting", "group-fasting", "group-invite", "identity", "index", "join-scan", "join", "members", "native-encryption-check", "native-search-check", "notification-settings", "notifications", "reset-password", "room-details", "(tabs)", "community/[groupId]/prayers/[prayerRequestId]", "feed/[targetType]/[id]", "home/[groupId]/prayer", "me/[id]", "me/history"]
  WARN  [Layout children]: No route named "+not-found" exists in nested children: ["bible-plans", "bookmarks", "community-statistics", "delete-account", "donation-amount", "donation-confirm", "donation-thank-you", "event-details", "events", "fasting", "group-fasting", "group-invite", "identity", "index", "join-scan", "join", "members", "native-encryption-check", "native-search-check", "notification-settings", "notifications", "reset-password", "room-details", "(tabs)", "community/[groupId]/prayers/[prayerRequestId]", "feed/[targetType]/[id]", "home/[groupId]/prayer", "me/[id]", "me/history"]
- INFO  [startup] firstScreenMounted +9888.8ms (home)
- INFO  [startup] profileReady +10069.2ms
- INFO  [startup] userGroupsReady +10071.6ms
- INFO  [startup] homeContentReady +10105.5ms (profile-and-membership-rendered)
- INFO  [startup] bibleInitializationStart +10987.1ms
- INFO  [startup] bibleInitializationReady +10991.6ms
+ INFO  [startup] firstScreenMounted +59110.3ms (home)
+ INFO  [startup] profileReady +60600.8ms
+ INFO  [startup] userGroupsReady +60611.5ms
+ INFO  [startup] homeContentReady +60935.9ms (profile-and-membership-rendered)
+ INFO  [startup] bibleInitializationStart +62744.9ms
+ INFO  [startup] bibleInitializationReady +62756.1ms
 Android .\index.js ░░░░░░░░░░░░░░░░  0.0% (0/1)
-Android Bundled 154ms index.js (1 module)
+Android Bundled 195ms index.js (1 module)
  LOG  calling Libsodium.install
- INFO  [startup] jsStart +0.1ms
+ INFO  [startup] jsStart +0.3ms
  WARN  [Layout children]: No route named "_sitemap" exists in nested children: ["bible-plans", "bookmarks", "community-statistics", "delete-account", "donation-amount", "donation-confirm", "donation-thank-you", "event-details", "events", "fasting", "group-fasting", "group-invite", "identity", "index", "join-scan", "join", "members", "native-encryption-check", "native-search-check", "notification-settings", "notifications", "reset-password", "room-details", "(tabs)", "community/[groupId]/prayers/[prayerRequestId]", "feed/[targetType]/[id]", "home/[groupId]/prayer", "me/[id]", "me/history"]
  WARN  [Layout children]: No route named "+not-found" exists in nested children: ["bible-plans", "bookmarks", "community-statistics", "delete-account", "donation-amount", "donation-confirm", "donation-thank-you", "event-details", "events", "fasting", "group-fasting", "group-invite", "identity", "index", "join-scan", "join", "members", "native-encryption-check", "native-search-check", "notification-settings", "notifications", "reset-password", "room-details", "(tabs)", "community/[groupId]/prayers/[prayerRequestId]", "feed/[targetType]/[id]", "home/[groupId]/prayer", "me/[id]", "me/history"]
- INFO  [startup] authReady +9835.1ms (signed-in)
+ INFO  [startup] authReady +53760.8ms (signed-in)
  WARN  [Layout children]: No route named "_sitemap" exists in nested children: ["bible-plans", "bookmarks", "community-statistics", "delete-account", "donation-amount", "donation-confirm", "donation-thank-you", "event-details", "events", "fasting", "group-fasting", "group-invite", "identity", "index", "join-scan", "join", "members", "native-encryption-check", "native-search-check", "notification-settings", "notifications", "reset-password", "room-details", "(tabs)", "community/[groupId]/prayers/[prayerRequestId]", "feed/[targetType]/[id]", "home/[groupId]/prayer", "me/[id]", "me/history"]
  WARN  [Layout children]: No route named "+not-found" exists in nested children: ["bible-plans", "bookmarks", "community-statistics", "delete-account", "donation-amount", "donation-confirm", "donation-thank-you", "event-details", "events", "fasting", "group-fasting", "group-invite", "identity", "index", "join-scan", "join", "members", "native-encryption-check", "native-search-check", "notification-settings", "notifications", "reset-password", "room-details", "(tabs)", "community/[groupId]/prayers/[prayerRequestId]", "feed/[targetType]/[id]", "home/[groupId]/prayer", "me/[id]", "me/history"]
- INFO  [startup] firstScreenMounted +10012ms (home)
- INFO  [startup] profileReady +10562.7ms
- INFO  [startup] userGroupsReady +10567.7ms
- INFO  [startup] homeContentReady +10620.9ms (profile-and-membership-rendered)
- INFO  [startup] bibleInitializationStart +11073ms
- INFO  [startup] bibleInitializationReady +11077.8ms
+ INFO  [startup] firstScreenMounted +55002.3ms (home)
+ INFO  [startup] bibleInitializationStart +55822.5ms
+ INFO  [startup] bibleInitializationReady +55853.3ms
+ INFO  [startup] profileReady +56805.2ms
+ INFO  [startup] userGroupsReady +56816.8ms
+ INFO  [startup] homeContentReady +57075.4ms (profile-and-membership-rendered)
 Android .\index.js ░░░░░░░░░░░░░░░░  0.0% (0/1)
-Android Bundled 135ms index.js (1 module)
+Android .\index.js ▓▓░░░░░░░░░░░░░░ 12.8% ( 23/155)
+Android .\index.js ▓▓░░░░░░░░░░░░░░ 12.8% ( 68/212)
+Android .\index.js ▓▓▓▓▓░░░░░░░░░░░ 32.4% (227/399)
+Android .\index.js ▓▓▓▓▓▓▓▓▓▓░░░░░░ 63.1% (414/521)
+Android .\index.js ▓▓▓▓▓▓▓▓▓▓▓▓░░░░ 78.0% (592/756)
+Android .\index.js ▓▓▓▓▓▓▓▓▓▓▓▓░░░░ 78.0% (701/896)
+Android .\index.js ▓▓▓▓▓▓▓▓▓▓▓▓░░░░ 78.0% ( 800/1033)
+Android .\index.js ▓▓▓▓▓▓▓▓▓▓▓▓░░░░ 78.0% ( 847/1149)
+Android .\index.js ▓▓▓▓▓▓▓▓▓▓▓▓░░░░ 78.0% ( 998/1311)
+Android .\index.js ▓▓▓▓▓▓▓▓▓▓▓▓░░░░ 78.0% (1059/1386)
+Android .\index.js ▓▓▓▓▓▓▓▓▓▓▓▓░░░░ 78.0% (1201/1621)
+Android .\index.js ▓▓▓▓▓▓▓▓▓▓▓▓░░░░ 78.0% (1328/1707)
+Android .\index.js ▓▓▓▓▓▓▓▓▓▓▓▓░░░░ 78.0% (1410/1765)
+Android .\index.js ▓▓▓▓▓▓▓▓▓▓▓▓░░░░ 78.0% (1594/1861)
+Android .\index.js ▓▓▓▓▓▓▓▓▓▓▓▓░░░░ 78.6% (1720/1946)
+Android .\index.js ▓▓▓▓▓▓▓▓▓▓▓▓▓░░░ 87.5% (1935/2069)
+Android .\index.js ▓▓▓▓▓▓▓▓▓▓▓▓▓░░░ 87.5% (2023/2223)
+Android .\index.js ▓▓▓▓▓▓▓▓▓▓▓▓▓▓░░ 90.8% (2264/2376)
+Android .\index.js ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░ 96.6% (2589/2671)
+Android Bundled 68625ms index.js (2702 modules)
+ LOG  SPLITDBG scrollToAnchor 3 y 260 max 2482 cur 255 viewport 353
+ LOG  SPLITDBG applyToSecondary {"fraction":0.02946958956680273,"verse":3} ref true layout 23 scroll true
+ LOG  SPLITDBG scrollToAnchor 3 y 268 max 2482 cur 260 viewport 353
+ LOG  SPLITDBG applyToSecondary {"fraction":0.08055009606740583,"verse":3} ref true layout 23 scroll true
+ LOG  SPLITDBG scrollToAnchor 3 y 281 max 2482 cur 260 viewport 353
+ LOG  SPLITDBG applyToSecondary {"fraction":0.15913556332264797,"verse":3} ref true layout 23 scroll true
+ LOG  SPLITDBG scrollToAnchor 3 y 290 max 2482 cur 269 viewport 353
+ LOG  SPLITDBG applyToSecondary {"fraction":0.21021606982325108,"verse":3} ref true layout 23 scroll true
+ LOG  SPLITDBG scrollToAnchor 3 y 296 max 2482 cur 290 viewport 353
+ LOG  SPLITDBG applyToSecondary {"fraction":0.24950880345087217,"verse":3} ref true layout 23 scroll true
+ LOG  SPLITDBG scrollToAnchor 3 y 307 max 2482 cur 296 viewport 353
+ LOG  SPLITDBG applyToSecondary {"fraction":0.312377240208805,"verse":3} ref true layout 23 scroll true
+ LOG  SPLITDBG scrollToAnchor 3 y 315 max 2482 cur 296 viewport 353
+ LOG  SPLITDBG applyToSecondary {"fraction":0.36345774670940806,"verse":3} ref true layout 23 scroll true
+ LOG  SPLITDBG scrollToAnchor 3 y 322 max 2482 cur 307 viewport 353
+ LOG  SPLITDBG applyToSecondary {"fraction":0.4066797379613565,"verse":3} ref true layout 23 scroll true
+ LOG  SPLITDBG scrollToAnchor 3 y 331 max 2482 cur 315 viewport 353
+ LOG  SPLITDBG applyToSecondary {"fraction":0.4616896594706346,"verse":3} ref true layout 23 scroll true
+ LOG  SPLITDBG scrollToAnchor 3 y 340 max 2482 cur 322 viewport 353
+ LOG  SPLITDBG applyToSecondary {"fraction":0.5166994235955651,"verse":3} ref true layout 23 scroll true
+ LOG  SPLITDBG scrollToAnchor 3 y 351 max 2482 cur 331 viewport 353
+ LOG  SPLITDBG applyToSecondary {"fraction":0.5795677029691502,"verse":3} ref true layout 23 scroll true
+ LOG  SPLITDBG scrollToAnchor 3 y 358 max 2482 cur 340 viewport 353
+ LOG  SPLITDBG applyToSecondary {"fraction":0.6227898516054462,"verse":3} ref true layout 23 scroll true
+ LOG  SPLITDBG scrollToAnchor 3 y 366 max 2482 cur 350 viewport 353
+ LOG  SPLITDBG applyToSecondary {"fraction":0.6719057292938857,"verse":3} ref true layout 23 scroll true
+ LOG  SPLITDBG scrollToAnchor 3 y 373 max 2482 cur 358 viewport 353
+ LOG  SPLITDBG applyToSecondary {"fraction":0.7131630917336704,"verse":3} ref true layout 23 scroll true
+ LOG  SPLITDBG scrollToAnchor 3 y 383 max 2482 cur 373 viewport 353
+ LOG  SPLITDBG applyToSecondary {"fraction":0.7760315284916033,"verse":3} ref true layout 23 scroll true
+ LOG  SPLITDBG scrollToAnchor 3 y 389 max 2482 cur 383 viewport 353
+ LOG  SPLITDBG applyToSecondary {"fraction":0.8133596333070606,"verse":3} ref true layout 23 scroll true
+ LOG  SPLITDBG scrollToAnchor 3 y 390 max 2482 cur 383 viewport 353
+ LOG  SPLITDBG applyToSecondary {"fraction":0.819253362359204,"verse":3} ref true layout 23 scroll true
+ LOG  SPLITDBG scrollToAnchor 3 y 391 max 2482 cur 389 viewport 353
+ LOG  SPLITDBG applyToSecondary {"fraction":0.8251474061800427,"verse":3} ref true layout 23 scroll true
+ LOG  SPLITDBG scrollToAnchor 3 y 392 max 2482 cur 391 viewport 353
+ LOG  SPLITDBG applyToSecondary {"fraction":0.8330059214286973,"verse":3} ref true layout 23 scroll true
+ LOG  SPLITDBG scrollToAnchor 3 y 393 max 2482 cur 392 viewport 353
+ LOG  SPLITDBG applyToSecondary {"fraction":0.8388996504808407,"verse":3} ref true layout 23 scroll true
+ LOG  SPLITDBG scrollToAnchor 3 y 393 max 2482 cur 393 viewport 353
+ LOG  SPLITDBG applyToSecondary {"fraction":0.8388996504808407,"verse":3} ref true layout 23 scroll true
+Android .\index.js ░░░░░░░░░░░░░░░░  0.0% (0/1)
+Android Bundled 200ms index.js (1 module)
+ LOG  calling Libsodium.install
+ INFO  [startup] jsStart +0.8ms
+ WARN  [Layout children]: No route named "_sitemap" exists in nested children: ["bible-plans", "bookmarks", "community-statistics", "delete-account", "donation-amount", "donation-confirm", "donation-thank-you", "event-details", "events", "fasting", "group-fasting", "group-invite", "identity", "index", "join-scan", "join", "members", "native-encryption-check", "native-search-check", "notification-settings", "notifications", "reset-password", "room-details", "(tabs)", "community/[groupId]/prayers/[prayerRequestId]", "feed/[targetType]/[id]", "home/[groupId]/prayer", "me/[id]", "me/history"]
+ WARN  [Layout children]: No route named "+not-found" exists in nested children: ["bible-plans", "bookmarks", "community-statistics", "delete-account", "donation-amount", "donation-confirm", "donation-thank-you", "event-details", "events", "fasting", "group-fasting", "group-invite", "identity", "index", "join-scan", "join", "members", "native-encryption-check", "native-search-check", "notification-settings", "notifications", "reset-password", "room-details", "(tabs)", "community/[groupId]/prayers/[prayerRequestId]", "feed/[targetType]/[id]", "home/[groupId]/prayer", "me/[id]", "me/history"]
+ INFO  [startup] authReady +53028.2ms (signed-in)
+ WARN  [Layout children]: No route named "_sitemap" exists in nested children: ["bible-plans", "bookmarks", "community-statistics", "delete-account", "donation-amount", "donation-confirm", "donation-thank-you", "event-details", "events", "fasting", "group-fasting", "group-invite", "identity", "index", "join-scan", "join", "members", "native-encryption-check", "native-search-check", "notification-settings", "notifications", "reset-password", "room-details", "(tabs)", "community/[groupId]/prayers/[prayerRequestId]", "feed/[targetType]/[id]", "home/[groupId]/prayer", "me/[id]", "me/history"]
+ WARN  [Layout children]: No route named "+not-found" exists in nested children: ["bible-plans", "bookmarks", "community-statistics", "delete-account", "donation-amount", "donation-confirm", "donation-thank-you", "event-details", "events", "fasting", "group-fasting", "group-invite", "identity", "index", "join-scan", "join", "members", "native-encryption-check", "native-search-check", "notification-settings", "notifications", "reset-password", "room-details", "(tabs)", "community/[groupId]/prayers/[prayerRequestId]", "feed/[targetType]/[id]", "home/[groupId]/prayer", "me/[id]", "me/history"]
+ INFO  [startup] firstScreenMounted +54181.4ms (home)
+ INFO  [startup] profileReady +55092.9ms
+ INFO  [startup] userGroupsReady +55115.3ms
+ INFO  [startup] homeContentReady +55554.9ms (profile-and-membership-rendered)
+ INFO  [startup] bibleInitializationStart +55630.4ms
+ INFO  [startup] bibleInitializationReady +55677.9ms
+ LOG  SPLITDBG scrollToAnchor no layout 3
+ LOG  SPLITDBG scrollToAnchor no layout 3
+ LOG  SPLITDBG scrollToAnchor no layout 3
+ LOG  SPLITDBG scrollToAnchor no layout 3
+ LOG  SPLITDBG scrollToAnchor no layout 3
+ LOG  SPLITDBG scrollToAnchor no layout 3
+ LOG  SPLITDBG scrollToAnchor no layout 3
+ LOG  SPLITDBG scrollToAnchor no layout 3
+ LOG  SPLITDBG scrollToAnchor 3 y 395 max 2784 cur 0 viewport 353
+ LOG  SPLITDBG scrollToAnchor 3 y 255 max 2482 cur 0 viewport 353
+ LOG  SPLITDBG onScroll reformationsbibeln2026:Philippians:4 49 prog
+ LOG  SPLITDBG onScroll reformationsbibeln2026:Philippians:4 395 prog
+ LOG  SPLITDBG onScroll kjv:Philippians:4 255 prog
+ LOG  SPLITDBG scrollToAnchor 3 y 271 max 2482 cur 255 viewport 353
+ LOG  SPLITDBG applyToSecondary {"fraction":0.0943026551368992,"verse":3} ref true layout 23 scroll true
+ LOG  SPLITDBG scrollToAnchor 3 y 276 max 2482 cur 271 viewport 353
+ LOG  SPLITDBG applyToSecondary {"fraction":0.12377208731935424,"verse":3} ref true layout 23 scroll true
+ LOG  SPLITDBG scrollToAnchor 3 y 282 max 2482 cur 271 viewport 353
+ LOG  SPLITDBG applyToSecondary {"fraction":0.16306482094697533,"verse":3} ref true layout 23 scroll true
+ LOG  SPLITDBG scrollToAnchor 3 y 288 max 2482 cur 282 viewport 353
+ LOG  SPLITDBG applyToSecondary {"fraction":0.20039292576243273,"verse":3} ref true layout 23 scroll true
+ LOG  SPLITDBG scrollToAnchor 3 y 296 max 2482 cur 288 viewport 353
+ LOG  SPLITDBG applyToSecondary {"fraction":0.24557954582654482,"verse":3} ref true layout 23 scroll true
+ LOG  SPLITDBG onScroll reformationsbibeln2026:Philippians:4 452 user
+ LOG  SPLITDBG scrollToAnchor 3 y 304 max 2482 cur 288 viewport 353
+ LOG  SPLITDBG applyToSecondary {"fraction":0.2966602097114956,"verse":3} ref true layout 23 scroll true
+ LOG  SPLITDBG scrollToAnchor 3 y 315 max 2482 cur 304 viewport 353
+ LOG  SPLITDBG applyToSecondary {"fraction":0.36542237552157175,"verse":3} ref true layout 23 scroll true
+ LOG  SPLITDBG scrollToAnchor 3 y 322 max 2482 cur 315 viewport 353
+ LOG  SPLITDBG applyToSecondary {"fraction":0.4086443667735202,"verse":3} ref true layout 23 scroll true
+ LOG  SPLITDBG onScroll kjv:Philippians:4 315 prog
+ LOG  SPLITDBG scrollToAnchor 3 y 331 max 2482 cur 315 viewport 353
+ LOG  SPLITDBG applyToSecondary {"fraction":0.45972487327412326,"verse":3} ref true layout 23 scroll true
+ LOG  SPLITDBG scrollToAnchor 3 y 341 max 2482 cur 323 viewport 353
+ LOG  SPLITDBG applyToSecondary {"fraction":0.5206286812198924,"verse":3} ref true layout 23 scroll true
+ LOG  SPLITDBG onScroll reformationsbibeln2026:Philippians:4 505 user
+ LOG  SPLITDBG scrollToAnchor 3 y 349 max 2482 cur 341 viewport 353
+ LOG  SPLITDBG applyToSecondary {"fraction":0.5697445589083318,"verse":3} ref true layout 23 scroll true
+ LOG  SPLITDBG scrollToAnchor 3 y 357 max 2482 cur 349 viewport 353
+ LOG  SPLITDBG applyToSecondary {"fraction":0.6188605939811189,"verse":3} ref true layout 23 scroll true
+ LOG  SPLITDBG scrollToAnchor 3 y 366 max 2482 cur 349 viewport 353
+ LOG  SPLITDBG applyToSecondary {"fraction":0.675834986918213,"verse":3} ref true layout 23 scroll true
+ LOG  SPLITDBG scrollToAnchor 3 y 374 max 2482 cur 357 viewport 353
+ LOG  SPLITDBG applyToSecondary {"fraction":0.7229860784101411,"verse":3} ref true layout 23 scroll true
+ LOG  SPLITDBG onScroll kjv:Philippians:4 366 prog
+ LOG  SPLITDBG scrollToAnchor 3 y 376 max 2482 cur 374 viewport 353
+ LOG  SPLITDBG applyToSecondary {"fraction":0.7367386374796344,"verse":3} ref true layout 23 scroll true
+ LOG  SPLITDBG scrollToAnchor 3 y 384 max 2482 cur 376 viewport 353
+ LOG  SPLITDBG applyToSecondary {"fraction":0.7799607861159306,"verse":3} ref true layout 23 scroll true
+ LOG  SPLITDBG scrollToAnchor 3 y 388 max 2482 cur 384 viewport 353
+ LOG  SPLITDBG applyToSecondary {"fraction":0.8094300609140379,"verse":3} ref true layout 23 scroll true
+ LOG  SPLITDBG onScroll reformationsbibeln2026:Philippians:4 555 user
+ LOG  SPLITDBG scrollToAnchor 3 y 392 max 2482 cur 388 viewport 353
+ LOG  SPLITDBG applyToSecondary {"fraction":0.82907666380437,"verse":3} ref true layout 23 scroll true
+ LOG  SPLITDBG scrollToAnchor 3 y 394 max 2482 cur 392 viewport 353
+ LOG  SPLITDBG applyToSecondary {"fraction":0.842828908105168,"verse":3} ref true layout 23 scroll true
+ LOG  SPLITDBG scrollToAnchor 3 y 395 max 2482 cur 394 viewport 353
+ LOG  SPLITDBG applyToSecondary {"fraction":0.8467581657294954,"verse":3} ref true layout 23 scroll true
+ LOG  SPLITDBG scrollToAnchor 3 y 395 max 2482 cur 394 viewport 353
+ LOG  SPLITDBG applyToSecondary {"fraction":0.8487229519260067,"verse":3} ref true layout 23 scroll true
+ LOG  SPLITDBG scrollToAnchor 3 y 395 max 2482 cur 395 viewport 353
+ LOG  SPLITDBG applyToSecondary {"fraction":0.8487229519260067,"verse":3} ref true layout 23 scroll true
+ LOG  SPLITDBG contentSize reformationsbibeln2026:Philippians:3 3214
+ LOG  SPLITDBG contentSize reformationsbibeln2026:Philippians:4 3257
+ LOG  SPLITDBG contentSize reformationsbibeln2026:Colossians:1 4229
+ LOG  SPLITDBG contentSize kjv:Philippians:3 2904
+ LOG  SPLITDBG contentSize kjv:Philippians:4 2955
+ LOG  SPLITDBG contentSize kjv:Colossians:1 3896
+Android .\index.js ░░░░░░░░░░░░░░░░  0.0% (0/1)
+Android Bundled 218ms index.js (1 module)
+ LOG  calling Libsodium.install
+ INFO  [startup] jsStart +0.3ms
+ WARN  [Layout children]: No route named "_sitemap" exists in nested children: ["bible-plans", "bookmarks", "community-statistics", "delete-account", "donation-amount", "donation-confirm", "donation-thank-you", "event-details", "events", "fasting", "group-fasting", "group-invite", "identity", "index", "join-scan", "join", "members", "native-encryption-check", "native-search-check", "notification-settings", "notifications", "reset-password", "room-details", "(tabs)", "community/[groupId]/prayers/[prayerRequestId]", "feed/[targetType]/[id]", "home/[groupId]/prayer", "me/[id]", "me/history"]
+ WARN  [Layout children]: No route named "+not-found" exists in nested children: ["bible-plans", "bookmarks", "community-statistics", "delete-account", "donation-amount", "donation-confirm", "donation-thank-you", "event-details", "events", "fasting", "group-fasting", "group-invite", "identity", "index", "join-scan", "join", "members", "native-encryption-check", "native-search-check", "notification-settings", "notifications", "reset-password", "room-details", "(tabs)", "community/[groupId]/prayers/[prayerRequestId]", "feed/[targetType]/[id]", "home/[groupId]/prayer", "me/[id]", "me/history"]
+ INFO  [startup] authReady +54458.3ms (signed-in)
+ WARN  [Layout children]: No route named "_sitemap" exists in nested children: ["bible-plans", "bookmarks", "community-statistics", "delete-account", "donation-amount", "donation-confirm", "donation-thank-you", "event-details", "events", "fasting", "group-fasting", "group-invite", "identity", "index", "join-scan", "join", "members", "native-encryption-check", "native-search-check", "notification-settings", "notifications", "reset-password", "room-details", "(tabs)", "community/[groupId]/prayers/[prayerRequestId]", "feed/[targetType]/[id]", "home/[groupId]/prayer", "me/[id]", "me/history"]
+ WARN  [Layout children]: No route named "+not-found" exists in nested children: ["bible-plans", "bookmarks", "community-statistics", "delete-account", "donation-amount", "donation-confirm", "donation-thank-you", "event-details", "events", "fasting", "group-fasting", "group-invite", "identity", "index", "join-scan", "join", "members", "native-encryption-check", "native-search-check", "notification-settings", "notifications", "reset-password", "room-details", "(tabs)", "community/[groupId]/prayers/[prayerRequestId]", "feed/[targetType]/[id]", "home/[groupId]/prayer", "me/[id]", "me/history"]
+ INFO  [startup] firstScreenMounted +55450.6ms (home)
+ INFO  [startup] profileReady +56274.4ms
+ INFO  [startup] userGroupsReady +56343.2ms
+ INFO  [startup] homeContentReady +56864.2ms (profile-and-membership-rendered)
+ INFO  [startup] bibleInitializationStart +57295.7ms
+ INFO  [startup] bibleInitializationReady +57337.7ms
+ LOG  SPLITDBG viewport reformationsbibeln2026:Philippians:3 353
+ LOG  SPLITDBG contentSize reformationsbibeln2026:Philippians:3 288
+ LOG  SPLITDBG viewport reformationsbibeln2026:Philippians:4 353
+ LOG  SPLITDBG contentSize reformationsbibeln2026:Philippians:4 288
+ LOG  SPLITDBG viewport reformationsbibeln2026:Colossians:1 353
+ LOG  SPLITDBG contentSize reformationsbibeln2026:Colossians:1 288
+ LOG  SPLITDBG viewport kjv:Philippians:3 353
+ LOG  SPLITDBG contentSize kjv:Philippians:3 288
+ LOG  SPLITDBG viewport kjv:Philippians:4 353
+ LOG  SPLITDBG contentSize kjv:Philippians:4 288
+ LOG  SPLITDBG viewport kjv:Colossians:1 353
+ LOG  SPLITDBG contentSize kjv:Colossians:1 288
+ LOG  SPLITDBG scrollToAnchor no layout 3
+ LOG  SPLITDBG scrollToAnchor no layout 3
+ LOG  SPLITDBG scrollToAnchor no layout 3
+ LOG  SPLITDBG scrollToAnchor no layout 3
+ LOG  SPLITDBG scrollToAnchor no layout 3
+ LOG  SPLITDBG scrollToAnchor no layout 3
+ LOG  SPLITDBG scrollToAnchor no layout 3
+ LOG  SPLITDBG scrollToAnchor no layout 3
+ LOG  SPLITDBG contentSize reformationsbibeln2026:Philippians:3 3214
+ LOG  SPLITDBG contentSize reformationsbibeln2026:Philippians:4 3257
+ LOG  SPLITDBG contentSize reformationsbibeln2026:Colossians:1 4229
+ LOG  SPLITDBG contentSize kjv:Philippians:3 2904
+ LOG  SPLITDBG contentSize kjv:Philippians:4 2955
+ LOG  SPLITDBG contentSize kjv:Colossians:1 3896
+ LOG  SPLITDBG scrollToAnchor reformationsbibeln2026:Philippians:4 3 y 395 max 2784 cur 0 viewport 353 ref true
+ LOG  SPLITDBG scrollToAnchor kjv:Philippians:4 3 y 255 max 2482 cur 0 viewport 353 ref true
+ LOG  SPLITDBG onScroll reformationsbibeln2026:Philippians:4 49 prog
+ LOG  SPLITDBG onScroll reformationsbibeln2026:Philippians:4 395 prog
+ LOG  SPLITDBG onScroll kjv:Philippians:4 255 prog
+ LOG  SPLITDBG scrollToAnchor kjv:Philippians:4 3 y 271 max 2482 cur 255 viewport 353 ref true
+ LOG  SPLITDBG applyToSecondary {"fraction":0.09823191276122654,"verse":3} ref true layout 23 scroll true
+ LOG  SPLITDBG scrollToAnchor kjv:Philippians:4 3 y 277 max 2482 cur 271 viewport 353 ref true
+ LOG  SPLITDBG applyToSecondary {"fraction":0.12966597375584527,"verse":3} ref true layout 23 scroll true
+ LOG  SPLITDBG scrollToAnchor kjv:Philippians:4 3 y 294 max 2482 cur 277 viewport 353 ref true
+ LOG  SPLITDBG applyToSecondary {"fraction":0.2337917729535628,"verse":3} ref true layout 23 scroll true
+ LOG  SPLITDBG onScroll reformationsbibeln2026:Philippians:4 445 user
+ LOG  SPLITDBG scrollToAnchor kjv:Philippians:4 3 y 298 max 2482 cur 294 viewport 353 ref true
+ LOG  SPLITDBG applyToSecondary {"fraction":0.2612967337082019,"verse":3} ref true layout 23 scroll true
+ LOG  SPLITDBG scrollToAnchor kjv:Philippians:4 3 y 314 max 2482 cur 298 viewport 353 ref true
+ LOG  SPLITDBG applyToSecondary {"fraction":0.3595284890850807,"verse":3} ref true layout 23 scroll true
+ LOG  SPLITDBG scrollToAnchor kjv:Philippians:4 3 y 320 max 2482 cur 298 viewport 353 ref true
+ LOG  SPLITDBG applyToSecondary {"fraction":0.3929273362762108,"verse":3} ref true layout 23 scroll true
+ LOG  SPLITDBG onScroll kjv:Philippians:4 314 prog
+ LOG  SPLITDBG scrollToAnchor kjv:Philippians:4 3 y 327 max 2482 cur 314 viewport 353 ref true
+ LOG  SPLITDBG applyToSecondary {"fraction":0.4341846987159955,"verse":3} ref true layout 23 scroll true
+ LOG  SPLITDBG scrollToAnchor kjv:Philippians:4 3 y 335 max 2482 cur 327 viewport 353 ref true
+ LOG  SPLITDBG applyToSecondary {"fraction":0.48526520521659866,"verse":3} ref true layout 23 scroll true
+ LOG  SPLITDBG onScroll reformationsbibeln2026:Philippians:4 499 user
+ LOG  SPLITDBG scrollToAnchor kjv:Philippians:4 3 y 344 max 2482 cur 335 viewport 353 ref true
+ LOG  SPLITDBG applyToSecondary {"fraction":0.5363457117172017,"verse":3} ref true layout 23 scroll true
+ LOG  SPLITDBG scrollToAnchor kjv:Philippians:4 3 y 363 max 2482 cur 335 viewport 353 ref true
+ LOG  SPLITDBG applyToSecondary {"fraction":0.6561886987965764,"verse":3} ref true layout 23 scroll true
+ LOG  SPLITDBG scrollToAnchor kjv:Philippians:4 3 y 376 max 2482 cur 363 viewport 353 ref true
+ LOG  SPLITDBG applyToSecondary {"fraction":0.7328093798553071,"verse":3} ref true layout 23 scroll true
+ LOG  SPLITDBG onScroll kjv:Philippians:4 376 prog
+ LOG  SPLITDBG scrollToAnchor kjv:Philippians:4 3 y 376 max 2482 cur 376 viewport 353 ref true
+ LOG  SPLITDBG applyToSecondary {"fraction":0.7328093798553071,"verse":3} ref true layout 23 scroll true
+ LOG  SPLITDBG scrollToAnchor reformationsbibeln2026:Philippians:4 3 y 545 max 2784 cur 537 viewport 353 ref true
+ LOG  SPLITDBG scrollToAnchor reformationsbibeln2026:Philippians:4 3 y 565 max 2784 cur 545 viewport 353 ref true
+ LOG  SPLITDBG scrollToAnchor reformationsbibeln2026:Philippians:4 3 y 577 max 2784 cur 545 viewport 353 ref true
+ LOG  SPLITDBG onScroll reformationsbibeln2026:Philippians:4 577 prog
+ LOG  SPLITDBG scrollToAnchor reformationsbibeln2026:Philippians:4 3 y 587 max 2784 cur 577 viewport 353 ref true
+ LOG  SPLITDBG onScroll kjv:Philippians:4 428 user
+ LOG  SPLITDBG scrollToAnchor reformationsbibeln2026:Philippians:4 4 y 597 max 2784 cur 587 viewport 353 ref true
+ LOG  SPLITDBG onScroll kjv:Philippians:4 500 user
+ LOG  SPLITDBG scrollToAnchor reformationsbibeln2026:Philippians:4 4 y 669 max 2784 cur 587 viewport 353 ref true
+ LOG  SPLITDBG scrollToAnchor reformationsbibeln2026:Philippians:4 5 y 682 max 2784 cur 597 viewport 353 ref true
+ LOG  SPLITDBG onScroll reformationsbibeln2026:Philippians:4 669 prog
+ LOG  SPLITDBG scrollToAnchor reformationsbibeln2026:Philippians:4 5 y 710 max 2784 cur 669 viewport 353 ref true
+ LOG  SPLITDBG scrollToAnchor reformationsbibeln2026:Philippians:4 5 y 710 max 2784 cur 682 viewport 353 ref true
+ LOG  SPLITDBG onScroll reformationsbibeln2026:Philippians:4 750 user
+ LOG  SPLITDBG scrollToAnchor kjv:Philippians:4 5 y 581 max 2482 cur 542 viewport 353 ref true
+ LOG  SPLITDBG applyToSecondary {"fraction":0.9154235874969909,"verse":5} ref true layout 23 scroll true
+ LOG  SPLITDBG onScroll reformationsbibeln2026:Philippians:4 830 user
+ LOG  SPLITDBG scrollToAnchor kjv:Philippians:4 6 y 661 max 2482 cur 581 viewport 353 ref true
+ LOG  SPLITDBG applyToSecondary {"fraction":0.4929578863233564,"verse":6} ref true layout 23 scroll true
+ LOG  SPLITDBG onScroll kjv:Philippians:4 661 prog
+ LOG  SPLITDBG onScroll reformationsbibeln2026:Philippians:4 886 user
+ LOG  SPLITDBG scrollToAnchor kjv:Philippians:4 6 y 718 max 2482 cur 661 viewport 353 ref true
+ LOG  SPLITDBG applyToSecondary {"fraction":0.9126761656709877,"verse":6} ref true layout 23 scroll true
+ LOG  SPLITDBG onScroll reformationsbibeln2026:Philippians:4 1093 user
+ LOG  SPLITDBG scrollToAnchor kjv:Philippians:4 8 y 947 max 2482 cur 718 viewport 353 ref true
+ LOG  SPLITDBG applyToSecondary {"fraction":0.38506882102755613,"verse":8} ref true layout 23 scroll true
+ LOG  SPLITDBG onScroll reformationsbibeln2026:Philippians:4 1157 user
+ LOG  SPLITDBG scrollToAnchor kjv:Philippians:4 8 y 1029 max 2482 cur 947 viewport 353 ref true
+ LOG  SPLITDBG applyToSecondary {"fraction":0.7111981481528113,"verse":8} ref true layout 23 scroll true
+ LOG  SPLITDBG onScroll kjv:Philippians:4 1029 prog
+ LOG  SPLITDBG onScroll reformationsbibeln2026:Philippians:4 1384 user
+ LOG  SPLITDBG scrollToAnchor kjv:Philippians:4 10 y 1284 max 2482 cur 1029 viewport 353 ref true
+ LOG  SPLITDBG applyToSecondary {"fraction":0.23508770351814728,"verse":10} ref true layout 23 scroll true
+ LOG  SPLITDBG scrollToAnchor kjv:Philippians:4 10 y 1286 max 2482 cur 1284 viewport 353 ref true
+ LOG  SPLITDBG applyToSecondary {"fraction":0.2543863002393703,"verse":10} ref true layout 23 scroll true
+ LOG  SPLITDBG onScroll kjv:Philippians:4 1286 prog
+ LOG  SPLITDBG scrollToAnchor kjv:Philippians:4 10 y 1302 max 2482 cur 1286 viewport 353 ref true
+ LOG  SPLITDBG applyToSecondary {"fraction":0.3736841099281889,"verse":10} ref true layout 23 scroll true
+ LOG  SPLITDBG scrollToAnchor kjv:Philippians:4 10 y 1302 max 2482 cur 1302 viewport 353 ref true
+ LOG  SPLITDBG applyToSecondary {"fraction":0.3736841099281889,"verse":10} ref true layout 23 scroll true
+ LOG  SPLITDBG scrollToAnchor reformationsbibeln2026:Philippians:4 10 y 1450 max 2784 cur 1414 viewport 353 ref true
+ LOG  SPLITDBG onScroll kjv:Philippians:4 1364 user
+ LOG  SPLITDBG scrollToAnchor reformationsbibeln2026:Philippians:4 10 y 1513 max 2784 cur 1450 viewport 353 ref true
+ LOG  SPLITDBG onScroll reformationsbibeln2026:Philippians:4 1450 prog
+ LOG  SPLITDBG scrollToAnchor reformationsbibeln2026:Philippians:4 11 y 1561 max 2784 cur 1450 viewport 353 ref true
+ LOG  SPLITDBG onScroll reformationsbibeln2026:Philippians:4 1512 prog
+ LOG  SPLITDBG onScroll kjv:Philippians:4 1426 user
+ LOG  SPLITDBG scrollToAnchor reformationsbibeln2026:Philippians:4 11 y 1588 max 2784 cur 1512 viewport 353 ref true
+ LOG  SPLITDBG onScroll reformationsbibeln2026:Philippians:4 1588 prog
+ LOG  SPLITDBG onScroll kjv:Philippians:4 1582 user
+ LOG  SPLITDBG scrollToAnchor reformationsbibeln2026:Philippians:4 12 y 1757 max 2784 cur 1588 viewport 353 ref true
+ LOG  SPLITDBG scrollToAnchor reformationsbibeln2026:Philippians:4 12 y 1816 max 2784 cur 1757 viewport 353 ref true
+ LOG  SPLITDBG onScroll reformationsbibeln2026:Philippians:4 1757 prog
+ LOG  SPLITDBG onScroll kjv:Philippians:4 1641 user
+ LOG  SPLITDBG scrollToAnchor reformationsbibeln2026:Philippians:4 12 y 1827 max 2784 cur 1757 viewport 353 ref true
+ LOG  SPLITDBG onScroll reformationsbibeln2026:Philippians:4 1816 prog
+ LOG  SPLITDBG scrollToAnchor reformationsbibeln2026:Philippians:4 12 y 1839 max 2784 cur 1816 viewport 353 ref true
+ LOG  SPLITDBG scrollToAnchor reformationsbibeln2026:Philippians:4 12 y 1853 max 2784 cur 1840 viewport 353 ref true
+ LOG  SPLITDBG scrollToAnchor reformationsbibeln2026:Philippians:4 12 y 1855 max 2784 cur 1853 viewport 353 ref true
+ LOG  SPLITDBG scrollToAnchor reformationsbibeln2026:Philippians:4 12 y 1862 max 2784 cur 1855 viewport 353 ref true
+ LOG  SPLITDBG scrollToAnchor reformationsbibeln2026:Philippians:4 12 y 1862 max 2784 cur 1862 viewport 353 ref true
+ LOG  SPLITDBG viewport reformationsbibeln2026:Philippians:4 353
+ LOG  SPLITDBG contentSize reformationsbibeln2026:Philippians:4 3257
+ LOG  SPLITDBG viewport reformationsbibeln2026:Colossians:1 353
+ LOG  SPLITDBG contentSize reformationsbibeln2026:Colossians:1 4229
+ LOG  SPLITDBG viewport reformationsbibeln2026:Colossians:2 353
+ LOG  SPLITDBG contentSize reformationsbibeln2026:Colossians:2 288
+ LOG  SPLITDBG viewport kjv:Philippians:4 353
+ LOG  SPLITDBG contentSize kjv:Philippians:4 2955
+ LOG  SPLITDBG viewport kjv:Colossians:1 353
+ LOG  SPLITDBG contentSize kjv:Colossians:1 3896
+ LOG  SPLITDBG viewport kjv:Colossians:2 353
+ LOG  SPLITDBG contentSize kjv:Colossians:2 288
+ LOG  SPLITDBG scrollToAnchor reformationsbibeln2026:Colossians:1 1 y 170 max 3756 cur 0 viewport 353 ref true
+ LOG  SPLITDBG scrollToAnchor kjv:Colossians:1 1 y 0 max 3423 cur 0 viewport 353 ref true
+ LOG  SPLITDBG contentSize reformationsbibeln2026:Colossians:2 3438
+ LOG  SPLITDBG onScroll reformationsbibeln2026:Colossians:1 170 user
+ LOG  SPLITDBG contentSize kjv:Colossians:2 3043
+ LOG  SPLITDBG viewport kjv:Philippians:3 353
+ LOG  SPLITDBG contentSize kjv:Philippians:3 288
+ LOG  SPLITDBG viewport kjv:Philippians:4 353
+ LOG  SPLITDBG contentSize kjv:Philippians:4 2955
+ LOG  SPLITDBG viewport kjv:Colossians:1 353
+ LOG  SPLITDBG contentSize kjv:Colossians:1 3896
+ LOG  SPLITDBG viewport kjv:Philippians:4 353
+ LOG  SPLITDBG contentSize kjv:Philippians:4 2955
+ LOG  SPLITDBG viewport kjv:Colossians:1 353
+ LOG  SPLITDBG contentSize kjv:Colossians:1 3896
+ LOG  SPLITDBG viewport kjv:Colossians:2 353
+ LOG  SPLITDBG contentSize kjv:Colossians:2 288
+ LOG  SPLITDBG scrollToAnchor reformationsbibeln2026:Colossians:1 1 y 170 max 3756 cur 170 viewport 353 ref true
+ LOG  SPLITDBG contentSize kjv:Colossians:2 3043
+ LOG  SPLITDBG onScroll kjv:Colossians:1 13 user
+ LOG  SPLITDBG onScroll kjv:Colossians:1 90 user
+ LOG  SPLITDBG onScroll kjv:Colossians:1 175 user
+ LOG  SPLITDBG scrollToAnchor reformationsbibeln2026:Colossians:1 1 y 170 max 3756 cur 170 viewport 353 ref true
+ LOG  SPLITDBG scrollToAnchor kjv:Colossians:1 1 y 0 max 3423 cur 212 viewport 353 ref true
+ LOG  SPLITDBG onScroll kjv:Colossians:1 0 prog
+ LOG  SPLITDBG scrollToAnchor kjv:Colossians:1 1 y 6 max 3423 cur 0 viewport 353 ref true
+ LOG  SPLITDBG applyToSecondary {"fraction":0.056291432010718644,"verse":1} ref true layout 29 scroll true
+ LOG  SPLITDBG scrollToAnchor kjv:Colossians:1 1 y 23 max 3423 cur 6 viewport 353 ref true
+ LOG  SPLITDBG applyToSecondary {"fraction":0.22185435030973127,"verse":1} ref true layout 29 scroll true
+ LOG  SPLITDBG scrollToAnchor kjv:Colossians:1 1 y 32 max 3423 cur 6 viewport 353 ref true
+ LOG  SPLITDBG applyToSecondary {"fraction":0.30132449804118483,"verse":1} ref true layout 29 scroll true
+ LOG  SPLITDBG scrollToAnchor kjv:Colossians:1 1 y 41 max 3423 cur 32 viewport 353 ref true
+ LOG  SPLITDBG applyToSecondary {"fraction":0.38741726860874387,"verse":1} ref true layout 29 scroll true
+ LOG  SPLITDBG onScroll reformationsbibeln2026:Colossians:1 232 user
+ LOG  SPLITDBG scrollToAnchor kjv:Colossians:1 1 y 58 max 3423 cur 41 viewport 353 ref true
+ LOG  SPLITDBG applyToSecondary {"fraction":0.546357564071651,"verse":1} ref true layout 29 scroll true
+ LOG  SPLITDBG onScroll kjv:Colossians:1 58 prog
+ LOG  SPLITDBG scrollToAnchor kjv:Colossians:1 1 y 69 max 3423 cur 58 viewport 353 ref true
+ LOG  SPLITDBG applyToSecondary {"fraction":0.6490065601540208,"verse":1} ref true layout 29 scroll true
+ LOG  SPLITDBG scrollToAnchor kjv:Colossians:1 1 y 82 max 3423 cur 69 viewport 353 ref true
+ LOG  SPLITDBG applyToSecondary {"fraction":0.7781455170600876,"verse":1} ref true layout 29 scroll true
+ LOG  SPLITDBG scrollToAnchor kjv:Colossians:1 1 y 101 max 3423 cur 82 viewport 353 ref true
+ LOG  SPLITDBG applyToSecondary {"fraction":0.9569535484011299,"verse":1} ref true layout 29 scroll true
+ LOG  SPLITDBG onScroll reformationsbibeln2026:Colossians:1 292 user
+ LOG  SPLITDBG scrollToAnchor kjv:Colossians:1 2 y 114 max 3423 cur 101 viewport 353 ref true
+ LOG  SPLITDBG applyToSecondary {"fraction":0.005618182325509388,"verse":2} ref true layout 29 scroll true
+ LOG  SPLITDBG onScroll kjv:Colossians:1 114 prog
+ LOG  SPLITDBG scrollToAnchor kjv:Colossians:1 2 y 117 max 3423 cur 114 viewport 353 ref true
+ LOG  SPLITDBG applyToSecondary {"fraction":0.02809001153024642,"verse":2} ref true layout 29 scroll true
+ LOG  SPLITDBG scrollToAnchor kjv:Colossians:1 2 y 117 max 3423 cur 117 viewport 353 ref true
+ LOG  SPLITDBG applyToSecondary {"fraction":0.02809001153024642,"verse":2} ref true layout 29 scroll true
+ LOG  SPLITDBG scrollToAnchor reformationsbibeln2026:Colossians:1 2 y 291 max 3756 cur 295 viewport 353 ref true
+ LOG  SPLITDBG scrollToAnchor kjv:Colossians:1 2 y 113 max 3423 cur 117 viewport 353 ref true
+ LOG  SPLITDBG viewport reformationsbibeln2026:Philippians:4 353
+ LOG  SPLITDBG contentSize reformationsbibeln2026:Philippians:4 3257
+ LOG  SPLITDBG viewport reformationsbibeln2026:Colossians:1 353
+ LOG  SPLITDBG contentSize reformationsbibeln2026:Colossians:1 4229
+ LOG  SPLITDBG viewport reformationsbibeln2026:Colossians:2 353
+ LOG  SPLITDBG contentSize reformationsbibeln2026:Colossians:2 3438
+ LOG  SPLITDBG viewport kjv:Philippians:4 353
+ LOG  SPLITDBG contentSize kjv:Philippians:4 2955
+ LOG  SPLITDBG viewport kjv:Colossians:1 353
+ LOG  SPLITDBG contentSize kjv:Colossians:1 3896
+ LOG  SPLITDBG viewport kjv:Colossians:2 353
+ LOG  SPLITDBG contentSize kjv:Colossians:2 3043
+Android .\index.js ░░░░░░░░░░░░░░░░  0.0% (0/1)
+Android Bundled 293ms index.js (1 module)
+ LOG  calling Libsodium.install
+ INFO  [startup] jsStart +0.3ms
+ WARN  [Layout children]: No route named "_sitemap" exists in nested children: ["bible-plans", "bookmarks", "community-statistics", "delete-account", "donation-amount", "donation-confirm", "donation-thank-you", "event-details", "events", "fasting", "group-fasting", "group-invite", "identity", "index", "join-scan", "join", "members", "native-encryption-check", "native-search-check", "notification-settings", "notifications", "reset-password", "room-details", "(tabs)", "community/[groupId]/prayers/[prayerRequestId]", "feed/[targetType]/[id]", "home/[groupId]/prayer", "me/[id]", "me/history"]
+ WARN  [Layout children]: No route named "+not-found" exists in nested children: ["bible-plans", "bookmarks", "community-statistics", "delete-account", "donation-amount", "donation-confirm", "donation-thank-you", "event-details", "events", "fasting", "group-fasting", "group-invite", "identity", "index", "join-scan", "join", "members", "native-encryption-check", "native-search-check", "notification-settings", "notifications", "reset-password", "room-details", "(tabs)", "community/[groupId]/prayers/[prayerRequestId]", "feed/[targetType]/[id]", "home/[groupId]/prayer", "me/[id]", "me/history"]
+ INFO  [startup] authReady +58316ms (signed-in)
+ WARN  [Layout children]: No route named "_sitemap" exists in nested children: ["bible-plans", "bookmarks", "community-statistics", "delete-account", "donation-amount", "donation-confirm", "donation-thank-you", "event-details", "events", "fasting", "group-fasting", "group-invite", "identity", "index", "join-scan", "join", "members", "native-encryption-check", "native-search-check", "notification-settings", "notifications", "reset-password", "room-details", "(tabs)", "community/[groupId]/prayers/[prayerRequestId]", "feed/[targetType]/[id]", "home/[groupId]/prayer", "me/[id]", "me/history"]
+ WARN  [Layout children]: No route named "+not-found" exists in nested children: ["bible-plans", "bookmarks", "community-statistics", "delete-account", "donation-amount", "donation-confirm", "donation-thank-you", "event-details", "events", "fasting", "group-fasting", "group-invite", "identity", "index", "join-scan", "join", "members", "native-encryption-check", "native-search-check", "notification-settings", "notifications", "reset-password", "room-details", "(tabs)", "community/[groupId]/prayers/[prayerRequestId]", "feed/[targetType]/[id]", "home/[groupId]/prayer", "me/[id]", "me/history"]
+ INFO  [startup] firstScreenMounted +59566.7ms (home)
+ INFO  [startup] profileReady +60672.3ms
+ INFO  [startup] userGroupsReady +60685.4ms
+ INFO  [startup] homeContentReady +61289.6ms (profile-and-membership-rendered)
+ INFO  [startup] bibleInitializationStart +61422.6ms
+ INFO  [startup] bibleInitializationReady +61460.7ms
+Android .\index.js ░░░░░░░░░░░░░░░░  0.0% (0/1)
+Android Bundled 137ms index.js (1 module)
  LOG  calling Libsodium.install
  INFO  [startup] jsStart +0.1ms
  WARN  [Layout children]: No route named "_sitemap" exists in nested children: ["bible-plans", "bookmarks", "community-statistics", "delete-account", "donation-amount", "donation-confirm", "donation-thank-you", "event-details", "events", "fasting", "group-fasting", "group-invite", "identity", "index", "join-scan", "join", "members", "native-encryption-check", "native-search-check", "notification-settings", "notifications", "reset-password", "room-details", "(tabs)", "community/[groupId]/prayers/[prayerRequestId]", "feed/[targetType]/[id]", "home/[groupId]/prayer", "me/[id]", "me/history"]
  WARN  [Layout children]: No route named "+not-found" exists in nested children: ["bible-plans", "bookmarks", "community-statistics", "delete-account", "donation-amount", "donation-confirm", "donation-thank-you", "event-details", "events", "fasting", "group-fasting", "group-invite", "identity", "index", "join-scan", "join", "members", "native-encryption-check", "native-search-check", "notification-settings", "notifications", "reset-password", "room-details", "(tabs)", "community/[groupId]/prayers/[prayerRequestId]", "feed/[targetType]/[id]", "home/[groupId]/prayer", "me/[id]", "me/history"]
- INFO  [startup] authReady +9675.7ms (signed-in)
+ INFO  [startup] authReady +14009.8ms (signed-in)
  WARN  [Layout children]: No route named "_sitemap" exists in nested children: ["bible-plans", "bookmarks", "community-statistics", "delete-account", "donation-amount", "donation-confirm", "donation-thank-you", "event-details", "events", "fasting", "group-fasting", "group-invite", "identity", "index", "join-scan", "join", "members", "native-encryption-check", "native-search-check", "notification-settings", "notifications", "reset-password", "room-details", "(tabs)", "community/[groupId]/prayers/[prayerRequestId]", "feed/[targetType]/[id]", "home/[groupId]/prayer", "me/[id]", "me/history"]
  WARN  [Layout children]: No route named "+not-found" exists in nested children: ["bible-plans", "bookmarks", "community-statistics", "delete-account", "donation-amount", "donation-confirm", "donation-thank-you", "event-details", "events", "fasting", "group-fasting", "group-invite", "identity", "index", "join-scan", "join", "members", "native-encryption-check", "native-search-check", "notification-settings", "notifications", "reset-password", "room-details", "(tabs)", "community/[groupId]/prayers/[prayerRequestId]", "feed/[targetType]/[id]", "home/[groupId]/prayer", "me/[id]", "me/history"]
- INFO  [startup] firstScreenMounted +9851.5ms (home)
- INFO  [startup] profileReady +10025.2ms
- INFO  [startup] userGroupsReady +10027.8ms
- INFO  [startup] homeContentReady +10071.3ms (profile-and-membership-rendered)
- INFO  [startup] bibleInitializationStart +10940ms
- INFO  [startup] bibleInitializationReady +10944.9ms
+ INFO  [startup] firstScreenMounted +14263ms (home)
+ INFO  [startup] profileReady +14440.4ms
+ INFO  [startup] userGroupsReady +14443.8ms
+ INFO  [startup] homeContentReady +14493.2ms (profile-and-membership-rendered)
+ INFO  [startup] bibleInitializationStart +19999.8ms
+ INFO  [startup] bibleInitializationReady +20009.2ms
+ WARN  [Layout children]: No route named "_sitemap" exists in nested children: ["bible-plans", "bookmarks", "community-statistics", "delete-account", "donation-amount", "donation-confirm", "donation-thank-you", "event-details", "events", "fasting", "group-fasting", "group-invite", "identity", "index", "join-scan", "join", "members", "native-encryption-check", "native-search-check", "notification-settings", "notifications", "reset-password", "room-details", "(tabs)", "community/[groupId]/prayers/[prayerRequestId]", "feed/[targetType]/[id]", "home/[groupId]/prayer", "me/[id]", "me/history"]
+ WARN  [Layout children]: No route named "+not-found" exists in nested children: ["bible-plans", "bookmarks", "community-statistics", "delete-account", "donation-amount", "donation-confirm", "donation-thank-you", "event-details", "events", "fasting", "group-fasting", "group-invite", "identity", "index", "join-scan", "join", "members", "native-encryption-check", "native-search-check", "notification-settings", "notifications", "reset-password", "room-details", "(tabs)", "community/[groupId]/prayers/[prayerRequestId]", "feed/[targetType]/[id]", "home/[groupId]/prayer", "me/[id]", "me/history"]
+ WARN  [Layout children]: No route named "_sitemap" exists in nested children: ["bible-plans", "bookmarks", "community-statistics", "delete-account", "donation-amount", "donation-confirm", "donation-thank-you", "event-details", "events", "fasting", "group-fasting", "group-invite", "identity", "index", "join-scan", "join", "members", "native-encryption-check", "native-search-check", "notification-settings", "notifications", "reset-password", "room-details", "(tabs)", "community/[groupId]/prayers/[prayerRequestId]", "feed/[targetType]/[id]", "home/[groupId]/prayer", "me/[id]", "me/history"]
+ WARN  [Layout children]: No route named "+not-found" exists in nested children: ["bible-plans", "bookmarks", "community-statistics", "delete-account", "donation-amount", "donation-confirm", "donation-thank-you", "event-details", "events", "fasting", "group-fasting", "group-invite", "identity", "index", "join-scan", "join", "members", "native-encryption-check", "native-search-check", "notification-settings", "notifications", "reset-password", "room-details", "(tabs)", "community/[groupId]/prayers/[prayerRequestId]", "feed/[targetType]/[id]", "home/[groupId]/prayer", "me/[id]", "me/history"]
+ WARN  [Layout children]: No route named "_sitemap" exists in nested children: ["bible-plans", "bookmarks", "community-statistics", "delete-account", "donation-amount", "donation-confirm", "donation-thank-you", "event-details", "events", "fasting", "group-fasting", "group-invite", "identity", "index", "join-scan", "join", "members", "native-encryption-check", "native-search-check", "notification-settings", "notifications", "reset-password", "room-details", "(tabs)", "community/[groupId]/prayers/[prayerRequestId]", "feed/[targetType]/[id]", "home/[groupId]/prayer", "me/[id]", "me/history"]
+ WARN  [Layout children]: No route named "+not-found" exists in nested children: ["bible-plans", "bookmarks", "community-statistics", "delete-account", "donation-amount", "donation-confirm", "donation-thank-you", "event-details", "events", "fasting", "group-fasting", "group-invite", "identity", "index", "join-scan", "join", "members", "native-encryption-check", "native-search-check", "notification-settings", "notifications", "reset-password", "room-details", "(tabs)", "community/[groupId]/prayers/[prayerRequestId]", "feed/[targetType]/[id]", "home/[groupId]/prayer", "me/[id]", "me/history"]
+ WARN  [Layout children]: No route named "_sitemap" exists in nested children: ["bible-plans", "bookmarks", "community-statistics", "delete-account", "donation-amount", "donation-confirm", "donation-thank-you", "event-details", "events", "fasting", "group-fasting", "group-invite", "identity", "index", "join-scan", "join", "members", "native-encryption-check", "native-search-check", "notification-settings", "notifications", "reset-password", "room-details", "(tabs)", "community/[groupId]/prayers/[prayerRequestId]", "feed/[targetType]/[id]", "home/[groupId]/prayer", "me/[id]", "me/history"]
+ WARN  [Layout children]: No route named "+not-found" exists in nested children: ["bible-plans", "bookmarks", "community-statistics", "delete-account", "donation-amount", "donation-confirm", "donation-thank-you", "event-details", "events", "fasting", "group-fasting", "group-invite", "identity", "index", "join-scan", "join", "members", "native-encryption-check", "native-search-check", "notification-settings", "notifications", "reset-password", "room-details", "(tabs)", "community/[groupId]/prayers/[prayerRequestId]", "feed/[targetType]/[id]", "home/[groupId]/prayer", "me/[id]", "me/history"]
+ WARN  [Layout children]: No route named "_sitemap" exists in nested children: ["bible-plans", "bookmarks", "community-statistics", "delete-account", "donation-amount", "donation-confirm", "donation-thank-you", "event-details", "events", "fasting", "group-fasting", "group-invite", "identity", "index", "join-scan", "join", "members", "native-encryption-check", "native-search-check", "notification-settings", "notifications", "reset-password", "room-details", "(tabs)", "community/[groupId]/prayers/[prayerRequestId]", "feed/[targetType]/[id]", "home/[groupId]/prayer", "me/[id]", "me/history"]
+ WARN  [Layout children]: No route named "+not-found" exists in nested children: ["bible-plans", "bookmarks", "community-statistics", "delete-account", "donation-amount", "donation-confirm", "donation-thank-you", "event-details", "events", "fasting", "group-fasting", "group-invite", "identity", "index", "join-scan", "join", "members", "native-encryption-check", "native-search-check", "notification-settings", "notifications", "reset-password", "room-details", "(tabs)", "community/[groupId]/prayers/[prayerRequestId]", "feed/[targetType]/[id]", "home/[groupId]/prayer", "me/[id]", "me/history"]
+ WARN  [Layout children]: No route named "_sitemap" exists in nested children: ["bible-plans", "bookmarks", "community-statistics", "delete-account", "donation-amount", "donation-confirm", "donation-thank-you", "event-details", "events", "fasting", "group-fasting", "group-invite", "identity", "index", "join-scan", "join", "members", "native-encryption-check", "native-search-check", "notification-settings", "notifications", "reset-password", "room-details", "(tabs)", "community/[groupId]/prayers/[prayerRequestId]", "feed/[targetType]/[id]", "home/[groupId]/prayer", "me/[id]", "me/history"]
+ WARN  [Layout children]: No route named "+not-found" exists in nested children: ["bible-plans", "bookmarks", "community-statistics", "delete-account", "donation-amount", "donation-confirm", "donation-thank-you", "event-details", "events", "fasting", "group-fasting", "group-invite", "identity", "index", "join-scan", "join", "members", "native-encryption-check", "native-search-check", "notification-settings", "notifications", "reset-password", "room-details", "(tabs)", "community/[groupId]/prayers/[prayerRequestId]", "feed/[targetType]/[id]", "home/[groupId]/prayer", "me/[id]", "me/history"]
+ WARN  [Layout children]: No route named "_sitemap" exists in nested children: ["bible-plans", "bookmarks", "community-statistics", "delete-account", "donation-amount", "donation-confirm", "donation-thank-you", "event-details", "events", "fasting", "group-fasting", "group-invite", "identity", "index", "join-scan", "join", "members", "native-encryption-check", "native-search-check", "notification-settings", "notifications", "reset-password", "room-details", "(tabs)", "community/[groupId]/prayers/[prayerRequestId]", "feed/[targetType]/[id]", "home/[groupId]/prayer", "me/[id]", "me/history"]
+ WARN  [Layout children]: No route named "+not-found" exists in nested children: ["bible-plans", "bookmarks", "community-statistics", "delete-account", "donation-amount", "donation-confirm", "donation-thank-you", "event-details", "events", "fasting", "group-fasting", "group-invite", "identity", "index", "join-scan", "join", "members", "native-encryption-check", "native-search-check", "notification-settings", "notifications", "reset-password", "room-details", "(tabs)", "community/[groupId]/prayers/[prayerRequestId]", "feed/[targetType]/[id]", "home/[groupId]/prayer", "me/[id]", "me/history"]
+ WARN  [Layout children]: No route named "_sitemap" exists in nested children: ["bible-plans", "bookmarks", "community-statistics", "delete-account", "donation-amount", "donation-confirm", "donation-thank-you", "event-details", "events", "fasting", "group-fasting", "group-invite", "identity", "index", "join-scan", "join", "members", "native-encryption-check", "native-search-check", "notification-settings", "notifications", "reset-password", "room-details", "(tabs)", "community/[groupId]/prayers/[prayerRequestId]", "feed/[targetType]/[id]", "home/[groupId]/prayer", "me/[id]", "me/history"]
+ WARN  [Layout children]: No route named "+not-found" exists in nested children: ["bible-plans", "bookmarks", "community-statistics", "delete-account", "donation-amount", "donation-confirm", "donation-thank-you", "event-details", "events", "fasting", "group-fasting", "group-invite", "identity", "index", "join-scan", "join", "members", "native-encryption-check", "native-search-check", "notification-settings", "notifications", "reset-password", "room-details", "(tabs)", "community/[groupId]/prayers/[prayerRequestId]", "feed/[targetType]/[id]", "home/[groupId]/prayer", "me/[id]", "me/history"]
+ WARN  [Layout children]: No route named "_sitemap" exists in nested children: ["bible-plans", "bookmarks", "community-statistics", "delete-account", "donation-amount", "donation-confirm", "donation-thank-you", "event-details", "events", "fasting", "group-fasting", "group-invite", "identity", "index", "join-scan", "join", "members", "native-encryption-check", "native-search-check", "notification-settings", "notifications", "reset-password", "room-details", "(tabs)", "community/[groupId]/prayers/[prayerRequestId]", "feed/[targetType]/[id]", "home/[groupId]/prayer", "me/[id]", "me/history"]
+ WARN  [Layout children]: No route named "+not-found" exists in nested children: ["bible-plans", "bookmarks", "community-statistics", "delete-account", "donation-amount", "donation-confirm", "donation-thank-you", "event-details", "events", "fasting", "group-fasting", "group-invite", "identity", "index", "join-scan", "join", "members", "native-encryption-check", "native-search-check", "notification-settings", "notifications", "reset-password", "room-details", "(tabs)", "community/[groupId]/prayers/[prayerRequestId]", "feed/[targetType]/[id]", "home/[groupId]/prayer", "me/[id]", "me/history"]
+ WARN  [Layout children]: No route named "_sitemap" exists in nested children: ["bible-plans", "bookmarks", "community-statistics", "delete-account", "donation-amount", "donation-confirm", "donation-thank-you", "event-details", "events", "fasting", "group-fasting", "group-invite", "identity", "index", "join-scan", "join", "members", "native-encryption-check", "native-search-check", "notification-settings", "notifications", "reset-password", "room-details", "(tabs)", "community/[groupId]/prayers/[prayerRequestId]", "feed/[targetType]/[id]", "home/[groupId]/prayer", "me/[id]", "me/history"]
+ WARN  [Layout children]: No route named "+not-found" exists in nested children: ["bible-plans", "bookmarks", "community-statistics", "delete-account", "donation-amount", "donation-confirm", "donation-thank-you", "event-details", "events", "fasting", "group-fasting", "group-invite", "identity", "index", "join-scan", "join", "members", "native-encryption-check", "native-search-check", "notification-settings", "notifications", "reset-password", "room-details", "(tabs)", "community/[groupId]/prayers/[prayerRequestId]", "feed/[targetType]/[id]", "home/[groupId]/prayer", "me/[id]", "me/history"]
+ WARN  [Layout children]: No route named "_sitemap" exists in nested children: ["bible-plans", "bookmarks", "community-statistics", "delete-account", "donation-amount", "donation-confirm", "donation-thank-you", "event-details", "events", "fasting", "group-fasting", "group-invite", "identity", "index", "join-scan", "join", "members", "native-encryption-check", "native-search-check", "notification-settings", "notifications", "reset-password", "room-details", "(tabs)", "community/[groupId]/prayers/[prayerRequestId]", "feed/[targetType]/[id]", "home/[groupId]/prayer", "me/[id]", "me/history"]
+ WARN  [Layout children]: No route named "+not-found" exists in nested children: ["bible-plans", "bookmarks", "community-statistics", "delete-account", "donation-amount", "donation-confirm", "donation-thank-you", "event-details", "events", "fasting", "group-fasting", "group-invite", "identity", "index", "join-scan", "join", "members", "native-encryption-check", "native-search-check", "notification-settings", "notifications", "reset-password", "room-details", "(tabs)", "community/[groupId]/prayers/[prayerRequestId]", "feed/[targetType]/[id]", "home/[groupId]/prayer", "me/[id]", "me/history"]
+ WARN  [Layout children]: No route named "_sitemap" exists in nested children: ["bible-plans", "bookmarks", "community-statistics", "delete-account", "donation-amount", "donation-confirm", "donation-thank-you", "event-details", "events", "fasting", "group-fasting", "group-invite", "identity", "index", "join-scan", "join", "members", "native-encryption-check", "native-search-check", "notification-settings", "notifications", "reset-password", "room-details", "(tabs)", "community/[groupId]/prayers/[prayerRequestId]", "feed/[targetType]/[id]", "home/[groupId]/prayer", "me/[id]", "me/history"]
+ WARN  [Layout children]: No route named "+not-found" exists in nested children: ["bible-plans", "bookmarks", "community-statistics", "delete-account", "donation-amount", "donation-confirm", "donation-thank-you", "event-details", "events", "fasting", "group-fasting", "group-invite", "identity", "index", "join-scan", "join", "members", "native-encryption-check", "native-search-check", "notification-settings", "notifications", "reset-password", "room-details", "(tabs)", "community/[groupId]/prayers/[prayerRequestId]", "feed/[targetType]/[id]", "home/[groupId]/prayer", "me/[id]", "me/history"]
+ WARN  [Layout children]: No route named "_sitemap" exists in nested children: ["bible-plans", "bookmarks", "community-statistics", "delete-account", "donation-amount", "donation-confirm", "donation-thank-you", "event-details", "events", "fasting", "group-fasting", "group-invite", "identity", "index", "join-scan", "join", "members", "native-encryption-check", "native-search-check", "notification-settings", "notifications", "reset-password", "room-details", "(tabs)", "community/[groupId]/prayers/[prayerRequestId]", "feed/[targetType]/[id]", "home/[groupId]/prayer", "me/[id]", "me/history"]
+ WARN  [Layout children]: No route named "+not-found" exists in nested children: ["bible-plans", "bookmarks", "community-statistics", "delete-account", "donation-amount", "donation-confirm", "donation-thank-you", "event-details", "events", "fasting", "group-fasting", "group-invite", "identity", "index", "join-scan", "join", "members", "native-encryption-check", "native-search-check", "notification-settings", "notifications", "reset-password", "room-details", "(tabs)", "community/[groupId]/prayers/[prayerRequestId]", "feed/[targetType]/[id]", "home/[groupId]/prayer", "me/[id]", "me/history"]
+ WARN  [Layout children]: No route named "_sitemap" exists in nested children: ["bible-plans", "bookmarks", "community-statistics", "delete-account", "donation-amount", "donation-confirm", "donation-thank-you", "event-details", "events", "fasting", "group-fasting", "group-invite", "identity", "index", "join-scan", "join", "members", "native-encryption-check", "native-search-check", "notification-settings", "notifications", "reset-password", "room-details", "(tabs)", "community/[groupId]/prayers/[prayerRequestId]", "feed/[targetType]/[id]", "home/[groupId]/prayer", "me/[id]", "me/history"]
+ WARN  [Layout children]: No route named "+not-found" exists in nested children: ["bible-plans", "bookmarks", "community-statistics", "delete-account", "donation-amount", "donation-confirm", "donation-thank-you", "event-details", "events", "fasting", "group-fasting", "group-invite", "identity", "index", "join-scan", "join", "members", "native-encryption-check", "native-search-check", "notification-settings", "notifications", "reset-password", "room-details", "(tabs)", "community/[groupId]/prayers/[prayerRequestId]", "feed/[targetType]/[id]", "home/[groupId]/prayer", "me/[id]", "me/history"]
+Android .\index.js ░░░░░░░░░░░░░░░░  0.0% (0/1)
+Android Bundled 1979ms index.js (1 module)
+ LOG  calling Libsodium.install
+ INFO  [startup] jsStart +0.1ms
+ WARN  [Layout children]: No route named "_sitemap" exists in nested children: ["bible-plans", "bookmarks", "community-statistics", "delete-account", "donation-amount", "donation-confirm", "donation-thank-you", "event-details", "events", "fasting", "group-fasting", "group-invite", "identity", "index", "join-scan", "join", "members", "native-encryption-check", "native-search-check", "notification-settings", "notifications", "reset-password", "room-details", "(tabs)", "community/[groupId]/prayers/[prayerRequestId]", "feed/[targetType]/[id]", "home/[groupId]/prayer", "me/[id]", "me/history"]
+ WARN  [Layout children]: No route named "+not-found" exists in nested children: ["bible-plans", "bookmarks", "community-statistics", "delete-account", "donation-amount", "donation-confirm", "donation-thank-you", "event-details", "events", "fasting", "group-fasting", "group-invite", "identity", "index", "join-scan", "join", "members", "native-encryption-check", "native-search-check", "notification-settings", "notifications", "reset-password", "room-details", "(tabs)", "community/[groupId]/prayers/[prayerRequestId]", "feed/[targetType]/[id]", "home/[groupId]/prayer", "me/[id]", "me/history"]
+ INFO  [startup] authReady +9621.8ms (signed-in)
+ WARN  [Layout children]: No route named "_sitemap" exists in nested children: ["bible-plans", "bookmarks", "community-statistics", "delete-account", "donation-amount", "donation-confirm", "donation-thank-you", "event-details", "events", "fasting", "group-fasting", "group-invite", "identity", "index", "join-scan", "join", "members", "native-encryption-check", "native-search-check", "notification-settings", "notifications", "reset-password", "room-details", "(tabs)", "community/[groupId]/prayers/[prayerRequestId]", "feed/[targetType]/[id]", "home/[groupId]/prayer", "me/[id]", "me/history"]
+ WARN  [Layout children]: No route named "+not-found" exists in nested children: ["bible-plans", "bookmarks", "community-statistics", "delete-account", "donation-amount", "donation-confirm", "donation-thank-you", "event-details", "events", "fasting", "group-fasting", "group-invite", "identity", "index", "join-scan", "join", "members", "native-encryption-check", "native-search-check", "notification-settings", "notifications", "reset-password", "room-details", "(tabs)", "community/[groupId]/prayers/[prayerRequestId]", "feed/[targetType]/[id]", "home/[groupId]/prayer", "me/[id]", "me/history"]
+ INFO  [startup] firstScreenMounted +9780.9ms (home)
+ INFO  [startup] profileReady +10002.8ms
+ INFO  [startup] userGroupsReady +10006.6ms
+ INFO  [startup] homeContentReady +10078.4ms (profile-and-membership-rendered)
+ INFO  [startup] bibleInitializationStart +10857ms
+ INFO  [startup] bibleInitializationReady +10862.3ms
+Android .\index.js ░░░░░░░░░░░░░░░░  0.0% (0/1)
+Android Bundled 240ms index.js (1 module)
+ LOG  calling Libsodium.install
+ INFO  [startup] jsStart +0.1ms
+ WARN  [Layout children]: No route named "_sitemap" exists in nested children: ["bible-plans", "bookmarks", "community-statistics", "delete-account", "donation-amount", "donation-confirm", "donation-thank-you", "event-details", "events", "fasting", "group-fasting", "group-invite", "identity", "index", "join-scan", "join", "members", "native-encryption-check", "native-search-check", "notification-settings", "notifications", "reset-password", "room-details", "(tabs)", "community/[groupId]/prayers/[prayerRequestId]", "feed/[targetType]/[id]", "home/[groupId]/prayer", "me/[id]", "me/history"]
+ WARN  [Layout children]: No route named "+not-found" exists in nested children: ["bible-plans", "bookmarks", "community-statistics", "delete-account", "donation-amount", "donation-confirm", "donation-thank-you", "event-details", "events", "fasting", "group-fasting", "group-invite", "identity", "index", "join-scan", "join", "members", "native-encryption-check", "native-search-check", "notification-settings", "notifications", "reset-password", "room-details", "(tabs)", "community/[groupId]/prayers/[prayerRequestId]", "feed/[targetType]/[id]", "home/[groupId]/prayer", "me/[id]", "me/history"]
+ INFO  [startup] authReady +9563.8ms (signed-in)
+ WARN  [Layout children]: No route named "_sitemap" exists in nested children: ["bible-plans", "bookmarks", "community-statistics", "delete-account", "donation-amount", "donation-confirm", "donation-thank-you", "event-details", "events", "fasting", "group-fasting", "group-invite", "identity", "index", "join-scan", "join", "members", "native-encryption-check", "native-search-check", "notification-settings", "notifications", "reset-password", "room-details", "(tabs)", "community/[groupId]/prayers/[prayerRequestId]", "feed/[targetType]/[id]", "home/[groupId]/prayer", "me/[id]", "me/history"]
+ WARN  [Layout children]: No route named "+not-found" exists in nested children: ["bible-plans", "bookmarks", "community-statistics", "delete-account", "donation-amount", "donation-confirm", "donation-thank-you", "event-details", "events", "fasting", "group-fasting", "group-invite", "identity", "index", "join-scan", "join", "members", "native-encryption-check", "native-search-check", "notification-settings", "notifications", "reset-password", "room-details", "(tabs)", "community/[groupId]/prayers/[prayerRequestId]", "feed/[targetType]/[id]", "home/[groupId]/prayer", "me/[id]", "me/history"]
+ INFO  [startup] firstScreenMounted +9736.8ms (home)
+ INFO  [startup] profileReady +9910.8ms
+ INFO  [startup] userGroupsReady +9915.9ms
+ INFO  [startup] homeContentReady +9953.8ms (profile-and-membership-rendered)
+ INFO  [startup] bibleInitializationStart +10833ms
+ INFO  [startup] bibleInitializationReady +10837.3ms
+ WARN  [Layout children]: No route named "_sitemap" exists in nested children: ["bible-plans", "bookmarks", "community-statistics", "delete-account", "donation-amount", "donation-confirm", "donation-thank-you", "event-details", "events", "fasting", "group-fasting", "group-invite", "identity", "index", "join-scan", "join", "members", "native-encryption-check", "native-search-check", "notification-settings", "notifications", "reset-password", "room-details", "(tabs)", "community/[groupId]/prayers/[prayerRequestId]", "feed/[targetType]/[id]", "home/[groupId]/prayer", "me/[id]", "me/history"]
+ WARN  [Layout children]: No route named "+not-found" exists in nested children: ["bible-plans", "bookmarks", "community-statistics", "delete-account", "donation-amount", "donation-confirm", "donation-thank-you", "event-details", "events", "fasting", "group-fasting", "group-invite", "identity", "index", "join-scan", "join", "members", "native-encryption-check", "native-search-check", "notification-settings", "notifications", "reset-password", "room-details", "(tabs)", "community/[groupId]/prayers/[prayerRequestId]", "feed/[targetType]/[id]", "home/[groupId]/prayer", "me/[id]", "me/history"]
+ WARN  [Layout children]: No route named "_sitemap" exists in nested children: ["bible-plans", "bookmarks", "community-statistics", "delete-account", "donation-amount", "donation-confirm", "donation-thank-you", "event-details", "events", "fasting", "group-fasting", "group-invite", "identity", "index", "join-scan", "join", "members", "native-encryption-check", "native-search-check", "notification-settings", "notifications", "reset-password", "room-details", "(tabs)", "community/[groupId]/prayers/[prayerRequestId]", "feed/[targetType]/[id]", "home/[groupId]/prayer", "me/[id]", "me/history"]
+ WARN  [Layout children]: No route named "+not-found" exists in nested children: ["bible-plans", "bookmarks", "community-statistics", "delete-account", "donation-amount", "donation-confirm", "donation-thank-you", "event-details", "events", "fasting", "group-fasting", "group-invite", "identity", "index", "join-scan", "join", "members", "native-encryption-check", "native-search-check", "notification-settings", "notifications", "reset-password", "room-details", "(tabs)", "community/[groupId]/prayers/[prayerRequestId]", "feed/[targetType]/[id]", "home/[groupId]/prayer", "me/[id]", "me/history"]
+ WARN  [Layout children]: No route named "_sitemap" exists in nested children: ["bible-plans", "bookmarks", "community-statistics", "delete-account", "donation-amount", "donation-confirm", "donation-thank-you", "event-details", "events", "fasting", "group-fasting", "group-invite", "identity", "index", "join-scan", "join", "members", "native-encryption-check", "native-search-check", "notification-settings", "notifications", "reset-password", "room-details", "(tabs)", "community/[groupId]/prayers/[prayerRequestId]", "feed/[targetType]/[id]", "home/[groupId]/prayer", "me/[id]", "me/history"]
+ WARN  [Layout children]: No route named "+not-found" exists in nested children: ["bible-plans", "bookmarks", "community-statistics", "delete-account", "donation-amount", "donation-confirm", "donation-thank-you", "event-details", "events", "fasting", "group-fasting", "group-invite", "identity", "index", "join-scan", "join", "members", "native-encryption-check", "native-search-check", "notification-settings", "notifications", "reset-password", "room-details", "(tabs)", "community/[groupId]/prayers/[prayerRequestId]", "feed/[targetType]/[id]", "home/[groupId]/prayer", "me/[id]", "me/history"]
+ WARN  [Layout children]: No route named "_sitemap" exists in nested children: ["bible-plans", "bookmarks", "community-statistics", "delete-account", "donation-amount", "donation-confirm", "donation-thank-you", "event-details", "events", "fasting", "group-fasting", "group-invite", "identity", "index", "join-scan", "join", "members", "native-encryption-check", "native-search-check", "notification-settings", "notifications", "reset-password", "room-details", "(tabs)", "community/[groupId]/prayers/[prayerRequestId]", "feed/[targetType]/[id]", "home/[groupId]/prayer", "me/[id]", "me/history"]
+ WARN  [Layout children]: No route named "+not-found" exists in nested children: ["bible-plans", "bookmarks", "community-statistics", "delete-account", "donation-amount", "donation-confirm", "donation-thank-you", "event-details", "events", "fasting", "group-fasting", "group-invite", "identity", "index", "join-scan", "join", "members", "native-encryption-check", "native-search-check", "notification-settings", "notifications", "reset-password", "room-details", "(tabs)", "community/[groupId]/prayers/[prayerRequestId]", "feed/[targetType]/[id]", "home/[groupId]/prayer", "me/[id]", "me/history"]
+ WARN  [Layout children]: No route named "_sitemap" exists in nested children: ["bible-plans", "bookmarks", "community-statistics", "delete-account", "donation-amount", "donation-confirm", "donation-thank-you", "event-details", "events", "fasting", "group-fasting", "group-invite", "identity", "index", "join-scan", "join", "members", "native-encryption-check", "native-search-check", "notification-settings", "notifications", "reset-password", "room-details", "(tabs)", "community/[groupId]/prayers/[prayerRequestId]", "feed/[targetType]/[id]", "home/[groupId]/prayer", "me/[id]", "me/history"]
+ WARN  [Layout children]: No route named "+not-found" exists in nested children: ["bible-plans", "bookmarks", "community-statistics", "delete-account", "donation-amount", "donation-confirm", "donation-thank-you", "event-details", "events", "fasting", "group-fasting", "group-invite", "identity", "index", "join-scan", "join", "members", "native-encryption-check", "native-search-check", "notification-settings", "notifications", "reset-password", "room-details", "(tabs)", "community/[groupId]/prayers/[prayerRequestId]", "feed/[targetType]/[id]", "home/[groupId]/prayer", "me/[id]", "me/history"]
+ WARN  [Layout children]: No route named "_sitemap" exists in nested children: ["bible-plans", "bookmarks", "community-statistics", "delete-account", "donation-amount", "donation-confirm", "donation-thank-you", "event-details", "events", "fasting", "group-fasting", "group-invite", "identity", "index", "join-scan", "join", "members", "native-encryption-check", "native-search-check", "notification-settings", "notifications", "reset-password", "room-details", "(tabs)", "community/[groupId]/prayers/[prayerRequestId]", "feed/[targetType]/[id]", "home/[groupId]/prayer", "me/[id]", "me/history"]
+ WARN  [Layout children]: No route named "+not-found" exists in nested children: ["bible-plans", "bookmarks", "community-statistics", "delete-account", "donation-amount", "donation-confirm", "donation-thank-you", "event-details", "events", "fasting", "group-fasting", "group-invite", "identity", "index", "join-scan", "join", "members", "native-encryption-check", "native-search-check", "notification-settings", "notifications", "reset-password", "room-details", "(tabs)", "community/[groupId]/prayers/[prayerRequestId]", "feed/[targetType]/[id]", "home/[groupId]/prayer", "me/[id]", "me/history"]
+Android node_modules\onnxruntime-react-native\lib\index.ts ░░░░░░░░░░░░░░░░  0.0% (0/1)
+Android node_modules\onnxruntime-react-native\lib\index.ts ▓▓▓▓▓▓▓▓▓░░░░░░░ 60.5% (144/240)
+Android node_modules\expo-sqlite\build\index.js ░░░░░░░░░░░░░░░░  0.0% (0/1)
+Android features\bible-search\native-backend.ts ░░░░░░░░░░░░░░░░  0.0% (0/1)
+Android node_modules\onnxruntime-react-native\lib\index.ts ▓▓▓▓▓▓▓▓▓░░░░░░░ 60.5% (229/309)
+Android node_modules\expo-sqlite\build\index.js ▓▓▓▓▓▓░░░░░░░░░░ 41.3% (176/282)
+Android features\bible-search\native-backend.ts ▓▓▓▓▓░░░░░░░░░░░ 37.3% (182/298)
+Android node_modules\onnxruntime-react-native\lib\index.ts ▓▓▓▓▓▓▓▓▓▓░░░░░░ 66.6% (320/392)
+Android node_modules\expo-sqlite\build\index.js ▓▓▓▓▓▓░░░░░░░░░░ 41.3% (182/284)
+Android features\bible-search\native-backend.ts ▓▓▓▓▓▓▓░░░░░░░░░ 47.2% (206/300)
+Android node_modules\onnxruntime-react-native\lib\index.ts ▓▓▓▓▓▓▓▓▓▓▓░░░░░ 70.8% (392/466)
+Android node_modules\expo-sqlite\build\index.js ▓▓▓▓▓▓▓▓░░░░░░░░ 55.6% (258/349)
+Android features\bible-search\native-backend.ts ▓▓▓▓▓▓▓▓░░░░░░░░ 53.0% (230/316)
+Android node_modules\onnxruntime-react-native\lib\index.ts ▓▓▓▓▓▓▓▓▓▓▓▓▓░░░ 83.2% (435/477)
+Android node_modules\expo-sqlite\build\index.js ▓▓▓▓▓▓▓▓▓▓▓▓░░░░ 77.9% (447/519)
+Android features\bible-search\native-backend.ts ▓▓▓▓▓▓▓▓▓▓░░░░░░ 63.0% (269/339)
+Android node_modules\onnxruntime-react-native\lib\index.ts ▓▓▓▓▓▓▓▓▓▓▓▓▓░░░ 84.4% (518/564)
+Android node_modules\expo-sqlite\build\index.js ▓▓▓▓▓▓▓▓▓▓▓▓░░░░ 79.5% (470/527)
+Android features\bible-search\native-backend.ts ▓▓▓▓▓▓▓▓▓▓▓▓░░░░ 75.0% (492/568)
+Android node_modules\onnxruntime-react-native\lib\index.ts ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░ 94.7% (581/598)
+Android node_modules\expo-sqlite\build\index.js ▓▓▓▓▓▓▓▓▓▓▓▓▓░░░ 84.5% (590/642)
+Android features\bible-search\native-backend.ts ▓▓▓▓▓▓▓▓▓▓▓▓▓░░░ 83.5% (563/616)
+Android node_modules\onnxruntime-react-native\lib\index.ts ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░ 96.4% (587/598)
+Android node_modules\expo-sqlite\build\index.js ▓▓▓▓▓▓▓▓▓▓▓▓▓▓░░ 87.9% (615/656)
+Android features\bible-search\native-backend.ts ▓▓▓▓▓▓▓▓▓▓▓▓▓░░░ 83.5% (563/616)
+Android node_modules\onnxruntime-react-native\lib\index.ts ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░ 96.4% (587/598)
+Android node_modules\expo-sqlite\build\index.js ▓▓▓▓▓▓▓▓▓▓▓▓▓▓░░ 93.5% (642/664)
+Android features\bible-search\native-backend.ts ▓▓▓▓▓▓▓▓▓▓▓▓▓▓░░ 90.4% (602/633)
+Android node_modules\onnxruntime-react-native\lib\index.ts ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░ 96.4% (587/598)
+Android node_modules\expo-sqlite\build\index.js ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░ 95.5% (649/664)
+Android features\bible-search\native-backend.ts ▓▓▓▓▓▓▓▓▓▓▓▓▓▓░░ 90.7% (603/633)
+Android node_modules\onnxruntime-react-native\lib\index.ts ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░ 99.7% (605/609)
+Android node_modules\expo-sqlite\build\index.js ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░ 99.9% (694/694)
+Android features\bible-search\native-backend.ts ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░ 99.9% (654/654)
+Android Bundled 39140ms node_modules\onnxruntime-react-native\lib\index.ts (609 modules)
+Android Bundled 37822ms node_modules\expo-sqlite\build\index.js (694 modules)
+Android Bundled 38118ms features\bible-search\native-backend.ts (654 modules)
+Android Bundled 133ms index.js (1 module)
+ LOG  calling Libsodium.install
+ INFO  [startup] jsStart +0.1ms
+ WARN  [Layout children]: No route named "_sitemap" exists in nested children: ["bible-plans", "bookmarks", "community-statistics", "delete-account", "donation-amount", "donation-confirm", "donation-thank-you", "event-details", "events", "fasting", "group-fasting", "group-invite", "identity", "index", "join-scan", "join", "members", "native-encryption-check", "native-search-check", "notification-settings", "notifications", "reset-password", "room-details", "(tabs)", "community/[groupId]/prayers/[prayerRequestId]", "feed/[targetType]/[id]", "home/[groupId]/prayer", "me/[id]", "me/history"]
+ WARN  [Layout children]: No route named "+not-found" exists in nested children: ["bible-plans", "bookmarks", "community-statistics", "delete-account", "donation-amount", "donation-confirm", "donation-thank-you", "event-details", "events", "fasting", "group-fasting", "group-invite", "identity", "index", "join-scan", "join", "members", "native-encryption-check", "native-search-check", "notification-settings", "notifications", "reset-password", "room-details", "(tabs)", "community/[groupId]/prayers/[prayerRequestId]", "feed/[targetType]/[id]", "home/[groupId]/prayer", "me/[id]", "me/history"]
+ INFO  [startup] authReady +9312.4ms (signed-in)
+ WARN  [Layout children]: No route named "_sitemap" exists in nested children: ["bible-plans", "bookmarks", "community-statistics", "delete-account", "donation-amount", "donation-confirm", "donation-thank-you", "event-details", "events", "fasting", "group-fasting", "group-invite", "identity", "index", "join-scan", "join", "members", "native-encryption-check", "native-search-check", "notification-settings", "notifications", "reset-password", "room-details", "(tabs)", "community/[groupId]/prayers/[prayerRequestId]", "feed/[targetType]/[id]", "home/[groupId]/prayer", "me/[id]", "me/history"]
+ WARN  [Layout children]: No route named "+not-found" exists in nested children: ["bible-plans", "bookmarks", "community-statistics", "delete-account", "donation-amount", "donation-confirm", "donation-thank-you", "event-details", "events", "fasting", "group-fasting", "group-invite", "identity", "index", "join-scan", "join", "members", "native-encryption-check", "native-search-check", "notification-settings", "notifications", "reset-password", "room-details", "(tabs)", "community/[groupId]/prayers/[prayerRequestId]", "feed/[targetType]/[id]", "home/[groupId]/prayer", "me/[id]", "me/history"]
+ INFO  [startup] firstScreenMounted +9457.8ms (home)
+ INFO  [startup] profileReady +9893.5ms
+ INFO  [startup] userGroupsReady +9898.6ms
+ INFO  [startup] homeContentReady +9967ms (profile-and-membership-rendered)
+ INFO  [startup] bibleInitializationStart +10552.3ms
+ INFO  [startup] bibleInitializationReady +10560.5ms
+Android node_modules\onnxruntime-react-native\lib\index.ts ░░░░░░░░░░░░░░░░  0.0% (0/1)
+Android Bundled 27ms node_modules\onnxruntime-react-native\lib\index.ts (1 module)
+Android Bundled 32ms node_modules\expo-sqlite\build\index.js (1 module)
+Android Bundled 46ms features\bible-search\native-backend.ts (1 module)
+Android Bundled 1501ms node_modules\@huggingface\tokenizers\dist\tokenizers.mjs (19 modules)
+Android .\index.js ░░░░░░░░░░░░░░░░  0.0% (0/1)
+Android Bundled 174ms index.js (1 module)
+ LOG  calling Libsodium.install
+ INFO  [startup] jsStart +0.1ms
+ WARN  [Layout children]: No route named "_sitemap" exists in nested children: ["bible-plans", "bookmarks", "community-statistics", "delete-account", "donation-amount", "donation-confirm", "donation-thank-you", "event-details", "events", "fasting", "group-fasting", "group-invite", "identity", "index", "join-scan", "join", "members", "native-encryption-check", "native-search-check", "notification-settings", "notifications", "reset-password", "room-details", "(tabs)", "community/[groupId]/prayers/[prayerRequestId]", "feed/[targetType]/[id]", "home/[groupId]/prayer", "me/[id]", "me/history"]
+ WARN  [Layout children]: No route named "+not-found" exists in nested children: ["bible-plans", "bookmarks", "community-statistics", "delete-account", "donation-amount", "donation-confirm", "donation-thank-you", "event-details", "events", "fasting", "group-fasting", "group-invite", "identity", "index", "join-scan", "join", "members", "native-encryption-check", "native-search-check", "notification-settings", "notifications", "reset-password", "room-details", "(tabs)", "community/[groupId]/prayers/[prayerRequestId]", "feed/[targetType]/[id]", "home/[groupId]/prayer", "me/[id]", "me/history"]
+ INFO  [startup] authReady +9410.9ms (signed-in)
+ WARN  [Layout children]: No route named "_sitemap" exists in nested children: ["bible-plans", "bookmarks", "community-statistics", "delete-account", "donation-amount", "donation-confirm", "donation-thank-you", "event-details", "events", "fasting", "group-fasting", "group-invite", "identity", "index", "join-scan", "join", "members", "native-encryption-check", "native-search-check", "notification-settings", "notifications", "reset-password", "room-details", "(tabs)", "community/[groupId]/prayers/[prayerRequestId]", "feed/[targetType]/[id]", "home/[groupId]/prayer", "me/[id]", "me/history"]
+ WARN  [Layout children]: No route named "+not-found" exists in nested children: ["bible-plans", "bookmarks", "community-statistics", "delete-account", "donation-amount", "donation-confirm", "donation-thank-you", "event-details", "events", "fasting", "group-fasting", "group-invite", "identity", "index", "join-scan", "join", "members", "native-encryption-check", "native-search-check", "notification-settings", "notifications", "reset-password", "room-details", "(tabs)", "community/[groupId]/prayers/[prayerRequestId]", "feed/[targetType]/[id]", "home/[groupId]/prayer", "me/[id]", "me/history"]
+ INFO  [startup] firstScreenMounted +9614.1ms (home)
+ INFO  [startup] profileReady +9755.2ms
+ INFO  [startup] userGroupsReady +9757.4ms
+ INFO  [startup] homeContentReady +9807.8ms (profile-and-membership-rendered)
+ INFO  [startup] bibleInitializationStart +10684.2ms
+ INFO  [startup] bibleInitializationReady +10688.9ms
+Android .\index.js ░░░░░░░░░░░░░░░░  0.0% (0/1)
+Android Bundled 163ms index.js (1 module)
+ LOG  calling Libsodium.install
+ INFO  [startup] jsStart +0.1ms
+ WARN  [Layout children]: No route named "_sitemap" exists in nested children: ["bible-plans", "bookmarks", "community-statistics", "delete-account", "donation-amount", "donation-confirm", "donation-thank-you", "event-details", "events", "fasting", "group-fasting", "group-invite", "identity", "index", "join-scan", "join", "members", "native-encryption-check", "native-search-check", "notification-settings", "notifications", "reset-password", "room-details", "(tabs)", "community/[groupId]/prayers/[prayerRequestId]", "feed/[targetType]/[id]", "home/[groupId]/prayer", "me/[id]", "me/history"]
+ WARN  [Layout children]: No route named "+not-found" exists in nested children: ["bible-plans", "bookmarks", "community-statistics", "delete-account", "donation-amount", "donation-confirm", "donation-thank-you", "event-details", "events", "fasting", "group-fasting", "group-invite", "identity", "index", "join-scan", "join", "members", "native-encryption-check", "native-search-check", "notification-settings", "notifications", "reset-password", "room-details", "(tabs)", "community/[groupId]/prayers/[prayerRequestId]", "feed/[targetType]/[id]", "home/[groupId]/prayer", "me/[id]", "me/history"]
+ INFO  [startup] authReady +13439.8ms (signed-in)
+ WARN  [Layout children]: No route named "_sitemap" exists in nested children: ["bible-plans", "bookmarks", "community-statistics", "delete-account", "donation-amount", "donation-confirm", "donation-thank-you", "event-details", "events", "fasting", "group-fasting", "group-invite", "identity", "index", "join-scan", "join", "members", "native-encryption-check", "native-search-check", "notification-settings", "notifications", "reset-password", "room-details", "(tabs)", "community/[groupId]/prayers/[prayerRequestId]", "feed/[targetType]/[id]", "home/[groupId]/prayer", "me/[id]", "me/history"]
+ WARN  [Layout children]: No route named "+not-found" exists in nested children: ["bible-plans", "bookmarks", "community-statistics", "delete-account", "donation-amount", "donation-confirm", "donation-thank-you", "event-details", "events", "fasting", "group-fasting", "group-invite", "identity", "index", "join-scan", "join", "members", "native-encryption-check", "native-search-check", "notification-settings", "notifications", "reset-password", "room-details", "(tabs)", "community/[groupId]/prayers/[prayerRequestId]", "feed/[targetType]/[id]", "home/[groupId]/prayer", "me/[id]", "me/history"]
+ INFO  [startup] firstScreenMounted +13609.3ms (home)
+ INFO  [startup] bibleInitializationStart +14693.2ms
+ INFO  [startup] bibleInitializationReady +14702ms
+ INFO  [startup] profileReady +23026.1ms
+ INFO  [startup] userGroupsReady +23027.1ms
+ INFO  [startup] homeContentReady +23161.8ms (profile-and-membership-rendered)
+Android .\index.js ░░░░░░░░░░░░░░░░  0.0% (0/1)
+Android Bundled 132ms index.js (1 module)
+Android .\index.js ░░░░░░░░░░░░░░░░  0.0% (0/1)
+Android Bundled 49532ms index.js (1 module)
+Android .\index.js ░░░░░░░░░░░░░░░░  0.0% (0/1)
+ LOG  calling Libsodium.install
+ INFO  [startup] jsStart +2.7ms
+ WARN  [Layout children]: No route named "_sitemap" exists in nested children: ["bible-plans", "bookmarks", "community-statistics", "creator", "delete-account", "donation-amount", "donation-confirm", "donation-thank-you", "event-details", "events", "fasting", "group-fasting", "group-invite", "identity", "index", "join-scan", "join", "members", "native-encryption-check", "native-search-check", "notification-settings", "notifications", "reset-password", "room-details", "(tabs)", "community/[groupId]/prayers/[prayerRequestId]", "feed/[targetType]/[id]", "home/[groupId]/prayer", "me/[id]", "me/history"]
+ WARN  [Layout children]: No route named "+not-found" exists in nested children: ["bible-plans", "bookmarks", "community-statistics", "creator", "delete-account", "donation-amount", "donation-confirm", "donation-thank-you", "event-details", "events", "fasting", "group-fasting", "group-invite", "identity", "index", "join-scan", "join", "members", "native-encryption-check", "native-search-check", "notification-settings", "notifications", "reset-password", "room-details", "(tabs)", "community/[groupId]/prayers/[prayerRequestId]", "feed/[targetType]/[id]", "home/[groupId]/prayer", "me/[id]", "me/history"]
+ INFO  [startup] authReady +93106.9ms (signed-in)
+ WARN  [Layout children]: No route named "_sitemap" exists in nested children: ["bible-plans", "bookmarks", "community-statistics", "creator", "delete-account", "donation-amount", "donation-confirm", "donation-thank-you", "event-details", "events", "fasting", "group-fasting", "group-invite", "identity", "index", "join-scan", "join", "members", "native-encryption-check", "native-search-check", "notification-settings", "notifications", "reset-password", "room-details", "(tabs)", "community/[groupId]/prayers/[prayerRequestId]", "feed/[targetType]/[id]", "home/[groupId]/prayer", "me/[id]", "me/history"]
+ WARN  [Layout children]: No route named "+not-found" exists in nested children: ["bible-plans", "bookmarks", "community-statistics", "creator", "delete-account", "donation-amount", "donation-confirm", "donation-thank-you", "event-details", "events", "fasting", "group-fasting", "group-invite", "identity", "index", "join-scan", "join", "members", "native-encryption-check", "native-search-check", "notification-settings", "notifications", "reset-password", "room-details", "(tabs)", "community/[groupId]/prayers/[prayerRequestId]", "feed/[targetType]/[id]", "home/[groupId]/prayer", "me/[id]", "me/history"]
+ INFO  [startup] firstScreenMounted +97471.5ms (home)
+ INFO  [startup] profileReady +99558.5ms
+ INFO  [startup] userGroupsReady +99580.4ms
+ INFO  [startup] homeContentReady +101557.7ms (profile-and-membership-rendered)
+ INFO  [startup] bibleInitializationStart +103029.8ms
+ INFO  [startup] bibleInitializationReady +103156.7ms
+Android features\bible-audio\engine.ts ░░░░░░░░░░░░░░░░  0.0% (0/1)
+Android Bundled 2029ms features\bible-audio\engine.ts (774 modules)
+ WARN  [Layout children]: No route named "_sitemap" exists in nested children: ["bible-plans", "bookmarks", "community-statistics", "creator", "delete-account", "donation-amount", "donation-confirm", "donation-thank-you", "event-details", "events", "fasting", "group-fasting", "group-invite", "identity", "index", "join-scan", "join", "members", "native-encryption-check", "native-search-check", "notification-settings", "notifications", "reset-password", "room-details", "(tabs)", "community/[groupId]/prayers/[prayerRequestId]", "feed/[targetType]/[id]", "home/[groupId]/prayer", "me/[id]", "me/history"]
+ WARN  [Layout children]: No route named "+not-found" exists in nested children: ["bible-plans", "bookmarks", "community-statistics", "creator", "delete-account", "donation-amount", "donation-confirm", "donation-thank-you", "event-details", "events", "fasting", "group-fasting", "group-invite", "identity", "index", "join-scan", "join", "members", "native-encryption-check", "native-search-check", "notification-settings", "notifications", "reset-password", "room-details", "(tabs)", "community/[groupId]/prayers/[prayerRequestId]", "feed/[targetType]/[id]", "home/[groupId]/prayer", "me/[id]", "me/history"]
+ WARN  [Layout children]: No route named "_sitemap" exists in nested children: ["bible-plans", "bookmarks", "community-statistics", "creator", "delete-account", "donation-amount", "donation-confirm", "donation-thank-you", "event-details", "events", "fasting", "group-fasting", "group-invite", "identity", "index", "join-scan", "join", "members", "native-encryption-check", "native-search-check", "notification-settings", "notifications", "reset-password", "room-details", "(tabs)", "community/[groupId]/prayers/[prayerRequestId]", "feed/[targetType]/[id]", "home/[groupId]/prayer", "me/[id]", "me/history"]
+ WARN  [Layout children]: No route named "+not-found" exists in nested children: ["bible-plans", "bookmarks", "community-statistics", "creator", "delete-account", "donation-amount", "donation-confirm", "donation-thank-you", "event-details", "events", "fasting", "group-fasting", "group-invite", "identity", "index", "join-scan", "join", "members", "native-encryption-check", "native-search-check", "notification-settings", "notifications", "reset-password", "room-details", "(tabs)", "community/[groupId]/prayers/[prayerRequestId]", "feed/[targetType]/[id]", "home/[groupId]/prayer", "me/[id]", "me/history"]
+ WARN  [2026-11-29T15:45:34.923Z]  @firebase/database: FIREBASE WARNING: set at /presence/group_fast_qa/wWVGs2SiOdYMIkZEZ6ecSBI8l1g2/sessions/d_mx16w6p1_9sl8znrqpn failed: permission_denied
+ WARN  [Layout children]: No route named "_sitemap" exists in nested children: ["bible-plans", "bookmarks", "community-statistics", "creator", "delete-account", "donation-amount", "donation-confirm", "donation-thank-you", "event-details", "events", "fasting", "group-fasting", "group-invite", "identity", "index", "join-scan", "join", "members", "native-encryption-check", "native-search-check", "notification-settings", "notifications", "reset-password", "room-details", "(tabs)", "community/[groupId]/prayers/[prayerRequestId]", "feed/[targetType]/[id]", "home/[groupId]/prayer", "me/[id]", "me/history"]
+ WARN  [Layout children]: No route named "+not-found" exists in nested children: ["bible-plans", "bookmarks", "community-statistics", "creator", "delete-account", "donation-amount", "donation-confirm", "donation-thank-you", "event-details", "events", "fasting", "group-fasting", "group-invite", "identity", "index", "join-scan", "join", "members", "native-encryption-check", "native-search-check", "notification-settings", "notifications", "reset-password", "room-details", "(tabs)", "community/[groupId]/prayers/[prayerRequestId]", "feed/[targetType]/[id]", "home/[groupId]/prayer", "me/[id]", "me/history"]
+ WARN  [Layout children]: No route named "_sitemap" exists in nested children: ["bible-plans", "bookmarks", "community-statistics", "creator", "delete-account", "donation-amount", "donation-confirm", "donation-thank-you", "event-details", "events", "fasting", "group-fasting", "group-invite", "identity", "index", "join-scan", "join", "members", "native-encryption-check", "native-search-check", "notification-settings", "notifications", "reset-password", "room-details", "(tabs)", "community/[groupId]/prayers/[prayerRequestId]", "feed/[targetType]/[id]", "home/[groupId]/prayer", "me/[id]", "me/history"]
+ WARN  [Layout children]: No route named "+not-found" exists in nested children: ["bible-plans", "bookmarks", "community-statistics", "creator", "delete-account", "donation-amount", "donation-confirm", "donation-thank-you", "event-details", "events", "fasting", "group-fasting", "group-invite", "identity", "index", "join-scan", "join", "members", "native-encryption-check", "native-search-check", "notification-settings", "notifications", "reset-password", "room-details", "(tabs)", "community/[groupId]/prayers/[prayerRequestId]", "feed/[targetType]/[id]", "home/[groupId]/prayer", "me/[id]", "me/history"]
+Android .\index.js ░░░░░░░░░░░░░░░░  0.0% (0/1)
+Android Bundled 70313ms index.js (1 module)
+Android .\index.js ░░░░░░░░░░░░░░░░  0.0% (0/1)
+ LOG  calling Libsodium.install
+ INFO  [startup] jsStart +1.6ms
+ WARN  [Layout children]: No route named "_sitemap" exists in nested children: ["bible-plans", "bookmarks", "community-statistics", "creator", "delete-account", "donation-amount", "donation-confirm", "donation-thank-you", "event-details", "events", "fasting", "group-fasting", "group-invite", "identity", "index", "join-scan", "join", "members", "native-encryption-check", "native-search-check", "notification-settings", "notifications", "reset-password", "room-details", "(tabs)", "community/[groupId]/prayers/[prayerRequestId]", "feed/[targetType]/[id]", "home/[groupId]/prayer", "me/[id]", "me/history"]
+ WARN  [Layout children]: No route named "+not-found" exists in nested children: ["bible-plans", "bookmarks", "community-statistics", "creator", "delete-account", "donation-amount", "donation-confirm", "donation-thank-you", "event-details", "events", "fasting", "group-fasting", "group-invite", "identity", "index", "join-scan", "join", "members", "native-encryption-check", "native-search-check", "notification-settings", "notifications", "reset-password", "room-details", "(tabs)", "community/[groupId]/prayers/[prayerRequestId]", "feed/[targetType]/[id]", "home/[groupId]/prayer", "me/[id]", "me/history"]
+ INFO  [startup] authReady +122709.9ms (signed-in)
+ WARN  [Layout children]: No route named "_sitemap" exists in nested children: ["bible-plans", "bookmarks", "community-statistics", "creator", "delete-account", "donation-amount", "donation-confirm", "donation-thank-you", "event-details", "events", "fasting", "group-fasting", "group-invite", "identity", "index", "join-scan", "join", "members", "native-encryption-check", "native-search-check", "notification-settings", "notifications", "reset-password", "room-details", "(tabs)", "community/[groupId]/prayers/[prayerRequestId]", "feed/[targetType]/[id]", "home/[groupId]/prayer", "me/[id]", "me/history"]
+ WARN  [Layout children]: No route named "+not-found" exists in nested children: ["bible-plans", "bookmarks", "community-statistics", "creator", "delete-account", "donation-amount", "donation-confirm", "donation-thank-you", "event-details", "events", "fasting", "group-fasting", "group-invite", "identity", "index", "join-scan", "join", "members", "native-encryption-check", "native-search-check", "notification-settings", "notifications", "reset-password", "room-details", "(tabs)", "community/[groupId]/prayers/[prayerRequestId]", "feed/[targetType]/[id]", "home/[groupId]/prayer", "me/[id]", "me/history"]
+ INFO  [startup] firstScreenMounted +126950ms (home)
+ INFO  [startup] profileReady +130198.2ms
+ INFO  [startup] userGroupsReady +130234.3ms
+ INFO  [startup] homeContentReady +132624.4ms (profile-and-membership-rendered)
+ INFO  [startup] bibleInitializationStart +135709.9ms
+ INFO  [startup] bibleInitializationReady +135756.5ms
+ WARN  [Layout children]: No route named "_sitemap" exists in nested children: ["bible-plans", "bookmarks", "community-statistics", "creator", "delete-account", "donation-amount", "donation-confirm", "donation-thank-you", "event-details", "events", "fasting", "group-fasting", "group-invite", "identity", "index", "join-scan", "join", "members", "native-encryption-check", "native-search-check", "notification-settings", "notifications", "reset-password", "room-details", "(tabs)", "community/[groupId]/prayers/[prayerRequestId]", "feed/[targetType]/[id]", "home/[groupId]/prayer", "me/[id]", "me/history"]
+ WARN  [Layout children]: No route named "+not-found" exists in nested children: ["bible-plans", "bookmarks", "community-statistics", "creator", "delete-account", "donation-amount", "donation-confirm", "donation-thank-you", "event-details", "events", "fasting", "group-fasting", "group-invite", "identity", "index", "join-scan", "join", "members", "native-encryption-check", "native-search-check", "notification-settings", "notifications", "reset-password", "room-details", "(tabs)", "community/[groupId]/prayers/[prayerRequestId]", "feed/[targetType]/[id]", "home/[groupId]/prayer", "me/[id]", "me/history"]
+Android .\index.js ░░░░░░░░░░░░░░░░  0.0% (0/1)
+Android Bundled 378ms index.js (1 module)
+ LOG  calling Libsodium.install
+ INFO  [startup] jsStart +0.1ms
+ WARN  [Layout children]: No route named "_sitemap" exists in nested children: ["bible-plans", "bookmarks", "community-statistics", "creator", "delete-account", "donation-amount", "donation-confirm", "donation-thank-you", "event-details", "events", "fasting", "group-fasting", "group-invite", "identity", "index", "join-scan", "join", "members", "native-encryption-check", "native-search-check", "notification-settings", "notifications", "reset-password", "room-details", "(tabs)", "community/[groupId]/prayers/[prayerRequestId]", "feed/[targetType]/[id]", "home/[groupId]/prayer", "me/[id]", "me/history"]
+ WARN  [Layout children]: No route named "+not-found" exists in nested children: ["bible-plans", "bookmarks", "community-statistics", "creator", "delete-account", "donation-amount", "donation-confirm", "donation-thank-you", "event-details", "events", "fasting", "group-fasting", "group-invite", "identity", "index", "join-scan", "join", "members", "native-encryption-check", "native-search-check", "notification-settings", "notifications", "reset-password", "room-details", "(tabs)", "community/[groupId]/prayers/[prayerRequestId]", "feed/[targetType]/[id]", "home/[groupId]/prayer", "me/[id]", "me/history"]
+ INFO  [startup] authReady +9432.4ms (signed-out)
+ INFO  [startup] profileReady +9433.7ms (signed-out)
+ INFO  [startup] userGroupsReady +9433.8ms (signed-out)
+ WARN  [Layout children]: No route named "_sitemap" exists in nested children: ["bible-plans", "bookmarks", "community-statistics", "creator", "delete-account", "donation-amount", "donation-confirm", "donation-thank-you", "event-details", "events", "fasting", "group-fasting", "group-invite", "identity", "index", "join-scan", "join", "members", "native-encryption-check", "native-search-check", "notification-settings", "notifications", "reset-password", "room-details", "(tabs)", "community/[groupId]/prayers/[prayerRequestId]", "feed/[targetType]/[id]", "home/[groupId]/prayer", "me/[id]", "me/history"]
+ WARN  [Layout children]: No route named "+not-found" exists in nested children: ["bible-plans", "bookmarks", "community-statistics", "creator", "delete-account", "donation-amount", "donation-confirm", "donation-thank-you", "event-details", "events", "fasting", "group-fasting", "group-invite", "identity", "index", "join-scan", "join", "members", "native-encryption-check", "native-search-check", "notification-settings", "notifications", "reset-password", "room-details", "(tabs)", "community/[groupId]/prayers/[prayerRequestId]", "feed/[targetType]/[id]", "home/[groupId]/prayer", "me/[id]", "me/history"]
+ INFO  [startup] firstScreenMounted +9518.5ms (onboarding)
+ INFO  [startup] bibleInitializationStart +10702ms
+ INFO  [startup] bibleInitializationReady +10708.6ms
+Android .\index.js ░░░░░░░░░░░░░░░░  0.0% (0/1)
+Android Bundled 19129ms index.js (1 module)
+Android .\index.js ░░░░░░░░░░░░░░░░  0.0% (0/1)
+Android .\index.js ░░░░░░░░░░░░░░░░  0.0% (0/1)
+Android Bundled 278ms index.js (1 module)
+Android .\index.js ░░░░░░░░░░░░░░░░  0.0% (0/1)
+Android Bundled 1556ms index.js (1 module)
+ LOG  calling Libsodium.install
+ INFO  [startup] jsStart +1ms
+Android .\index.js ░░░░░░░░░░░░░░░░  0.0% (0/1)
+Android Bundled 165ms index.js (1 module)
+Android .\index.js ░░░░░░░░░░░░░░░░  0.0% (0/1)
+Android Bundled 170756ms index.js (1 module)
+Android .\index.js ░░░░░░░░░░░░░░░░  0.0% (0/1)
+Android .\index.js ░░░░░░░░░░░░░░░░  0.0% (0/1)
+Android Bundled 10427ms index.js (1 module)
+Android .\index.js ░░░░░░░░░░░░░░░░  0.0% (0/1)
+ LOG  calling Libsodium.install
+ INFO  [startup] jsStart +0.5ms
+ WARN  [Layout children]: No route named "_sitemap" exists in nested children: ["bible-plans", "bookmarks", "community-statistics", "creator", "delete-account", "donation-amount", "donation-confirm", "donation-thank-you", "event-details", "events", "fasting", "group-fasting", "group-invite", "identity", "index", "join-scan", "join", "members", "native-encryption-check", "native-search-check", "notification-settings", "notifications", "reset-password", "room-details", "(tabs)", "community/[groupId]/prayers/[prayerRequestId]", "feed/[targetType]/[id]", "home/[groupId]/prayer", "me/[id]", "me/history"]
+ WARN  [Layout children]: No route named "+not-found" exists in nested children: ["bible-plans", "bookmarks", "community-statistics", "creator", "delete-account", "donation-amount", "donation-confirm", "donation-thank-you", "event-details", "events", "fasting", "group-fasting", "group-invite", "identity", "index", "join-scan", "join", "members", "native-encryption-check", "native-search-check", "notification-settings", "notifications", "reset-password", "room-details", "(tabs)", "community/[groupId]/prayers/[prayerRequestId]", "feed/[targetType]/[id]", "home/[groupId]/prayer", "me/[id]", "me/history"]
+ INFO  [startup] authReady +95785.5ms (signed-in)
+ WARN  [Layout children]: No route named "_sitemap" exists in nested children: ["bible-plans", "bookmarks", "community-statistics", "creator", "delete-account", "donation-amount", "donation-confirm", "donation-thank-you", "event-details", "events", "fasting", "group-fasting", "group-invite", "identity", "index", "join-scan", "join", "members", "native-encryption-check", "native-search-check", "notification-settings", "notifications", "reset-password", "room-details", "(tabs)", "community/[groupId]/prayers/[prayerRequestId]", "feed/[targetType]/[id]", "home/[groupId]/prayer", "me/[id]", "me/history"]
+ WARN  [Layout children]: No route named "+not-found" exists in nested children: ["bible-plans", "bookmarks", "community-statistics", "creator", "delete-account", "donation-amount", "donation-confirm", "donation-thank-you", "event-details", "events", "fasting", "group-fasting", "group-invite", "identity", "index", "join-scan", "join", "members", "native-encryption-check", "native-search-check", "notification-settings", "notifications", "reset-password", "room-details", "(tabs)", "community/[groupId]/prayers/[prayerRequestId]", "feed/[targetType]/[id]", "home/[groupId]/prayer", "me/[id]", "me/history"]
+ INFO  [startup] firstScreenMounted +98690.5ms (home)
+ INFO  [startup] profileReady +101412.5ms
+ INFO  [startup] userGroupsReady +101437.5ms
+ INFO  [startup] homeContentReady +102684.8ms (profile-and-membership-rendered)
+ INFO  [startup] bibleInitializationStart +104451.9ms
+ INFO  [startup] bibleInitializationReady +104544.1ms
+ LOG  [split-entry] {"anchor":{"fraction":0.6059957708817645,"verse":9},"offset":1393.5238037109375,"position":{"book":"Genesis","chapter":11,"verse":10}}
+ LOG  [split-reader] anchor {"entryAnchor":{"fraction":0.6059957708817645,"verse":9},"position":{"book":"Genesis","chapter":11,"verse":10},"primaryAnchor":{"fraction":0.6059957708817645,"verse":9}}
+ LOG  [pane] pending {"anchor":{"fraction":0.6059957708817645,"verse":9},"measured":9,"first":1,"last":9,"y":1331.4284920049108}
+ LOG  [pane] pending {"anchor":{"fraction":0.6059957708817645,"verse":9},"measured":9,"first":1,"last":9,"y":1447.2014120925328}
+ LOG  [split-entry] {"anchor":{"fraction":1,"verse":19},"offset":2605.71435546875,"position":{"book":"Genesis","chapter":11,"verse":19}}
+ LOG  [split-reader] anchor {"entryAnchor":{"fraction":1,"verse":19},"position":{"book":"Genesis","chapter":11,"verse":19},"primaryAnchor":{"fraction":1,"verse":19}}
+ LOG  [pane] pending {"anchor":{"fraction":1,"verse":19},"measured":19,"first":1,"last":19,"y":2537.52392578125}
+ LOG  [pane] pending {"anchor":{"fraction":1,"verse":19},"measured":19,"first":1,"last":19,"y":2675.8095703125}
+Android .\index.js ░░░░░░░░░░░░░░░░  0.0% (0/1)
+Android Bundled 2422ms index.js (1 module)
+ LOG  calling Libsodium.install
+ INFO  [startup] jsStart +1.2ms
+ WARN  [Layout children]: No route named "_sitemap" exists in nested children: ["bible-plans", "bookmarks", "community-statistics", "creator", "delete-account", "donation-amount", "donation-confirm", "donation-thank-you", "event-details", "events", "fasting", "group-fasting", "group-invite", "identity", "index", "join-scan", "join", "members", "native-encryption-check", "native-search-check", "notification-settings", "notifications", "reset-password", "room-details", "(tabs)", "community/[groupId]/prayers/[prayerRequestId]", "feed/[targetType]/[id]", "home/[groupId]/prayer", "me/[id]", "me/history"]
+ WARN  [Layout children]: No route named "+not-found" exists in nested children: ["bible-plans", "bookmarks", "community-statistics", "creator", "delete-account", "donation-amount", "donation-confirm", "donation-thank-you", "event-details", "events", "fasting", "group-fasting", "group-invite", "identity", "index", "join-scan", "join", "members", "native-encryption-check", "native-search-check", "notification-settings", "notifications", "reset-password", "room-details", "(tabs)", "community/[groupId]/prayers/[prayerRequestId]", "feed/[targetType]/[id]", "home/[groupId]/prayer", "me/[id]", "me/history"]
+ INFO  [startup] authReady +225474.4ms (signed-in)
+ WARN  [Layout children]: No route named "_sitemap" exists in nested children: ["bible-plans", "bookmarks", "community-statistics", "creator", "delete-account", "donation-amount", "donation-confirm", "donation-thank-you", "event-details", "events", "fasting", "group-fasting", "group-invite", "identity", "index", "join-scan", "join", "members", "native-encryption-check", "native-search-check", "notification-settings", "notifications", "reset-password", "room-details", "(tabs)", "community/[groupId]/prayers/[prayerRequestId]", "feed/[targetType]/[id]", "home/[groupId]/prayer", "me/[id]", "me/history"]
+ WARN  [Layout children]: No route named "+not-found" exists in nested children: ["bible-plans", "bookmarks", "community-statistics", "creator", "delete-account", "donation-amount", "donation-confirm", "donation-thank-you", "event-details", "events", "fasting", "group-fasting", "group-invite", "identity", "index", "join-scan", "join", "members", "native-encryption-check", "native-search-check", "notification-settings", "notifications", "reset-password", "room-details", "(tabs)", "community/[groupId]/prayers/[prayerRequestId]", "feed/[targetType]/[id]", "home/[groupId]/prayer", "me/[id]", "me/history"]
+ INFO  [startup] firstScreenMounted +233032.6ms (home)
+ INFO  [startup] profileReady +235245.5ms
+ INFO  [startup] userGroupsReady +235408.6ms
+ INFO  [startup] homeContentReady +239749.3ms (profile-and-membership-rendered)
+ INFO  [startup] bibleInitializationStart +245048.2ms
+ INFO  [startup] bibleInitializationReady +245133.1ms
+ WARN  [Layout children]: No route named "_sitemap" exists in nested children: ["bible-plans", "bookmarks", "community-statistics", "creator", "delete-account", "donation-amount", "donation-confirm", "donation-thank-you", "event-details", "events", "fasting", "group-fasting", "group-invite", "identity", "index", "join-scan", "join", "members", "native-encryption-check", "native-search-check", "notification-settings", "notifications", "reset-password", "room-details", "(tabs)", "community/[groupId]/prayers/[prayerRequestId]", "feed/[targetType]/[id]", "home/[groupId]/prayer", "me/[id]", "me/history"]
+ WARN  [Layout children]: No route named "+not-found" exists in nested children: ["bible-plans", "bookmarks", "community-statistics", "creator", "delete-account", "donation-amount", "donation-confirm", "donation-thank-you", "event-details", "events", "fasting", "group-fasting", "group-invite", "identity", "index", "join-scan", "join", "members", "native-encryption-check", "native-search-check", "notification-settings", "notifications", "reset-password", "room-details", "(tabs)", "community/[groupId]/prayers/[prayerRequestId]", "feed/[targetType]/[id]", "home/[groupId]/prayer", "me/[id]", "me/history"]
+ WARN  [Layout children]: No route named "_sitemap" exists in nested children: ["bible-plans", "bookmarks", "community-statistics", "creator", "delete-account", "donation-amount", "donation-confirm", "donation-thank-you", "event-details", "events", "fasting", "group-fasting", "group-invite", "identity", "index", "join-scan", "join", "members", "native-encryption-check", "native-search-check", "notification-settings", "notifications", "reset-password", "room-details", "(tabs)", "community/[groupId]/prayers/[prayerRequestId]", "feed/[targetType]/[id]", "home/[groupId]/prayer", "me/[id]", "me/history"]
+ WARN  [Layout children]: No route named "+not-found" exists in nested children: ["bible-plans", "bookmarks", "community-statistics", "creator", "delete-account", "donation-amount", "donation-confirm", "donation-thank-you", "event-details", "events", "fasting", "group-fasting", "group-invite", "identity", "index", "join-scan", "join", "members", "native-encryption-check", "native-search-check", "notification-settings", "notifications", "reset-password", "room-details", "(tabs)", "community/[groupId]/prayers/[prayerRequestId]", "feed/[targetType]/[id]", "home/[groupId]/prayer", "me/[id]", "me/history"]
+ WARN  [Layout children]: No route named "_sitemap" exists in nested children: ["bible-plans", "bookmarks", "community-statistics", "creator", "delete-account", "donation-amount", "donation-confirm", "donation-thank-you", "event-details", "events", "fasting", "group-fasting", "group-invite", "identity", "index", "join-scan", "join", "members", "native-encryption-check", "native-search-check", "notification-settings", "notifications", "reset-password", "room-details", "(tabs)", "community/[groupId]/prayers/[prayerRequestId]", "feed/[targetType]/[id]", "home/[groupId]/prayer", "me/[id]", "me/history"]
+ WARN  [Layout children]: No route named "+not-found" exists in nested children: ["bible-plans", "bookmarks", "community-statistics", "creator", "delete-account", "donation-amount", "donation-confirm", "donation-thank-you", "event-details", "events", "fasting", "group-fasting", "group-invite", "identity", "index", "join-scan", "join", "members", "native-encryption-check", "native-search-check", "notification-settings", "notifications", "reset-password", "room-details", "(tabs)", "community/[groupId]/prayers/[prayerRequestId]", "feed/[targetType]/[id]", "home/[groupId]/prayer", "me/[id]", "me/history"]
+ WARN  [Layout children]: No route named "_sitemap" exists in nested children: ["bible-plans", "bookmarks", "community-statistics", "creator", "delete-account", "donation-amount", "donation-confirm", "donation-thank-you", "event-details", "events", "fasting", "group-fasting", "group-invite", "identity", "index", "join-scan", "join", "members", "native-encryption-check", "native-search-check", "notification-settings", "notifications", "reset-password", "room-details", "(tabs)", "community/[groupId]/prayers/[prayerRequestId]", "feed/[targetType]/[id]", "home/[groupId]/prayer", "me/[id]", "me/history"]
+ WARN  [Layout children]: No route named "+not-found" exists in nested children: ["bible-plans", "bookmarks", "community-statistics", "creator", "delete-account", "donation-amount", "donation-confirm", "donation-thank-you", "event-details", "events", "fasting", "group-fasting", "group-invite", "identity", "index", "join-scan", "join", "members", "native-encryption-check", "native-search-check", "notification-settings", "notifications", "reset-password", "room-details", "(tabs)", "community/[groupId]/prayers/[prayerRequestId]", "feed/[targetType]/[id]", "home/[groupId]/prayer", "me/[id]", "me/history"]
+ WARN  [Layout children]: No route named "_sitemap" exists in nested children: ["bible-plans", "bookmarks", "community-statistics", "creator", "delete-account", "donation-amount", "donation-confirm", "donation-thank-you", "event-details", "events", "fasting", "group-fasting", "group-invite", "identity", "index", "join-scan", "join", "members", "native-encryption-check", "native-search-check", "notification-settings", "notifications", "reset-password", "room-details", "(tabs)", "community/[groupId]/prayers/[prayerRequestId]", "feed/[targetType]/[id]", "home/[groupId]/prayer", "me/[id]", "me/history"]
+ WARN  [Layout children]: No route named "+not-found" exists in nested children: ["bible-plans", "bookmarks", "community-statistics", "creator", "delete-account", "donation-amount", "donation-confirm", "donation-thank-you", "event-details", "events", "fasting", "group-fasting", "group-invite", "identity", "index", "join-scan", "join", "members", "native-encryption-check", "native-search-check", "notification-settings", "notifications", "reset-password", "room-details", "(tabs)", "community/[groupId]/prayers/[prayerRequestId]", "feed/[targetType]/[id]", "home/[groupId]/prayer", "me/[id]", "me/history"]
+Android .\index.js ░░░░░░░░░░░░░░░░  0.0% (0/1)
+Android Bundled 346ms index.js (1 module)
+ LOG  calling Libsodium.install
+ INFO  [startup] jsStart +0.4ms
+ WARN  [Layout children]: No route named "_sitemap" exists in nested children: ["bible-plans", "bookmarks", "community-statistics", "creator", "delete-account", "donation-amount", "donation-confirm", "donation-thank-you", "event-details", "events", "fasting", "group-fasting", "group-invite", "identity", "index", "join-scan", "join", "members", "native-encryption-check", "native-search-check", "notification-settings", "notifications", "reset-password", "room-details", "(tabs)", "community/[groupId]/prayers/[prayerRequestId]", "feed/[targetType]/[id]", "home/[groupId]/prayer", "me/[id]", "me/history"]
+ WARN  [Layout children]: No route named "+not-found" exists in nested children: ["bible-plans", "bookmarks", "community-statistics", "creator", "delete-account", "donation-amount", "donation-confirm", "donation-thank-you", "event-details", "events", "fasting", "group-fasting", "group-invite", "identity", "index", "join-scan", "join", "members", "native-encryption-check", "native-search-check", "notification-settings", "notifications", "reset-password", "room-details", "(tabs)", "community/[groupId]/prayers/[prayerRequestId]", "feed/[targetType]/[id]", "home/[groupId]/prayer", "me/[id]", "me/history"]
+ INFO  [startup] authReady +71013ms (signed-in)
+ WARN  [Layout children]: No route named "_sitemap" exists in nested children: ["bible-plans", "bookmarks", "community-statistics", "creator", "delete-account", "donation-amount", "donation-confirm", "donation-thank-you", "event-details", "events", "fasting", "group-fasting", "group-invite", "identity", "index", "join-scan", "join", "members", "native-encryption-check", "native-search-check", "notification-settings", "notifications", "reset-password", "room-details", "(tabs)", "community/[groupId]/prayers/[prayerRequestId]", "feed/[targetType]/[id]", "home/[groupId]/prayer", "me/[id]", "me/history"]
+ WARN  [Layout children]: No route named "+not-found" exists in nested children: ["bible-plans", "bookmarks", "community-statistics", "creator", "delete-account", "donation-amount", "donation-confirm", "donation-thank-you", "event-details", "events", "fasting", "group-fasting", "group-invite", "identity", "index", "join-scan", "join", "members", "native-encryption-check", "native-search-check", "notification-settings", "notifications", "reset-password", "room-details", "(tabs)", "community/[groupId]/prayers/[prayerRequestId]", "feed/[targetType]/[id]", "home/[groupId]/prayer", "me/[id]", "me/history"]
+ INFO  [startup] firstScreenMounted +72227.1ms (home)
+ INFO  [startup] profileReady +73248.1ms
+ INFO  [startup] userGroupsReady +73260.6ms
+ INFO  [startup] bibleInitializationStart +73301ms
+ INFO  [startup] homeContentReady +73537.4ms (profile-and-membership-rendered)
+ INFO  [startup] bibleInitializationReady +73623.2ms
+Android .\index.js ░░░░░░░░░░░░░░░░  0.0% (0/1)
+Android Bundled 180ms index.js (1 module)
+ LOG  calling Libsodium.install
+ INFO  [startup] jsStart +0.1ms
+ WARN  [Layout children]: No route named "_sitemap" exists in nested children: ["bible-plans", "bookmarks", "community-statistics", "creator", "delete-account", "donation-amount", "donation-confirm", "donation-thank-you", "event-details", "events", "fasting", "group-fasting", "group-invite", "identity", "index", "join-scan", "join", "members", "native-encryption-check", "native-search-check", "notification-settings", "notifications", "reset-password", "room-details", "(tabs)", "community/[groupId]/prayers/[prayerRequestId]", "feed/[targetType]/[id]", "home/[groupId]/prayer", "me/[id]", "me/history"]
+ WARN  [Layout children]: No route named "+not-found" exists in nested children: ["bible-plans", "bookmarks", "community-statistics", "creator", "delete-account", "donation-amount", "donation-confirm", "donation-thank-you", "event-details", "events", "fasting", "group-fasting", "group-invite", "identity", "index", "join-scan", "join", "members", "native-encryption-check", "native-search-check", "notification-settings", "notifications", "reset-password", "room-details", "(tabs)", "community/[groupId]/prayers/[prayerRequestId]", "feed/[targetType]/[id]", "home/[groupId]/prayer", "me/[id]", "me/history"]
+ INFO  [startup] authReady +9140.3ms (signed-out)
+ INFO  [startup] profileReady +9140.5ms (signed-out)
+ INFO  [startup] userGroupsReady +9140.6ms (signed-out)
+ WARN  [Layout children]: No route named "_sitemap" exists in nested children: ["bible-plans", "bookmarks", "community-statistics", "creator", "delete-account", "donation-amount", "donation-confirm", "donation-thank-you", "event-details", "events", "fasting", "group-fasting", "group-invite", "identity", "index", "join-scan", "join", "members", "native-encryption-check", "native-search-check", "notification-settings", "notifications", "reset-password", "room-details", "(tabs)", "community/[groupId]/prayers/[prayerRequestId]", "feed/[targetType]/[id]", "home/[groupId]/prayer", "me/[id]", "me/history"]
+ WARN  [Layout children]: No route named "+not-found" exists in nested children: ["bible-plans", "bookmarks", "community-statistics", "creator", "delete-account", "donation-amount", "donation-confirm", "donation-thank-you", "event-details", "events", "fasting", "group-fasting", "group-invite", "identity", "index", "join-scan", "join", "members", "native-encryption-check", "native-search-check", "notification-settings", "notifications", "reset-password", "room-details", "(tabs)", "community/[groupId]/prayers/[prayerRequestId]", "feed/[targetType]/[id]", "home/[groupId]/prayer", "me/[id]", "me/history"]
+ INFO  [startup] firstScreenMounted +9199.8ms (onboarding)
+ INFO  [startup] bibleInitializationStart +10391ms
+ INFO  [startup] bibleInitializationReady +10402.3ms
+Android ui\bible-verse-picker.tsx ░░░░░░░░░░░░░░░░  0.0% (0/1)
+Android ui\bible-verse-picker.tsx ▓▓▓▓▓▓▓▓▓▓░░░░░░ 66.8% (1158/1417)
+Android Bundled 5818ms ui\bible-verse-picker.tsx (1892 modules)

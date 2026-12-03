@@ -108,12 +108,12 @@ export function SocialProvider({ children }: PropsWithChildren) {
   }, [currentUserId, flushOutbox]);
 
   const value = useMemo<SocialContextValue>(() => {
-    const friendRows = friends.filter((row) => row.status === "friend").sort((a, b) => a.name.localeCompare(b.name));
+    const sortedFriends = [...friends].sort((a, b) => a.name.localeCompare(b.name));
     const sortedThreads = [...threads].sort((a, b) =>
       (b.lastMessageAt ?? "").localeCompare(a.lastMessageAt ?? ""));
     return {
       ready,
-      friends: friendRows,
+      friends: sortedFriends,
       threads: sortedThreads.filter((row) => !row.archived && !blocks.includes(row.otherUid)),
       blocks,
       unreadTotal: threads.reduce((total, row) => total + (typeof row.unreadCount === "number" ? row.unreadCount : 0), 0),
