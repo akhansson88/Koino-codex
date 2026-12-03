@@ -38,6 +38,8 @@ type PagerProps = {
   onLoadError: () => void;
   onRetry: (key: string) => void;
   renderPage: (page: ChapterPage, active: boolean, pan: ReturnType<typeof Gesture.Pan>) => ReactElement;
+  /** Two-finger text-size pinch, composed with the page's native scroll. */
+  pinch?: ReturnType<typeof Gesture.Pinch>;
   /**
    * The single reader lets the pager own a native-scroll gesture around each
    * whole page. Split mode has two ScrollViews per page, so each pane wraps
@@ -48,16 +50,17 @@ type PagerProps = {
 
 type PageRequest = { epoch: number; source: string; target: string; direction: ChapterStep; phase: "waiting" | "animating" | "handoff" };
 
-const PagerCell = memo(function PagerCell({ page, active, cursor, width, reducedMotion, pan, wrapNativeGesture, layoutKey, onReady, children }: {
+const PagerCell = memo(function PagerCell({ page, active, cursor, width, reducedMotion, pan, pinch, wrapNativeGesture, layoutKey, onReady, children }: {
   page: ChapterPage; active: boolean; cursor: SharedValue<number>; width: number; reducedMotion: boolean;
-  pan: ReturnType<typeof Gesture.Pan>; wrapNativeGesture: boolean; layoutKey: string; onReady: (key: string) => void; children: ReactElement;
+  pan: ReturnType<typeof Gesture.Pan>; pinch?: ReturnType<typeof Gesture.Pinch>; wrapNativeGesture: boolean; layoutKey: string; onReady: (key: string) => void; children: ReactElement;
 }) {
   const measured = useRef(false);
   const index = page.index;
-  const nativeScroll = useMemo(
-    () => wrapNativeGesture ? Gesture.Native().requireExternalGestureToFail(pan) : undefined,
-    [pan, wrapNativeGesture],
-  );
+  const nativeScroll = useMemo(() => {
+    if (!wrapNativeGesture) return undefined;
+    const native = Gesture.Native().requireExternalGestureToFail(pan);
+    return active && pinch ? Gesture.Simultaneous(native, pinch) : native;
+  }, [active, pan, pinch, wrapNativeGesture]);
   const style = useAnimatedStyle(() => {
     const distance = index - cursor.value;
     return reducedMotion
@@ -312,7 +315,7 @@ export const ChapterPager = forwardRef<ChapterPagerHandle, PagerProps>(function 
   return <GestureDetector gesture={pan}>
     <View ref={props.viewportRef} collapsable={false} onLayout={props.onLayout} style={{ flex: 1, overflow: "hidden", backgroundColor: props.backgroundColor }}>
       {pages.map(page => <PagerCell key={page.key} page={page} active={page.key === currentKey} cursor={cursor} width={width}
-        reducedMotion={reducedMotion} pan={pan} wrapNativeGesture={props.wrapNativeGesture ?? true} layoutKey={layoutKey} onReady={markReady}>
+        reducedMotion={reducedMotion} pan={pan} pinch={props.pinch} wrapNativeGesture={props.wrapNativeGesture ?? true} layoutKey={layoutKey} onReady={markReady}>
         {props.renderPage(page, page.key === currentKey, pan)}
       </PagerCell>)}
     </View>

@@ -105,7 +105,7 @@ import {
   bibleVersionShortLabel,
 } from "@/features/bible-reader/verse-helpers";
 import { BibleReaderHeader } from "@/features/bible-reader/header";
-import { FontPinchArea } from "@/features/bible-reader/font-pinch";
+import { FontSizeBadge, useFontPinch } from "@/features/bible-reader/font-pinch";
 import { ReadingNowSheet } from "@/features/community/reading-now-sheet";
 import { ReadingBubble } from "@/features/community/reading-bubble";
 import { ReadingMirrorBar, ReadingMirrorOutline, type MirrorBarStatus } from "@/features/community/reading-mirror";
@@ -442,6 +442,11 @@ export function BibleScreen() {
     suspend: suspendHeaderTracking, topOcclusion: readerTopOcclusion,
   } = useReaderHeader({ enabled: readerInteractionsEnabled && selectedVerseNumbers.length === 0,
     focused: isAudioPageFocused, reducedMotion, pageKey: chapterKey });
+  const fontPinch = useFontPinch({
+    enabled: readerInteractionsEnabled && !mirrorSession,
+    fontSize,
+    onFontSizeChange: setFontSize,
+  });
   const readerLayoutKey = `${chapterKey}:${flowingParagraphText}:${fontId}:${fontSize}:${showVerseNumbers}:${width}:${readerHeaderHeight}`;
   if (layoutChapterKeyRef.current !== readerLayoutKey) {
     if (layoutChapterKeyRef.current.startsWith(`${chapterKey}:`) && readerScrollIntent.current.pending?.target.kind !== "top" && !activelyFollowingAudio) {
@@ -2265,12 +2270,6 @@ export function BibleScreen() {
         />
       ) : null}
 
-      <FontPinchArea
-        enabled={readerInteractionsEnabled && !mirrorSession}
-        fontSize={fontSize}
-        onFontSizeChange={setFontSize}
-        palette={readerPalette}
-      >
       {showSplit ? (
         <SplitReader
           audioAnchor={activelyFollowingAudio && audioChapter ? { book: audioChapter.book, chapter: audioChapter.chapter, verse: spokenVerse ?? 1 } : undefined}
@@ -2339,6 +2338,7 @@ export function BibleScreen() {
         currentKey={chapterKey}
         cursor={chapterCursor}
         width={width}
+        pinch={showSplit ? undefined : fontPinch.gesture}
         layoutKey={`${flowingParagraphText}:${fontId}:${fontSize}:${showVerseNumbers}:${readerHeaderHeight}`}
         navigationRevision={navigationRevision}
         reducedMotion={reducedMotion}
@@ -2411,7 +2411,7 @@ export function BibleScreen() {
         </ChapterPageScrollView>}
       />
       )}
-      </FontPinchArea>
+      <FontSizeBadge palette={readerPalette} size={fontPinch.previewSize} visible={fontPinch.indicatorVisible} />
       {mirrorSession ? (
         <ReadingMirrorOutline reducedMotion={reducedMotion} status={mirrorStatus} />
       ) : null}

@@ -1,29 +1,24 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type PropsWithChildren } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Text, View } from "react-native";
-import { Gesture, GestureDetector } from "react-native-gesture-handler";
+import { Gesture } from "react-native-gesture-handler";
 import Animated, { FadeIn, FadeOut, useSharedValue } from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
 import { fontSizeForPinch } from "@/features/bible-reader/pinch-size";
 import { type ReaderPalette } from "@/features/bible-reader/types";
 import { useAppTranslation } from "@/ui/app-language";
 
-/**
- * Two-finger pinch over the reading surface changes the reader text size.
- * The HUD states the size while the gesture runs and lingers briefly after.
- */
-export function FontPinchArea({
-  children,
-  enabled,
-  fontSize,
-  onFontSizeChange,
-  palette,
-}: PropsWithChildren<{
+type FontPinchOptions = {
   enabled: boolean;
   fontSize: number;
   onFontSizeChange: (fontSize: number) => void;
-  palette: ReaderPalette;
-}>) {
-  const { t } = useAppTranslation();
+};
+
+/**
+ * Two-finger pinch over the reading surface changes the reader text size.
+ * The gesture is composed with the page's native scroll, so a pinch zooms the
+ * text instead of scrolling or turning the chapter.
+ */
+export function useFontPinch({ enabled, fontSize, onFontSizeChange }: FontPinchOptions) {
   const [indicatorVisible, setIndicatorVisible] = useState(false);
   const [previewSize, setPreviewSize] = useState(fontSize);
   const fontSizeRef = useRef(fontSize);
@@ -58,7 +53,7 @@ export function FontPinchArea({
     if (hideTimer.current) clearTimeout(hideTimer.current);
   }, []);
 
-  const pinch = useMemo(() => Gesture.Pinch()
+  const gesture = useMemo(() => Gesture.Pinch()
     .enabled(enabled)
     .onStart(() => {
       startSize.value = fontSizeRef.current;
@@ -75,44 +70,48 @@ export function FontPinchArea({
       scheduleOnRN(hideIndicator);
     }), [applySize, enabled, hideIndicator, lastSize, showIndicator, startSize]);
 
+  return { gesture, indicatorVisible, previewSize };
+}
+
+/** The floating size readout shown while and just after a pinch. */
+export function FontSizeBadge({ palette, size, visible }: {
+  palette: ReaderPalette;
+  size: number;
+  visible: boolean;
+}) {
+  const { t } = useAppTranslation();
+  if (!visible) return null;
   return (
-    <GestureDetector gesture={pinch}>
-      <View style={{ flex: 1 }}>
-        {children}
-        {indicatorVisible ? (
-          <Animated.View
-            accessibilityLabel={`${t("bible.settings.textSize")} ${previewSize}`}
-            accessibilityLiveRegion="polite"
-            accessible
-            entering={FadeIn.duration(120)}
-            exiting={FadeOut.duration(200)}
-            pointerEvents="none"
-            style={{
-              alignItems: "center",
-              alignSelf: "center",
-              backgroundColor: palette.surface,
-              borderColor: palette.line,
-              borderRadius: 18,
-              borderWidth: 1,
-              flexDirection: "row",
-              gap: 10,
-              paddingHorizontal: 18,
-              paddingVertical: 12,
-              position: "absolute",
-              top: "38%",
-              shadowColor: palette.shadow,
-              shadowOffset: { width: 0, height: 8 },
-              shadowOpacity: 0.16,
-              shadowRadius: 18,
-            }}
-          >
-            <Text style={{ color: palette.muted, fontFamily: "Inter_500Medium", fontSize: 20 }}>Aa</Text>
-            <Text style={{ color: palette.text, fontSize: 26, fontVariant: ["tabular-nums"], fontWeight: "800", minWidth: 34, textAlign: "center" }}>
-              {previewSize}
-            </Text>
-          </Animated.View>
-        ) : null}
-      </View>
-    </GestureDetector>
+    <Animated.View
+      accessibilityLabel={`${t("bible.settings.textSize")} ${size}`}
+      accessibilityLiveRegion="polite"
+      accessible
+      entering={FadeIn.duration(120)}
+      exiting={FadeOut.duration(200)}
+      pointerEvents="none"
+      style={{
+        alignItems: "center",
+        alignSelf: "center",
+        backgroundColor: palette.surface,
+        borderColor: palette.line,
+        borderRadius: 18,
+        borderWidth: 1,
+        flexDirection: "row",
+        gap: 10,
+        paddingHorizontal: 18,
+        paddingVertical: 12,
+        position: "absolute",
+        top: "38%",
+        shadowColor: palette.shadow,
+        shadowOffset: { width: 0, height: 8 },
+        shadowOpacity: 0.16,
+        shadowRadius: 18,
+      }}
+    >
+      <Text style={{ color: palette.muted, fontFamily: "Inter_500Medium", fontSize: 20 }}>Aa</Text>
+      <Text style={{ color: palette.text, fontSize: 26, fontVariant: ["tabular-nums"], fontWeight: "800", minWidth: 34, textAlign: "center" }}>
+        {size}
+      </Text>
+    </Animated.View>
   );
 }
