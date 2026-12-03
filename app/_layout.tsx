@@ -6,12 +6,22 @@ import { useReducedMotion } from "@/ui/use-reduced-motion";
 import "@/features/startup-performance";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 
+import { Cardo_400Regular } from "@expo-google-fonts/cardo/400Regular";
+import { CrimsonPro_400Regular } from "@expo-google-fonts/crimson-pro/400Regular";
+import { EBGaramond_400Regular } from "@expo-google-fonts/eb-garamond/400Regular";
+import { Gelasio_400Regular } from "@expo-google-fonts/gelasio/400Regular";
 import { Inter_400Regular } from "@expo-google-fonts/inter/400Regular";
 import { Inter_500Medium } from "@expo-google-fonts/inter/500Medium";
+import { LibreBaskerville_400Regular } from "@expo-google-fonts/libre-baskerville/400Regular";
+import { Literata_400Regular } from "@expo-google-fonts/literata/400Regular";
+import { Lora_400Regular } from "@expo-google-fonts/lora/400Regular";
+import { Merriweather_400Regular } from "@expo-google-fonts/merriweather/400Regular";
 import { Montserrat_300Light } from "@expo-google-fonts/montserrat/300Light";
 import { Montserrat_400Regular } from "@expo-google-fonts/montserrat/400Regular";
 import { Montserrat_500Medium } from "@expo-google-fonts/montserrat/500Medium";
 import { Montserrat_600SemiBold } from "@expo-google-fonts/montserrat/600SemiBold";
+import { SourceSerif4_400Regular } from "@expo-google-fonts/source-serif-4/400Regular";
+import { Spectral_400Regular } from "@expo-google-fonts/spectral/400Regular";
 import { useFonts } from "expo-font";
 import { Stack, useRouter } from "expo-router";
 import { StatusBar } from "expo-status-bar";
@@ -34,12 +44,22 @@ import { useOnboardingProgress } from "@/ui/onboarding-progress";
 const enableNativeBackGesture = Platform.OS === "ios";
 
 export default function RootLayout() {  useFonts({
+    Cardo_400Regular,
+    CrimsonPro_400Regular,
+    EBGaramond_400Regular,
+    Gelasio_400Regular,
     Inter_400Regular,
     Inter_500Medium,
+    LibreBaskerville_400Regular,
+    Literata_400Regular,
+    Lora_400Regular,
+    Merriweather_400Regular,
     Montserrat_300Light,
     Montserrat_400Regular,
     Montserrat_500Medium,
     Montserrat_600SemiBold,
+    SourceSerif4_400Regular,
+    Spectral_400Regular,
   });
 
   return (

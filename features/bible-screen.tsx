@@ -77,7 +77,6 @@ import {
   defaultPosition,
   defaultFontId,
   defaultFontSize,
-  defaultShowVerseNumbers,
   defaultFlowingParagraphText,
   fontFamilyFor,
   parsePreferences,
@@ -234,7 +233,8 @@ export function BibleScreen() {
   const bookLanguage = useBibleBookLanguage(bibleVersionId);
   const [fontId, setFontId] = useState<BibleReaderFontId>(defaultFontId);
   const [fontSize, setFontSize] = useState(defaultFontSize);
-  const [showVerseNumbers, setShowVerseNumbers] = useState(defaultShowVerseNumbers);
+  // Verse numbers are part of the reading text and always shown.
+  const showVerseNumbers = true;
   const [flowingParagraphText, setFlowingParagraphText] = useState(defaultFlowingParagraphText);
   const [preferencesReady, setPreferencesReady] = useState(false);
   const [pickerVisible, setPickerVisible] = useState(false);
@@ -731,7 +731,6 @@ export function BibleScreen() {
       notifyBibleVersionPreferenceChanged(nextPreferences.bibleVersionId);
       setFontId(nextPreferences.fontId);
       setFontSize(nextPreferences.fontSize);
-      setShowVerseNumbers(nextPreferences.showVerseNumbers);
       setFlowingParagraphText(nextPreferences.flowingParagraphText);
       setPreferencesReady(true);
     };
@@ -2533,11 +2532,9 @@ export function BibleScreen() {
         fontId={fontId}
         fontSize={fontSize}
         onChangeFont={setFontId}
-        onChangeShowVerseNumbers={setShowVerseNumbers}
         onClose={() => setSettingsVisible(false)}
         onFontSizeChange={changeFontSize}
         palette={readerPalette}
-        showVerseNumbers={showVerseNumbers}
         visible={settingsVisible}
       />
       <BibleReaderToolsSheet

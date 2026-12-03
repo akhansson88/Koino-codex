@@ -125,8 +125,18 @@
     "validate:i18n": "npm run i18n:check"
   },
   "dependencies": {
+    "@expo-google-fonts/cardo": "^0.4.1",
+    "@expo-google-fonts/crimson-pro": "^0.4.2",
+    "@expo-google-fonts/eb-garamond": "^0.4.3",
+    "@expo-google-fonts/gelasio": "^0.4.1",
     "@expo-google-fonts/inter": "^0.4.2",
+    "@expo-google-fonts/libre-baskerville": "^0.4.3",
+    "@expo-google-fonts/literata": "^0.4.3",
+    "@expo-google-fonts/lora": "^0.4.2",
+    "@expo-google-fonts/merriweather": "^0.4.2",
     "@expo-google-fonts/montserrat": "^0.4.2",
+    "@expo-google-fonts/source-serif-4": "^0.4.2",
+    "@expo-google-fonts/spectral": "^0.4.1",
     "@expo/vector-icons": "^15.0.3",
     "@gorhom/bottom-sheet": "^5.2.14",
     "@huggingface/tokenizers": "0.2.0",

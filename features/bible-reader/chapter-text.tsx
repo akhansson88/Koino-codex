@@ -14,7 +14,7 @@ import type { BibleHighlightColor } from "@/state/types";
 import { useAppTranslation } from "@/ui/app-language";
 import { radius } from "@/ui/theme";
 import { type MeasurableView, type ReaderPalette } from "@/features/bible-reader/types";
-import { defaultFontSize, fontFamilyFor } from "@/features/bible-reader/preferences";
+import { defaultFontId, defaultFontSize, fontFamilyFor } from "@/features/bible-reader/preferences";
 import { highlightColorWithOpacity, referenceLabel } from "@/features/bible-reader/verse-helpers";
 import { BiblePlanInlineMarker } from "@/features/bible-reader/plan-panel";
 import { groupParagraphVerses, mergeParagraphVerseBounds, paragraphFragments, paragraphOpeningSplit, paragraphProjection, paragraphProjectionSlice, paragraphVerseBounds } from "@/features/bible-reader/paragraph-layout";
@@ -370,7 +370,7 @@ const BibleParagraph = memo(function BibleParagraph({
 
 const BibleChapterNumber = memo(function BibleChapterNumber({ number, color }: { number: number; color: string }) {
   return <Text style={{
-    ...bibleVerseWebInteractionStyle, color, fontFamily: fontFamilyFor("classic"),
+    ...bibleVerseWebInteractionStyle, color, fontFamily: fontFamilyFor(defaultFontId),
     fontSize: 44, fontWeight: "500", lineHeight: 50, minWidth: 28,
   }}>{number}</Text>;
 });

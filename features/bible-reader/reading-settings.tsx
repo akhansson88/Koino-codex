@@ -4,6 +4,7 @@ import { useCallback, useRef, type ReactNode } from "react";
 import { Pressable, Text, TextStyle, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useAppTranslation } from "@/ui/app-language";
+import { useTheme } from "@/ui/theme-provider";
 import { type BibleReaderFontId, type ReaderPalette } from "@/features/bible-reader/types";
 import {
   BibleSheetTop,
@@ -26,11 +27,9 @@ export function ReadingSettingsSheet({
   flowingParagraphText,
   onChangeFlowingParagraphText,
   onChangeFont,
-  onChangeShowVerseNumbers,
   onClose: notifyClose,
   onFontSizeChange,
   palette,
-  showVerseNumbers,
   visible,
 }: {
   fontId: BibleReaderFontId;
@@ -38,19 +37,23 @@ export function ReadingSettingsSheet({
   flowingParagraphText: boolean;
   onChangeFlowingParagraphText: (value: boolean) => void;
   onChangeFont: (fontId: BibleReaderFontId) => void;
-  onChangeShowVerseNumbers: (value: boolean) => void;
   onClose: () => void;
   onFontSizeChange: (delta: number) => void;
   palette: ReaderPalette;
-  showVerseNumbers: boolean;
   visible: boolean;
 }) {
   const sheetRef = useRef<AppSheetHandle>(null);
   const onClose = useCallback(() => sheetRef.current?.dismiss(), []);
   const insets = useSafeAreaInsets();
   const { t } = useAppTranslation();
+  const { preference, setPreference } = useTheme();
   const { height } = useWindowDimensions();
   const sheetHeight = height * 0.92;
+  const themeOptions = [
+    { mode: "system", icon: "circle", label: t("settings.appearance.option.system") },
+    { mode: "light", icon: "sun", label: t("settings.appearance.option.light") },
+    { mode: "dark", icon: "moon", label: t("settings.appearance.option.dark") },
+  ] as const;
 
   return (
     <AppSheet ref={sheetRef} visible={visible} onClose={notifyClose} height={sheetHeight} backgroundColor={palette.sheet} foregroundColor={palette.text}>
@@ -68,6 +71,21 @@ export function ReadingSettingsSheet({
               contentContainerStyle={{ gap: 24, paddingHorizontal: bibleSheetHorizontalPadding, paddingTop: 24 }}
               style={{ flex: 1 }}
             >
+
+            <SettingsGroup palette={palette} title={t("settings.appearance.title")}>
+              <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 10 }}>
+                {themeOptions.map((option) => (
+                  <SettingChip
+                    icon={option.icon}
+                    key={option.mode}
+                    label={option.label}
+                    onPress={() => setPreference(option.mode)}
+                    palette={palette}
+                    selected={preference === option.mode}
+                  />
+                ))}
+              </View>
+            </SettingsGroup>
 
             <SettingsGroup palette={palette} title={t("bible.settings.fontFamily")}>
               <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 10 }}>
@@ -109,7 +127,6 @@ export function ReadingSettingsSheet({
             <SettingsGroup palette={palette} title={t("bible.settings.options")}>
               <View style={{ gap: 2 }}>
                 <SettingsToggle label={t("bible.settings.flowingParagraphText")} onChange={onChangeFlowingParagraphText} palette={palette} value={flowingParagraphText} />
-                <SettingsToggle label={t("bible.settings.showVerseNumbers")} onChange={onChangeShowVerseNumbers} palette={palette} value={showVerseNumbers} />
               </View>
             </SettingsGroup>
             </SheetScrollView>

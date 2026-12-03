@@ -1,4 +1,3 @@
-import { Platform } from "react-native";
 import { initialBibleHistory, readBibleHistory } from "@/features/bible-history";
 import { isBibleVersionId, normalizeBiblePosition } from "@/features/bible-kjv";
 import { defaultBibleVersionId } from "@/features/bible-preferences";
@@ -9,16 +8,27 @@ import {
   type BibleReaderPreferences,
 } from "@/features/bible-reader/types";
 
+/**
+ * Reading faces bundled with the app. Every family is a real text face chosen
+ * for long-form scripture reading, not a system fallback, so the same page
+ * looks the same on Android and iOS.
+ */
 export const readerFonts = [
-  { id: "serif", label: "Serif" },
-  { id: "classic", label: "Classic" },
-  { id: "humanist", label: "Humanist" },
-  { id: "system", label: "System" },
+  { id: "literata", label: "Literata", family: "Literata_400Regular" },
+  { id: "merriweather", label: "Merriweather", family: "Merriweather_400Regular" },
+  { id: "lora", label: "Lora", family: "Lora_400Regular" },
+  { id: "sourceserif", label: "Source Serif", family: "SourceSerif4_400Regular" },
+  { id: "crimsonpro", label: "Crimson Pro", family: "CrimsonPro_400Regular" },
+  { id: "ebgaramond", label: "EB Garamond", family: "EBGaramond_400Regular" },
+  { id: "spectral", label: "Spectral", family: "Spectral_400Regular" },
+  { id: "librebaskerville", label: "Libre Baskerville", family: "LibreBaskerville_400Regular" },
+  { id: "cardo", label: "Cardo", family: "Cardo_400Regular" },
+  { id: "gelasio", label: "Gelasio", family: "Gelasio_400Regular" },
 ] as const;
 
 export const defaultPosition = normalizeBiblePosition({ book: "Philippians", chapter: 4, verse: 4 });
 
-export const defaultFontId: BibleReaderFontId = "serif";
+export const defaultFontId: BibleReaderFontId = "literata";
 
 export const defaultFontSize = 18;
 
@@ -84,7 +94,7 @@ export function parsePreferences(value: string | null): BibleReaderPreferences {
       position: history.entries[history.index],
       history,
       readerTheme: defaultReaderTheme,
-      showVerseNumbers: typeof parsed?.showVerseNumbers === "boolean" ? parsed.showVerseNumbers : defaultShowVerseNumbers,
+      showVerseNumbers: true,
       flowingParagraphText: typeof parsed?.flowingParagraphText === "boolean" ? parsed.flowingParagraphText : defaultFlowingParagraphText,
     };
   } catch {
@@ -105,25 +115,9 @@ export function parsePreferences(value: string | null): BibleReaderPreferences {
 }
 
 export function fontFamilyFor(fontId: BibleReaderFontId) {
-  if (fontId === "system") return undefined;
-  if (fontId === "humanist") {
-    if (Platform.OS === "ios") return "Avenir Next";
-    if (Platform.OS === "android") return "sans-serif-light";
-    return "Avenir Next, Segoe UI, sans-serif";
-  }
-  if (fontId === "classic") {
-    if (Platform.OS === "ios") return "Palatino";
-    if (Platform.OS === "android") return "serif";
-    return "Palatino Linotype, Palatino, Georgia, serif";
-  }
-  if (Platform.OS === "ios") return "Georgia";
-  if (Platform.OS === "android") return "serif";
-  return "Georgia, serif";
+  return readerFonts.find((font) => font.id === fontId)?.family ?? readerFonts[0].family;
 }
 
-export function readerFontLabel(fontId: BibleReaderFontId, t: TranslationFunction) {
-  if (fontId === "classic") return t("bible.settings.font.classic");
-  if (fontId === "humanist") return t("bible.settings.font.humanist");
-  if (fontId === "system") return t("bible.settings.font.system");
-  return t("bible.settings.font.serif");
+export function readerFontLabel(fontId: BibleReaderFontId, _t?: TranslationFunction) {
+  return readerFonts.find((font) => font.id === fontId)?.label ?? readerFonts[0].label;
 }
