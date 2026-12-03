@@ -18,6 +18,15 @@ config.resolver.blockList = [
   ...(Array.isArray(existingBlockList) ? existingBlockList : existingBlockList ? [existingBlockList] : []),
   /[\\/]assets[\\/]bible[\\/]search[\\/]\.cache[\\/]/,
   /[\\/]scripts[\\/]hybrid-search[\\/]\.deps[\\/]/,
+  // Gradle and CMake write and delete these while Metro is watching. If Metro
+  // walks them mid-build the fallback watcher throws ENOENT and the server dies.
+  /[\\/]node_modules[\\/][^\\/]+[\\/]android[\\/]\.cxx[\\/]/,
+  /[\\/]node_modules[\\/][^\\/]+[\\/]android[\\/]build[\\/]/,
+  /[\\/]node_modules[\\/][^\\/]+[\\/]ios[\\/]build[\\/]/,
+  /[\\/]android[\\/]\.gradle[\\/]/,
+  /[\\/]android[\\/]\.kotlin[\\/]/,
+  /[\\/]android[\\/]app[\\/]build[\\/]/,
+  /[\\/]android[\\/]build[\\/]/,
 ];
 
 module.exports = config;
