@@ -24,7 +24,7 @@ import {
   View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import Animated from "react-native-reanimated";
+import Animated, { useAnimatedStyle } from "react-native-reanimated";
 import {
   initialBibleHistory,
   moveBibleHistory,
@@ -495,7 +495,12 @@ export function BibleScreen() {
       ? { day: selectedPlan.days[index], index, isBeforeStart: false, isAfterEnd: false }
       : currentPlanDay(selectedPlan);
   }, [selectedPlan, selectedPlanDayNumber]);
-  const planOverlayVisible = Boolean(selectedPlan && readerBiblePlans.length > 0 && readerHeaderHidden && !splitMode);
+  const planOverlayVisible = Boolean(selectedPlan && readerBiblePlans.length > 0 && !splitMode);
+  const planOverlayStyle = useAnimatedStyle(() => {
+    const headerHeight = Math.max(1, readerHeaderHeight);
+    const progress = Math.min(1, Math.max(0, headerMotion.hidden.value / headerHeight));
+    return { opacity: 1 - progress, transform: [{ translateY: -headerMotion.hidden.value }] };
+  }, [readerHeaderHeight]);
   const pagePlanMarkers = useMemo(() => Object.fromEntries(chapterPages.map(page => [page.key,
     selectedPlan ? planMarkersForChapter(selectedPlan, page.position, selectedPlanCurrentDay?.day) : [],
   ])), [chapterPages, selectedPlan, selectedPlanCurrentDay]);
@@ -1030,7 +1035,7 @@ export function BibleScreen() {
       readerViewportRef.current.measureInWindow((_x, y, _w, viewportHeight) => {
         if (layoutChapterKeyRef.current !== readerLayoutKey) return;
         if (AppState.currentState !== "active") return;
-        const topInset = Math.max(readerTopOcclusion(), planOverlayVisible && planOverlayHeight > 0 ? planOverlayHeight + 12 : 0);
+        const topInset = Math.max(readerTopOcclusion(), planOverlayVisible && !readerHeaderHidden && planOverlayHeight > 0 ? planOverlayHeight + 12 : 0);
         const viewport = { y: y + topInset, height: viewportHeight - topInset };
         if (flowingParagraphText) {
           // Paragraph verses share a potentially very tall native Text node.
@@ -2189,8 +2194,7 @@ export function BibleScreen() {
 
   return (
     <BibleBookVersionContext.Provider value={bibleVersionId}>
-    <View pointerEvents={preferencesReady ? "auto" : "none"} style={{ backgroundColor: readerPalette.background, flex: 1, paddingTop: insets.top }}>
-      <View pointerEvents="none" style={{ position: "absolute", top: 0, left: 0, right: 0, height: insets.top, backgroundColor: readerPalette.background, zIndex: 30 }} />
+    <View pointerEvents={preferencesReady ? "auto" : "none"} style={{ backgroundColor: readerPalette.background, flex: 1 }}>
       <Animated.View
         testID="bible-reader-header"
         accessibilityElementsHidden={readerHeaderHidden}
@@ -2235,13 +2239,15 @@ export function BibleScreen() {
       ) : null}
 
       {planOverlayVisible ? (
-        <View
-          pointerEvents="box-none"
+        <Animated.View
+          accessibilityElementsHidden={readerHeaderHidden}
+          importantForAccessibility={readerHeaderHidden ? "no-hide-descendants" : "auto"}
+          pointerEvents={readerHeaderHidden ? "none" : "box-none"}
           onLayout={({ nativeEvent }) => {
             const next = nativeEvent.layout.height;
             setPlanOverlayHeight(current => Math.abs(current - next) < 0.5 ? current : next);
           }}
-          style={{ left: 18, position: "absolute", right: 18, top: insets.top + 6, zIndex: 25 }}
+          style={[{ left: 18, position: "absolute", right: 18, top: insets.top + readerHeaderHeight + 6, zIndex: 25 }, planOverlayStyle]}
         >
           <BiblePlanReaderPanel
             currentDay={selectedPlanCurrentDay}
@@ -2274,7 +2280,7 @@ export function BibleScreen() {
             plan={selectedPlan}
             plans={readerBiblePlans}
           />
-        </View>
+        </Animated.View>
       ) : null}
 
       {showSplit ? (
@@ -2331,7 +2337,7 @@ export function BibleScreen() {
           showVerseNumbers={showVerseNumbers}
           spokenVerse={spokenVerse}
           sync={splitSyncEnabled}
-          topInset={readerHeaderHeight + 10}
+          topInset={insets.top + readerHeaderHeight + 10}
           width={width}
           onAnchorChange={(anchor) => {
             splitAnchorRef.current = anchor;
@@ -2376,7 +2382,7 @@ export function BibleScreen() {
           scrollEventThrottle={16}
           showsVerticalScrollIndicator={false}
           style={{ flex: 1 }}
-          contentContainerStyle={{ alignSelf: "stretch", paddingBottom: readerBottomPadding, paddingHorizontal: 22, paddingTop: readerHeaderHeight + 18 + (selectedPlan ? 68 : 0) }}
+          contentContainerStyle={{ alignSelf: "stretch", paddingBottom: readerBottomPadding, paddingHorizontal: 22, paddingTop: insets.top + readerHeaderHeight + 18 + (selectedPlan ? 68 : 0) }}
           contentStyle={{ alignSelf: "center", gap: 28, maxWidth: contentWidth, width: "100%" }}
         >
           {page.chapter ? <BibleText
