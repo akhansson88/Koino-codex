@@ -2486,6 +2486,7 @@ export function BibleScreen() {
           }}
           palette={readerPalette}
           previousChapter={previousChapter}
+          reducedMotion={reducedMotion}
         />
       ) : null}
 

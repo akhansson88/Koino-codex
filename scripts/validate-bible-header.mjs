@@ -155,10 +155,11 @@ try {
   assert.equal(header.motion.hidden.value, 0);
   await send("onBeginDrag", 100);
   await send("onScroll", 140);
-  assert.equal(test.animations.at(-1).target, 63, "a downward drag hides the whole menu at once");
-  assert.equal(test.animations.at(-1).config.duration, 160);
-  assert.equal(header.topOcclusion(), 63, "the menu still covers the text until it has left");
+  assert.equal(header.motion.hidden.value, 28, "the menu follows the finger down");
+  assert.equal(header.topOcclusion(), 35);
+  assert.ok(Math.abs(readerDockProgress.value - 28 / 63) < 0.001, "the bottom dock follows the same hide progress");
   await send("onEndDrag", 140);
+  assert.equal(test.animations.at(-1).delay, 48, "wait for a possible native momentum handoff");
   await send("onMomentumBegin", 140);
   await send("onScroll", 210);
   await send("onMomentumEnd", 210);
@@ -169,7 +170,7 @@ try {
   assert.equal(header.topOcclusion(), 0);
   await send("onBeginDrag", 210);
   await send("onScroll", 190);
-  assert.equal(test.animations.at(-1).target, 0, "an upward drag brings the whole menu back");
+  assert.equal(header.motion.hidden.value, 49, "an upward drag brings the menu back gradually");
   await send("onEndDrag", 190);
   await finishAnimations();
   assert.equal(header.hidden, false);
@@ -181,8 +182,6 @@ try {
 
   await send("onBeginDrag", 200);
   await send("onScroll", 500);
-  await finishAnimations();
-  assert.equal(header.motion.hidden.value, 63);
   await act(async () => { header.stopTracking(); });
   const animationsBefore = test.animations.length;
   await send("onScroll", 300);
@@ -240,9 +239,7 @@ try {
   assert.equal(header.height, 78);
   await send("onBeginDrag", 100);
   await send("onScroll", 300);
-  assert.equal(test.animations.at(-1).target, 78, "larger text and measured layouts use the actual header height");
-  await finishAnimations();
-  assert.equal(header.motion.hidden.value, 78);
+  assert.equal(header.motion.hidden.value, 78, "larger text and measured layouts use the actual header height");
   await act(async () => { header.onLayout({ nativeEvent: { layout: { height: 90 } } }); });
   assert.equal(header.motion.hidden.value, 90, "remeasurement preserves a completely hidden header");
   assert.equal(header.topOcclusion(), 0);

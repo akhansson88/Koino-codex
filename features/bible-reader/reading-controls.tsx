@@ -1,6 +1,9 @@
 import { Feather } from "@expo/vector-icons";
+import { useState } from "react";
 import { Pressable, View } from "react-native";
+import Animated, { runOnJS, useAnimatedReaction, useAnimatedStyle } from "react-native-reanimated";
 import { type BiblePosition } from "@/features/bible-kjv";
+import { readerDockProgress } from "@/features/bible-reader/reader-dock";
 import { useAppTranslation } from "@/ui/app-language";
 import { radius } from "@/ui/theme";
 import { type ReaderPalette } from "@/features/bible-reader/types";
@@ -14,6 +17,7 @@ export function BibleBottomReadingControls({
   onPrevious,
   palette,
   previousChapter,
+  reducedMotion,
 }: {
   bottom: number;
   maxWidth?: number;
@@ -23,10 +27,28 @@ export function BibleBottomReadingControls({
   onPrevious: () => void;
   palette: ReaderPalette;
   previousChapter?: BiblePosition;
+  reducedMotion: boolean;
 }) {
   const { t } = useAppTranslation();
+  const [hidden, setHidden] = useState(false);
+  useAnimatedReaction(
+    () => readerDockProgress.value >= 0.98,
+    (gone, was) => { if (gone !== was) runOnJS(setHidden)(gone); },
+  );
+  const hideStyle = useAnimatedStyle(() => {
+    const progress = Math.max(0, Math.min(1, readerDockProgress.value));
+    return {
+      opacity: reducedMotion ? 1 - progress : 1,
+      transform: [{ translateY: reducedMotion ? 0 : progress * 56 }],
+    };
+  });
   return (
-    <View pointerEvents="box-none" style={{ alignItems: "center", bottom, left: 0, paddingHorizontal: 22, position: "absolute", right: 0, zIndex: 18 }}>
+    <Animated.View
+      accessibilityElementsHidden={hidden}
+      importantForAccessibility={hidden ? "no-hide-descendants" : "auto"}
+      pointerEvents={hidden ? "none" : "box-none"}
+      style={[{ alignItems: "center", bottom, left: 0, paddingHorizontal: 22, position: "absolute", right: 0, zIndex: 18 }, hideStyle]}
+    >
       <View
         onLayout={(event) => onHeightChange(Math.ceil(event.nativeEvent.layout.height))}
         style={{
@@ -52,7 +74,7 @@ export function BibleBottomReadingControls({
           palette={palette}
         />
       </View>
-    </View>
+    </Animated.View>
   );
 }
 
