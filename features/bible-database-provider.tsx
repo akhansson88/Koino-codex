@@ -58,7 +58,10 @@ export function BibleDatabaseProvider({ children }: PropsWithChildren) {
   const [needsImport, setNeedsImport] = useState(true);
   const [ready, setReady] = useState(false);
   const [error, setError] = useState<Error>();
-  const onReady = useCallback(() => setReady(true), []);
+  const onReady = useCallback(() => {
+    console.info(`[preload] providerReady +${Math.round(globalThis.performance?.now?.() ?? 0)}ms`);
+    setReady(true);
+  }, []);
   const request = useCallback(() => setRequested(true), []);
   const onError = useCallback((nextError: Error) => {
     // Expo invokes onError during rendering. Publish it after that render.
@@ -67,9 +70,11 @@ export function BibleDatabaseProvider({ children }: PropsWithChildren) {
 
   useEffect(() => {
     if (!requested) return;
+    console.info(`[preload] providerRequested +${Math.round(globalThis.performance?.now?.() ?? 0)}ms`);
     let active = true;
     void bibleDatabaseNeedsImport().then((missing) => {
       if (!active) return;
+      console.info(`[preload] assetChecked missing=${missing} +${Math.round(globalThis.performance?.now?.() ?? 0)}ms`);
       setNeedsImport(missing);
       setPrepared(true);
     });
@@ -106,6 +111,7 @@ export function BibleDatabaseProvider({ children }: PropsWithChildren) {
 
 export function BibleDatabaseBoundary({ children }: PropsWithChildren) {
   const { ready, error, request } = useContext(BibleDatabaseState);
+  console.info(`[preload] boundaryRender ready=${ready} +${Math.round(globalThis.performance?.now?.() ?? 0)}ms`);
   useEffect(() => { request(); }, [request]);
   if (ready) return children;
   return (

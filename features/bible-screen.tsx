@@ -150,6 +150,7 @@ import { ScriptureSearchContent } from "@/features/bible-search/search-content";
 import { useScriptureSearchSession } from "@/features/bible-search/use-search";
 import { ReaderCircleButton } from "@/features/bible-reader/header";
 
+console.info(`[preload] bibleScreenModule +${Math.round(globalThis.performance?.now?.() ?? 0)}ms`);
 const ignorePreviewEvent = () => {};
 const emptyVerseNumbers: number[] = [];
 /** Distance from the top of the reader text to the line we treat as "here". */
@@ -174,6 +175,7 @@ type PendingBibleReaderCloudSave = {
 };
 
 export function BibleScreen() {
+  console.info(`[preload] bibleScreenRender +${Math.round(globalThis.performance?.now?.() ?? 0)}ms`);
   const planParams = useLocalSearchParams<{ planId?: string; planDay?: string; planJump?: string; book?: string; chapter?: string; verse?: string }>();
   const handledPlanJump = useRef<string | undefined>(undefined);
   const handledBookmarkJump = useRef<string | undefined>(undefined);
