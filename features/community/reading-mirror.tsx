@@ -7,6 +7,7 @@ import type { MirrorStatus } from "@/state/reading-mirror";
 import { Avatar } from "@/ui/app-components";
 import { useAppTranslation } from "@/ui/app-language";
 import { colors, radius, shadows } from "@/ui/theme";
+import { useThemeScheme } from "@/ui/theme-provider";
 
 const liveColor = "#2F6BFF";
 const pausedColor = "#D8403A";
@@ -50,6 +51,9 @@ export function ReadingMirrorBar({
   status: MirrorBarStatus;
 }) {
   const { t } = useAppTranslation();
+  const scheme = useThemeScheme();
+  void scheme;
+  const styles = createStyles();
   const live = status === "live" || status === "connecting";
   const tone = live ? liveColor : pausedColor;
   const canFollowAgain = status === "paused" || status === "stale";
@@ -140,6 +144,7 @@ export function ReadingMirrorOutline({
   }, [live, pulse, reducedMotion]);
 
   const color = live ? liveColor : pausedColor;
+  const styles = createStyles();
   return <View pointerEvents="none" style={StyleSheet.absoluteFill}>
     <Animated.View
       style={[
@@ -166,7 +171,7 @@ export function ReadingMirrorOutline({
   </View>;
 }
 
-const styles = StyleSheet.create({
+const createStyles = () => StyleSheet.create({
   barWrap: {
     alignItems: "center",
     left: 12,
