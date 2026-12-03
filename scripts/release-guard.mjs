@@ -101,9 +101,10 @@ export function requireReleaseTag() {
 }
 
 export function requireProductionVariant() {
-  const result = spawnSync(process.platform === 'win32' ? 'npx.cmd' : 'npx', ['expo', 'config', '--type', 'public', '--json'], {
+  const result = spawnSync('npx expo config --type public --json', {
     cwd: repoRoot,
     encoding: 'utf8',
+    shell: true,
     env: { ...process.env, APP_VARIANT: 'production', EXPO_NO_DOTENV: '1' },
   });
   if (result.status !== 0) {

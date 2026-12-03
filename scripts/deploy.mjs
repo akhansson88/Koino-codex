@@ -58,9 +58,10 @@ function runDeploy(project, only, dryRun) {
   const cliArgs = ['--yes', FIREBASE_TOOLS, 'deploy', '--only', only, '--project', project];
   if (dryRun) cliArgs.push('--dry-run');
   console.log(`> npx ${cliArgs.join(' ')}\n`);
-  const result = spawnSync(process.platform === 'win32' ? 'npx.cmd' : 'npx', cliArgs, {
+  const result = spawnSync(`npx ${cliArgs.join(' ')}`, {
     cwd: repoRoot,
     stdio: 'inherit',
+    shell: true,
     env: { ...process.env, KOINO_DEPLOY_TARGET: project },
   });
   if (result.status !== 0) process.exit(result.status ?? 1);

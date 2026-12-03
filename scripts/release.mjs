@@ -28,9 +28,10 @@ import {
 
 function sh(command, args, extraEnv = {}) {
   console.log(`> ${command} ${args.join(' ')}\n`);
-  const result = spawnSync(process.platform === 'win32' ? `${command}.cmd` : command, args, {
+  const result = spawnSync(`${command} ${args.join(' ')}`, {
     cwd: repoRoot,
     stdio: 'inherit',
+    shell: true,
     env: { ...process.env, APP_VARIANT: 'production', EXPO_NO_DOTENV: '1', ...extraEnv },
   });
   if (result.status !== 0) process.exit(result.status ?? 1);
@@ -68,6 +69,18 @@ function commandPromote() {
   const source = process.argv[3] || 'feat/i18n';
   const original = currentBranch();
   git(['fetch', '--quiet', 'origin']);
+
+  // main can move while the source branch works (translation sync, hotfixes).
+  // Bring it into the source branch first so the promotion stays a fast-forward.
+  const diverged = git(['rev-list', '--count', `${source}..origin/main`]);
+  if (Number(diverged) > 0) {
+    console.log(`Merging origin/main into ${source} (${diverged} commit(s) it does not have)`);
+    if (original !== source) git(['checkout', source]);
+    git(['merge', 'origin/main', '--no-edit']);
+    git(['push', 'origin', source]);
+    if (original && original !== source) git(['checkout', original]);
+  }
+
   const behind = git(['rev-list', '--count', `main..${source}`]);
   console.log(`Promoting ${source} -> main (${behind} commit(s) ahead)`);
   git(['checkout', 'main']);
