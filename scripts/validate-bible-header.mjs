@@ -42,11 +42,19 @@ const mocks = {
     }
     export const withTiming = (target, config, callback) => ({ animation: true, target, config, callback, delay: 0 });
     export const withDelay = (delay, animation) => ({ ...animation, delay });
+    export const makeMutable = (initial) => {
+      let value = initial;
+      return { get value() { return value; }, set value(next) { value = next; } };
+    };
     export const useAnimatedStyle = callback => ({ get transform() { return callback().transform; }, get opacity() { return callback().opacity; } });
     export function useAnimatedReaction(prepare, react) {
+      const previous = useRef(null);
       useLayoutEffect(() => {
-        let previous = null;
-        const check = () => { const next = prepare(); if (next !== previous) { const old = previous; previous = next; react(next, old); } };
+        const check = () => {
+          const next = prepare();
+          const old = previous.current === null ? null : previous.current.value;
+          if (old === null || next !== old) { previous.current = { value: next }; react(next, old); }
+        };
         test.reactions.add(check); check(); return () => test.reactions.delete(check);
       }, [prepare, react]);
     }
@@ -107,7 +115,7 @@ assert.equal(readerHeaderOcclusion(63, 63), 0);
 assert.equal(readerHeaderOcclusion(63, 63, true, 0.5), 63, "fading controls still occlude text");
 assert.equal(readerHeaderOcclusion(63, 63, true, 0), 0);
 
-const { useReaderHeader, useReaderHeaderScroll } = await load("features/bible-reader/use-reader-header.ts");
+const { readerDockProgress, useReaderHeader, useReaderHeaderScroll } = await load("features/bible-reader/use-reader-header.ts");
 let renderer;
 let options = { enabled: true, focused: true, reducedMotion: false, pageKey: "John:1" };
 const callbacks = [];
@@ -157,6 +165,7 @@ try {
   assert.equal(test.animations.at(-1).config.duration, 160);
   await finishAnimations();
   assert.equal(header.hidden, true);
+  assert.equal(readerDockProgress.value, 1, "a hidden menu also hides the bottom dock");
   assert.equal(header.topOcclusion(), 0);
   await send("onBeginDrag", 210);
   await send("onScroll", 190);
@@ -164,6 +173,7 @@ try {
   await send("onEndDrag", 190);
   await finishAnimations();
   assert.equal(header.hidden, false);
+  assert.equal(readerDockProgress.value, 0, "revealing the menu brings the bottom dock back");
   assert.equal(header.topOcclusion(), 63);
   assert.ok(callbacks.some(([kind, y]) => kind === "scroll" && y === 140), "legacy scroll callbacks keep receiving native coordinates");
   assert.ok(callbacks.some(([kind]) => kind === "begin"));
@@ -203,7 +213,10 @@ try {
   await update({ enabled: true });
   await send("onBeginDrag", 100);
   await send("onScroll", 300);
+  await finishAnimations();
+  assert.equal(readerDockProgress.value, 1, "a hidden menu keeps the bottom dock hidden");
   await update({ focused: false });
+  assert.equal(readerDockProgress.value, 0, "leaving the Bible restores the bottom dock");
   await update({ focused: true });
   assert.equal(header.motion.hidden.value, 0, "returning to the Bible reveals its controls");
 

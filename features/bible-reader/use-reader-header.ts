@@ -3,6 +3,9 @@ import { AccessibilityInfo, type LayoutChangeEvent, type NativeScrollEvent, type
 import { cancelAnimation, Easing, useAnimatedReaction, useAnimatedScrollHandler, useAnimatedStyle, useSharedValue, withDelay, withTiming, type SharedValue } from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
 import { advanceHeaderScroll, boundedReaderOffset, headerScrollState, headerSettleTarget, readerHeaderMotion, readerHeaderOcclusion, type HeaderScrollState } from "./header-scroll";
+import { readerDockProgress } from "./reader-dock";
+
+export { readerDockProgress };
 
 export type ReaderHeaderMotion = {
   height: SharedValue<number>;
@@ -66,13 +69,19 @@ export function useReaderHeader({ enabled, focused, reducedMotion, pageKey }: {
     stopTracking();
   }, [enabled, focused, screenReader, pageKey, reducedMotion, trackingEnabled, activePageKey, reduced, stopTracking]);
 
-  useLayoutEffect(() => { if (focused) reveal(); }, [focused, reveal]);
+  useLayoutEffect(() => { if (focused) reveal(); else readerDockProgress.value = 0; }, [focused, reveal]);
   useLayoutEffect(() => { if (screenReader) reveal(); }, [screenReader, reveal]);
   useLayoutEffect(() => { reveal(); }, [reducedMotion, reveal]);
 
   useAnimatedReaction(
-    () => reduced.value ? opacity.value <= 0.01 : hiddenOffset.value >= measuredHeight.value - 0.5,
-    (fullyHidden, previous) => { if (fullyHidden !== previous) scheduleOnRN(reportHidden, fullyHidden); },
+    () => reduced.value ? 1 - opacity.value : hiddenOffset.value / Math.max(1, measuredHeight.value),
+    (progress, previous) => {
+      const next = Math.max(0, Math.min(1, progress ?? 0));
+      const was = Math.max(0, Math.min(1, previous ?? 0));
+      readerDockProgress.value = next;
+      const limit = reduced.value ? 0.99 : 1 - 0.5 / Math.max(1, measuredHeight.value);
+      if ((next >= limit) !== (was >= limit)) scheduleOnRN(reportHidden, next >= limit);
+    },
   );
 
   const style = useAnimatedStyle(() => ({

@@ -4,8 +4,10 @@ import * as Haptics from "expo-haptics";
 import { usePathname } from "expo-router";
 import { createContext, useContext, useLayoutEffect, useRef, useState } from "react";
 import { I18nManager, Platform, StyleSheet, View } from "react-native";
-import Animated, { useAnimatedStyle, useSharedValue, withSpring } from "react-native-reanimated";
+import Animated, { runOnJS, useAnimatedReaction, useAnimatedStyle, useSharedValue, withSpring } from "react-native-reanimated";
 
+import { readerDockProgress } from "@/features/bible-reader/reader-dock";
+import { tabBarHeight } from "@/ui/navigation-layout";
 import { colors, platformShadow, readerSurface } from "@/ui/theme";
 import { useTheme } from "@/ui/theme-provider";
 
@@ -30,15 +32,35 @@ function useDockState() {
 }
 
 export function AnimatedDockTabBar({ reducedMotion, ...props }: BottomTabBarProps & { reducedMotion: boolean }) {
+  const [dockGone, setDockGone] = useState(false);
+  const hideDistance = tabBarHeight(Math.max(props.insets.bottom, 8)) + 16;
+  useAnimatedReaction(
+    () => readerDockProgress.value >= 0.5,
+    (gone, was) => { if (gone !== was) runOnJS(setDockGone)(gone); },
+  );
+  const dockStyle = useAnimatedStyle(() => {
+    const progress = Math.max(0, Math.min(1, readerDockProgress.value));
+    return {
+      transform: [{ translateY: reducedMotion ? 0 : progress * hideDistance }],
+      opacity: reducedMotion ? 1 - progress : 1,
+    };
+  });
   return (
-    <DockContext.Provider value={{
-      activeIndex: props.state.index,
-      count: props.state.routes.length,
-      insets: props.insets,
-      reducedMotion,
-    }}>
-      <BottomTabBar {...props} />
-    </DockContext.Provider>
+    <Animated.View
+      pointerEvents={dockGone ? "none" : "auto"}
+      accessibilityElementsHidden={dockGone}
+      importantForAccessibility={dockGone ? "no-hide-descendants" : "auto"}
+      style={dockStyle}
+    >
+      <DockContext.Provider value={{
+        activeIndex: props.state.index,
+        count: props.state.routes.length,
+        insets: props.insets,
+        reducedMotion,
+      }}>
+        <BottomTabBar {...props} />
+      </DockContext.Provider>
+    </Animated.View>
   );
 }
 
