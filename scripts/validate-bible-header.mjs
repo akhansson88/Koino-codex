@@ -147,10 +147,10 @@ try {
   assert.equal(header.motion.hidden.value, 0);
   await send("onBeginDrag", 100);
   await send("onScroll", 140);
-  assert.equal(header.motion.hidden.value, 28);
-  assert.equal(header.topOcclusion(), 35);
+  assert.equal(test.animations.at(-1).target, 63, "a downward drag hides the whole menu at once");
+  assert.equal(test.animations.at(-1).config.duration, 160);
+  assert.equal(header.topOcclusion(), 63, "the menu still covers the text until it has left");
   await send("onEndDrag", 140);
-  assert.equal(test.animations.at(-1).delay, 48, "wait for a possible native momentum handoff");
   await send("onMomentumBegin", 140);
   await send("onScroll", 210);
   await send("onMomentumEnd", 210);
@@ -160,6 +160,7 @@ try {
   assert.equal(header.topOcclusion(), 0);
   await send("onBeginDrag", 210);
   await send("onScroll", 190);
+  assert.equal(test.animations.at(-1).target, 0, "an upward drag brings the whole menu back");
   await send("onEndDrag", 190);
   await finishAnimations();
   assert.equal(header.hidden, false);
@@ -170,9 +171,13 @@ try {
 
   await send("onBeginDrag", 200);
   await send("onScroll", 500);
+  await finishAnimations();
+  assert.equal(header.motion.hidden.value, 63);
   await act(async () => { header.stopTracking(); });
+  const animationsBefore = test.animations.length;
   await send("onScroll", 300);
   assert.equal(header.motion.hidden.value, 63, "an explicit automatic scroll cancels user tracking");
+  assert.equal(test.animations.length, animationsBefore, "automatic scroll events never move the menu");
   await update({ pageKey: "John:2" });
   await send("onScroll", 0);
   assert.equal(header.hidden, true, "audio chapter handoffs preserve the hidden header");
@@ -222,7 +227,9 @@ try {
   assert.equal(header.height, 78);
   await send("onBeginDrag", 100);
   await send("onScroll", 300);
-  assert.equal(header.motion.hidden.value, 78, "larger text and measured layouts use the actual header height");
+  assert.equal(test.animations.at(-1).target, 78, "larger text and measured layouts use the actual header height");
+  await finishAnimations();
+  assert.equal(header.motion.hidden.value, 78);
   await act(async () => { header.onLayout({ nativeEvent: { layout: { height: 90 } } }); });
   assert.equal(header.motion.hidden.value, 90, "remeasurement preserves a completely hidden header");
   assert.equal(header.topOcclusion(), 0);

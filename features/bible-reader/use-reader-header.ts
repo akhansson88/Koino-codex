@@ -132,6 +132,23 @@ export function useReaderHeaderScroll(motion: ReaderHeaderMotion, active: boolea
     }
   }
 
+  function animateHeader(next: HeaderScrollState, previous: HeaderScrollState) {
+    "worklet";
+    if (next.intent === 0 || next.intent === previous.intent) return;
+    // The menu is either fully shown or fully gone: no half-slid bar over the text.
+    const target = next.intent > 0 ? motion.height.value : 0;
+    cancelAnimation(motion.hidden);
+    cancelAnimation(motion.opacity);
+    if (motion.reduced.value) {
+      motion.hidden.value = target;
+      motion.opacity.value = withTiming(target === 0 ? 1 : 0,
+        { duration: readerHeaderMotion.fadeDuration });
+    } else {
+      motion.hidden.value = withTiming(target,
+        { duration: readerHeaderMotion.settleDuration, easing: Easing.bezier(0.16, 1, 0.3, 1) });
+    }
+  }
+
   return useAnimatedScrollHandler({
     onBeginDrag: event => {
       if (!active || motion.pageKey.value !== pageKey) return;
@@ -149,29 +166,21 @@ export function useReaderHeaderScroll(motion: ReaderHeaderMotion, active: boolea
         const previous = motion.scroll.value;
         const next = advanceHeaderScroll(previous, event.contentOffset.y, event.contentSize.height, event.layoutMeasurement.height, motion.height.value);
         motion.scroll.value = next;
-        motion.hidden.value = next.hidden;
-        if (motion.reduced.value && next.intent !== previous.intent) {
-          motion.opacity.value = withTiming(next.intent > 0 ? 0 : 1, { duration: readerHeaderMotion.fadeDuration });
-        }
-        if (!next.dragging && !next.momentum) settle(readerHeaderMotion.momentumGrace);
+        animateHeader(next, previous);
+        if (!next.dragging && !next.momentum && next.intent === 0) settle(readerHeaderMotion.momentumGrace);
       }
       scheduleOnRN(forwardEvent, "onScroll", event);
     },
     onEndDrag: event => {
       if (!active || motion.pageKey.value !== pageKey) return;
       motion.scroll.value = { ...motion.scroll.value, dragging: false };
-      settle(readerHeaderMotion.momentumGrace);
+      if (motion.scroll.value.intent === 0) settle(readerHeaderMotion.momentumGrace);
       scheduleOnRN(forwardEvent, "onEndDrag", event);
     },
     onMomentumBegin: event => {
       if (!active || motion.pageKey.value !== pageKey) return;
       if (motion.scroll.value.tracking) {
-        cancelAnimation(motion.hidden);
-        cancelAnimation(motion.opacity);
         motion.scroll.value = { ...motion.scroll.value, hidden: motion.hidden.value, momentum: true };
-        if (motion.reduced.value && motion.scroll.value.intent !== 0) {
-          motion.opacity.value = withTiming(motion.scroll.value.intent > 0 ? 0 : 1, { duration: readerHeaderMotion.fadeDuration });
-        }
       }
       scheduleOnRN(forwardEvent, "onMomentumBegin", event);
     },

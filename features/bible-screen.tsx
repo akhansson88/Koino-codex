@@ -2228,7 +2228,7 @@ export function BibleScreen() {
         importantForAccessibility={readerHeaderHidden ? "no-hide-descendants" : "auto"}
         pointerEvents={readerHeaderHidden ? "none" : "auto"}
         onLayout={handleHeaderLayout}
-        style={[{ position: "absolute", top: insets.top, left: 0, right: 0, zIndex: 20 }, readerHeaderStyle]}
+        style={[{ position: "absolute", top: 0, left: 0, right: 0, zIndex: 20 }, readerHeaderStyle]}
       >
       <BibleReaderHeader
         canGoBack={readerCanGoBack}
@@ -2249,7 +2249,7 @@ export function BibleScreen() {
           ? `${bibleVersionShortLabel(bibleVersionId)}\u00b7${bibleVersionShortLabel(splitSecondaryVersionId)}`
           : bibleVersionShortLabel(bibleVersionId)}
         translationMaxWidth={showSplit ? 118 : undefined}
-        topInset={0}
+        topInset={insets.top}
       />
       </Animated.View>
 
@@ -2261,7 +2261,7 @@ export function BibleScreen() {
             if (ribbonAtPosition) setRibbonSheetVisible(true);
             else void setRibbonHere();
           }}
-          top={insets.top + (readerHeaderHidden ? 14 : readerHeaderHeight) + 10}
+          top={readerHeaderHidden ? insets.top + 14 : readerHeaderHeight + 10}
         />
       ) : null}
 
@@ -2319,7 +2319,7 @@ export function BibleScreen() {
           showVerseNumbers={showVerseNumbers}
           spokenVerse={spokenVerse}
           sync={splitSyncEnabled}
-          topInset={insets.top + readerHeaderHeight + 10}
+          topInset={readerHeaderHeight + 10}
           width={width}
           onAnchorChange={(anchor) => {
             splitAnchorRef.current = anchor;
@@ -2364,7 +2364,7 @@ export function BibleScreen() {
           scrollEventThrottle={16}
           showsVerticalScrollIndicator={false}
           style={{ flex: 1 }}
-          contentContainerStyle={{ alignSelf: "stretch", paddingBottom: readerBottomPadding, paddingHorizontal: 22, paddingTop: insets.top + readerHeaderHeight + 18 }}
+          contentContainerStyle={{ alignSelf: "stretch", paddingBottom: readerBottomPadding, paddingHorizontal: 22, paddingTop: readerHeaderHeight + 18 }}
           contentStyle={{ alignSelf: "center", gap: 28, maxWidth: contentWidth, width: "100%" }}
         >
           {planCard}
