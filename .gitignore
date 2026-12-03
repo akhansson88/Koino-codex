@@ -53,3 +53,7 @@ __pycache__/
 
 # Local Firebase exports - may contain test data
 /firebase-export-*/
+
+# local run logs and scratch build output
+*.log
+android.backup-production/
