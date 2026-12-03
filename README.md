@@ -444,6 +444,7 @@ Local `*.log` files and `android.backup-production/` do not block a release.
 
 Backend deploys can also run from GitHub Actions (`.github/workflows/deploy.yml`,
 manual dispatch). The `prod` job sits behind the `production` environment, so it
-waits for approval. It needs two repository secrets: `FIREBASE_TOKEN` (dev
-project only) and `FIREBASE_PROD_TOKEN` (production, kept separate so a dev
-token cannot reach production).
+waits for approval and only accepts `main`. Both jobs use one repository secret,
+`FIREBASE_TOKEN`, created with `firebase login:ci`. It is an account-wide token;
+stronger isolation (a `koino-dev`-only and a `koino-codex`-only service account)
+is the next hardening step.

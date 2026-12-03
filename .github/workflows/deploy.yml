@@ -93,10 +93,10 @@ jobs:
           key: firebase-tools-${{ runner.os }}
       - name: Deploy
         env:
-          FIREBASE_TOKEN: ${{ secrets.FIREBASE_PROD_TOKEN }}
+          FIREBASE_TOKEN: ${{ secrets.FIREBASE_TOKEN }}
         run: |
           if [ -z "$FIREBASE_TOKEN" ]; then
-            echo "::error::FIREBASE_PROD_TOKEN is not configured. It must be a token that can only reach koino-codex."
+            echo "::error::FIREBASE_TOKEN is not configured."
             exit 1
           fi
           npx --yes firebase-tools@15 deploy --only database,functions --project koino-codex --token "$FIREBASE_TOKEN" --non-interactive
