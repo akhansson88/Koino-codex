@@ -63,6 +63,8 @@ jobs:
         with:
           path: ~/.npm
           key: firebase-tools-${{ runner.os }}
+      - name: Install function dependencies
+        run: npm --prefix functions ci
       - name: Deploy
         env:
           FIREBASE_TOKEN: ${{ secrets.FIREBASE_TOKEN }}
@@ -91,6 +93,8 @@ jobs:
         with:
           path: ~/.npm
           key: firebase-tools-${{ runner.os }}
+      - name: Install function dependencies
+        run: npm --prefix functions ci
       - name: Deploy
         env:
           FIREBASE_TOKEN: ${{ secrets.FIREBASE_TOKEN }}
