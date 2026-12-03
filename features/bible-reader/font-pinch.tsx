@@ -24,6 +24,8 @@ export function useFontPinch({ enabled, fontSize, onFontSizeChange }: FontPinchO
   const fontSizeRef = useRef(fontSize);
   fontSizeRef.current = fontSize;
   const hideTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const currentSize = useSharedValue(fontSize);
+  currentSize.value = fontSize;
   const startSize = useSharedValue(fontSize);
   const lastSize = useSharedValue(fontSize);
 
@@ -56,8 +58,8 @@ export function useFontPinch({ enabled, fontSize, onFontSizeChange }: FontPinchO
   const gesture = useMemo(() => Gesture.Pinch()
     .enabled(enabled)
     .onStart(() => {
-      startSize.value = fontSizeRef.current;
-      lastSize.value = fontSizeRef.current;
+      startSize.value = currentSize.value;
+      lastSize.value = currentSize.value;
       scheduleOnRN(showIndicator);
     })
     .onUpdate((event) => {
