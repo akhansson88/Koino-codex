@@ -19,8 +19,11 @@ assert.equal(normalizeFontSize(30), 28, "the largest size is 28");
 assert.equal(normalizeFontSize("nonsense"), 18, "an invalid size falls back to 18");
 
 assert.equal(fontSizeForPinch(18, 1), 18, "no scale keeps the current size");
-assert.equal(fontSizeForPinch(18, 1.25), 22, "a wider pinch grows the text in steps");
-assert.equal(fontSizeForPinch(18, 2), 28, "pinching far stops at the largest size");
+assert.equal(fontSizeForPinch(22, 1.1), 22, "a small pinch does not skip a size");
+assert.equal(fontSizeForPinch(22, 1.25), 24, "a 25% spread moves exactly one step");
+assert.equal(fontSizeForPinch(22, 1.5), 26, "a 50% spread moves two steps");
+assert.equal(fontSizeForPinch(18, 2), 24, "a wide spread still moves in gentle steps");
+assert.equal(fontSizeForPinch(22, 0.8), 20, "pinching in moves down one step at a time");
 assert.equal(fontSizeForPinch(18, 0.5), 16, "pinching in stops at the smallest size");
 assert.equal(fontSizeForPinch(20, 0), 20, "a zero scale is ignored");
 assert.equal(fontSizeForPinch(20, Number.NaN), 20, "an invalid scale is ignored");

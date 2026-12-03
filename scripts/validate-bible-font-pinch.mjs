@@ -79,14 +79,14 @@ try {
   assert.ok(renderer.root.findAllByType("Text").some(node => node.children.join("") === "22"), "the readout starts at the current size");
 
   await act(async () => { test.callbacks.update({ scale: 1.25 }); });
-  assert.deepEqual(sizes, [28], "spreading two fingers grows the text to the next step");
-  assert.ok(renderer.root.findAllByType("Text").some(node => node.children.join("") === "28"), "the readout follows the new size");
+  assert.deepEqual(sizes, [24], "spreading two fingers grows the text in gentle steps");
+  assert.ok(renderer.root.findAllByType("Text").some(node => node.children.join("") === "24"), "the readout follows the new size");
 
   await act(async () => { test.callbacks.update({ scale: 1.3 }); });
-  assert.deepEqual(sizes, [28], "moving inside the same step does not re-apply the size");
+  assert.deepEqual(sizes, [24], "moving inside the same step does not re-apply the size");
 
   await act(async () => { test.callbacks.update({ scale: 0.5 }); });
-  assert.deepEqual(sizes, [28, 16], "pinching in shrinks the text to the smallest size");
+  assert.deepEqual(sizes, [24, 16], "pinching in shrinks the text to the smallest size");
 
   await act(async () => { test.callbacks.finalize(); });
   assert.ok(renderer.root.findAllByType("Text").length > 0, "the readout lingers after the fingers lift");
