@@ -38,8 +38,8 @@ export function BibleBottomReadingControls({
   const hideStyle = useAnimatedStyle(() => {
     const progress = Math.max(0, Math.min(1, readerDockProgress.value));
     return {
-      opacity: reducedMotion ? 1 - progress : 1,
-      transform: [{ translateY: reducedMotion ? 0 : progress * 56 }],
+      opacity: 1 - progress,
+      transform: [{ translateY: reducedMotion ? 0 : progress * (bottom + 60) }],
     };
   });
   return (
