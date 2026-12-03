@@ -18,6 +18,8 @@ export default function CommunityLayout() {
         screenOptions={{
           animation: reducedMotion ? "none" : "default",
           header: () => <KoinoTabHeader />,
+          headerShadowVisible: false,
+          headerStyle: { backgroundColor: colors.background },
           contentStyle: { backgroundColor: colors.cream },
           gestureEnabled: Platform.OS === "ios",
         }}
