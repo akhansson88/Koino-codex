@@ -1,3 +1,4 @@
+console.info("[preload] mod features/bible-search/synopsis.ts");
 import type { ScriptureSearchResult } from "@/features/bible-search";
 
 export type SearchSynopsisPoint = {

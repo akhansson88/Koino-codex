@@ -1,3 +1,4 @@
+console.info("[preload] mod ui/app-sheet.tsx");
 import { useAppTranslation } from "@/ui/app-language";
 import { colors, radius, shadows, typography } from "@/ui/theme";
 import { Feather } from "@expo/vector-icons";

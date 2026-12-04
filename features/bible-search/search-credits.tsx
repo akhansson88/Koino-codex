@@ -1,3 +1,4 @@
+console.info("[preload] mod features/bible-search/search-credits.tsx");
 import { Feather } from "@expo/vector-icons";
 import { useState } from "react";
 import { Pressable, Text, View } from "react-native";
