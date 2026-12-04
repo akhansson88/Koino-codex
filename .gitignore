@@ -57,3 +57,6 @@ __pycache__/
 # local run logs and scratch build output
 *.log
 android.backup-production/
+
+# Scratch output from local validation scripts
+.tmp/

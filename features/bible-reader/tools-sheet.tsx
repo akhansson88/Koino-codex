@@ -17,11 +17,13 @@ export function BibleReaderToolsSheet({
   onOpenMyPlaces,
   onOpenReading,
   onOpenRibbons,
+  onOpenScan,
   onOpenSearch,
   onOpenSettings,
   palette,
   readingCount,
   ribbonCount,
+  scanAvailable = false,
   visible,
 }: {
   bookmarkCount: number;
@@ -35,11 +37,13 @@ export function BibleReaderToolsSheet({
   onOpenMyPlaces: () => void;
   onOpenReading: () => void;
   onOpenRibbons: () => void;
+  onOpenScan?: () => void;
   onOpenSearch: () => void;
   onOpenSettings: () => void;
   palette: ReaderPalette;
   readingCount: number;
   ribbonCount: number;
+  scanAvailable?: boolean;
   visible: boolean;
 }) {
   const sheetRef = useRef<AppSheetHandle>(null);
@@ -59,6 +63,15 @@ export function BibleReaderToolsSheet({
   >
     <View style={{ gap: 0 }}>
       <SheetActionRow icon="search" title={t("bible.accessibility.search")} color={palette.text} onPress={() => openAfterDismiss(onOpenSearch)} />
+      {scanAvailable && onOpenScan ? (
+        <SheetActionRow
+          icon="camera"
+          title={t("bible.scan.title")}
+          subtitle={t("bible.scan.subtitle")}
+          color={palette.text}
+          onPress={() => openAfterDismiss(onOpenScan)}
+        />
+      ) : null}
       <SheetActionRow icon="columns" title={t("bible.compare.open")} subtitle={t("bible.compare.openHint")} color={palette.text} onPress={() => openAfterDismiss(onOpenCompare)} />
       <SheetActionRow icon="bookmark" title={t("bookmarks.title")} subtitle={t("bible.navigator.saved.count", { count: bookmarkCount })} color={palette.text} onPress={() => openAfterDismiss(onOpenBookmarks)} />
       <SheetActionRow icon="tag" title={t("ribbons.title")} subtitle={t("ribbons.count", { count: ribbonCount })} color={palette.text} onPress={() => openAfterDismiss(onOpenRibbons)} />

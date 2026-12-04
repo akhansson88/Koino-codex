@@ -122,6 +122,7 @@ function RootNavigator() {
           <Stack.Screen name="+not-found" />
           {/* Private reading lives on the device and works without an account. */}
           <Stack.Screen name="bible-plans" options={{ headerShown: false }} />
+          <Stack.Screen name="scan-bible-page" options={{ gestureEnabled: false, headerShown: false, presentation: "fullScreenModal" }} />
           <Stack.Screen name="bookmarks" options={{ headerShown: false }} />
           <Stack.Screen name="fasting" options={{ headerShown: false }} />
           <Stack.Screen name="me/history" options={{ headerShown: false }} />

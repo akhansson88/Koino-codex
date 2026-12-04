@@ -64,13 +64,13 @@ const baseConfig = {
       "expo-image-picker",
       {
         photosPermission:
-          "Allow KOINO to choose a community image from your photo library.",
+          "Allow KOINO to choose a Bible page or a community image from your photo library.",
       },
     ],
     "expo-web-browser",
     "expo-notifications",
     ["expo-calendar", { "calendarPermission": "Allow KOINO to add community events to your calendar." }],
-    ["expo-camera", { "cameraPermission": "KOINO använder kameran bara för att läsa QR-koder." }],
+    ["expo-camera", { "cameraPermission": "KOINO använder kameran för att läsa QR-koder och fotografera bibelsidor." }],
     "expo-font",
     ["expo-sqlite", { enableFTS: true, useSQLCipher: true, withSQLiteVecExtension: true }],
     "expo-secure-store",

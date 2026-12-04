@@ -1,0 +1,21 @@
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+group = 'expo.modules.biblepageocr'
+version = '0.1.0'
+
+android {
+  namespace "expo.modules.biblepageocr"
+
+  defaultConfig {
+    versionCode 1
+    versionName "0.1.0"
+  }
+}
+
+dependencies {
+  // Bundled Latin model: works offline and adds only a few megabytes.
+  implementation 'com.google.mlkit:text-recognition:16.0.1'
+}

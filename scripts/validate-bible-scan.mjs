@@ -1,0 +1,366 @@
+import { build } from "esbuild";
+import fs from "node:fs";
+import path from "node:path";
+import { DatabaseSync } from "node:sqlite";
+import { fileURLToPath, pathToFileURL } from "node:url";
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const bundlePath = path.join(root, ".tmp", "bible-scan-locator.mjs");
+fs.mkdirSync(path.dirname(bundlePath), { recursive: true });
+
+await build({
+  entryPoints: [path.join(root, "features", "bible-scan", "page-locator.ts")],
+  bundle: true,
+  platform: "node",
+  format: "esm",
+  alias: { "@": root },
+  outfile: bundlePath,
+  logLevel: "silent",
+});
+
+const { locatePage, segmentsForReference } = await import(`${pathToFileURL(bundlePath).href}?v=${Date.now()}`);
+
+const databasePath = path.join(root, "assets", "bible", "koino-bible-v6.db");
+const db = new DatabaseSync(databasePath, { readOnly: true });
+const translations = ["kjv", "reformationsbibeln2026", "sfb15", "nkjv", "bibiliyayera"];
+
+const searchStatement = db.prepare(`
+  SELECT books.name AS book, verses.chapter, verses.verse, verses.text,
+         translations.code AS translation, bm25(verse_search) AS rank
+    FROM verse_search
+    JOIN verses ON verses.id = verse_search.rowid
+    JOIN translations ON translations.id = verses.translation_id
+    JOIN books ON books.id = verses.book_id
+   WHERE verse_search MATCH ? AND translations.code = ?
+   ORDER BY rank
+   LIMIT ?
+`);
+const chapterStatement = db.prepare(`
+  SELECT verses.verse, verses.text
+    FROM verses
+    JOIN translations ON translations.id = verses.translation_id
+    JOIN books ON books.id = verses.book_id
+   WHERE translations.code = ? AND books.name = ? AND verses.chapter = ?
+   ORDER BY verses.verse
+`);
+
+const source = {
+  async searchVerses(tokens, limitPerTranslation) {
+    const query = tokens.map((token) => `"${token}"`).join(" OR ");
+    const rows = [];
+    for (const translation of translations) {
+      rows.push(...searchStatement.all(query, translation, limitPerTranslation));
+    }
+    return rows;
+  },
+  async getChapter(translation, book, chapter) {
+    return chapterStatement.all(translation, book, chapter);
+  },
+};
+
+function mulberry32(seed) {
+  let value = seed >>> 0;
+  return function random() {
+    value += 0x6d2b79f5;
+    let next = value;
+    next = Math.imul(next ^ (next >>> 15), next | 1);
+    next ^= next + Math.imul(next ^ (next >>> 7), next | 61);
+    return ((next ^ (next >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+const alphabet = "abcdefghijklmnopqrstuvwxyzåäö";
+function randomLetter(random) {
+  return alphabet[Math.floor(random() * alphabet.length)] ?? "e";
+}
+
+function corrupt(text, rate, random) {
+  let output = "";
+  for (const character of text) {
+    const roll = random();
+    if (roll < rate * 0.3) continue;
+    if (roll < rate * 0.55) {
+      output += randomLetter(random);
+    } else if (roll < rate * 0.68) {
+      output += character + randomLetter(random);
+    } else {
+      output += character;
+    }
+  }
+  return output;
+}
+
+function verseAtCharacter(tokens, characterIndex) {
+  let position = 0;
+  for (const token of tokens) {
+    const end = position + token.text.length;
+    if (characterIndex <= end) return token.verse;
+    position = end + 1;
+  }
+  return tokens[tokens.length - 1]?.verse ?? 1;
+}
+
+function wrapVerses(verses, maxCharacters) {
+  const tokens = [];
+  for (const verse of verses) {
+    const words = String(verse.text).replace(/\s+/g, " ").trim().split(" ");
+    tokens.push({ text: String(verse.verse), verse: verse.verse });
+    for (const word of words) tokens.push({ text: word, verse: verse.verse });
+  }
+  const lines = [];
+  let current = [];
+  let length = 0;
+  let startVerse = tokens[0]?.verse ?? 1;
+  for (const token of tokens) {
+    const extra = token.text.length + (current.length ? 1 : 0);
+    if (current.length > 0 && length + extra > maxCharacters) {
+      const text = current.map((item) => item.text).join(" ");
+      lines.push({ text, startVerse, centerVerse: verseAtCharacter(current, Math.floor(text.length / 2)) });
+      current = [];
+      length = 0;
+      startVerse = token.verse;
+    }
+    if (current.length === 0) startVerse = token.verse;
+    current.push(token);
+    length += extra;
+  }
+  if (current.length > 0) {
+    const text = current.map((item) => item.text).join(" ");
+    lines.push({ text, startVerse, centerVerse: verseAtCharacter(current, Math.floor(text.length / 2)) });
+  }
+  return lines;
+}
+
+function makePage({ verses, header, columns = 1, noise = 0, seed = 1, pageNumber = "128" }) {
+  const random = mulberry32(seed);
+  const pageWidth = 1000;
+  const pageHeight = 1500;
+  const lines = [];
+  const lineHeight = 26;
+  const top = 96;
+
+  if (header) {
+    lines.push({
+      text: corrupt(header, noise * 0.4, random),
+      box: { x: 0.18, y: 18 / pageHeight, width: 0.64, height: 24 / pageHeight },
+      confidence: 0.95,
+      centerVerse: 0,
+    });
+  }
+
+  if (columns === 1) {
+    for (const [index, line] of wrapVerses(verses, 62).entries()) {
+      lines.push({
+        text: corrupt(line.text, noise, random),
+        box: { x: 0.06, y: (top + index * lineHeight) / pageHeight, width: 0.88, height: 23 / pageHeight },
+        confidence: 0.9,
+        centerVerse: line.centerVerse,
+      });
+    }
+  } else {
+    const middle = Math.max(1, Math.floor(verses.length / 2));
+    const columnSets = [
+      { verses: verses.slice(0, middle), x: 0.05 },
+      { verses: verses.slice(middle), x: 0.52 },
+    ];
+    for (const column of columnSets) {
+      for (const [index, line] of wrapVerses(column.verses, 34).entries()) {
+        lines.push({
+          text: corrupt(line.text, noise, random),
+          box: { x: column.x, y: (top + index * lineHeight) / pageHeight, width: 0.43, height: 23 / pageHeight },
+          confidence: 0.9,
+          centerVerse: line.centerVerse,
+        });
+      }
+    }
+  }
+
+  lines.push({
+    text: pageNumber,
+    box: { x: 0.48, y: 0.955, width: 0.04, height: 0.018 },
+    confidence: 0.9,
+    centerVerse: 0,
+  });
+
+  return {
+    page: {
+      width: pageWidth,
+      height: pageHeight,
+      lines: lines.map(({ centerVerse, ...line }) => line),
+    },
+    lineVerses: lines.map((line) => line.centerVerse),
+    lines,
+  };
+}
+
+function bestVerseForText(text, verses) {
+  const words = new Set(
+    text
+      .toLocaleLowerCase()
+      .normalize("NFKD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/[^a-z0-9 ]/g, " ")
+      .split(/\s+/)
+      .filter((word) => word.length > 2),
+  );
+  let best = { verse: 0, score: 0 };
+  for (const verse of verses) {
+    const verseWords = new Set(
+      verse.text
+        .toLocaleLowerCase()
+        .normalize("NFKD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/[^a-z0-9 ]/g, " ")
+        .split(/\s+/)
+        .filter((word) => word.length > 2),
+    );
+    let shared = 0;
+    for (const word of words) if (verseWords.has(word)) shared += 1;
+    const score = words.size === 0 ? 0 : shared / words.size;
+    if (score > best.score) best = { verse: verse.verse, score };
+  }
+  return best;
+}
+
+const cases = [
+  { translation: "sfb15", book: "Philippians", chapter: 4, header: "Filipperbrevet 4", seed: 11 },
+  { translation: "reformationsbibeln2026", book: "Psalms", chapter: 23, header: "Psaltaren 23", seed: 12 },
+  { translation: "kjv", book: "John", chapter: 3, header: "JOHN 3", seed: 13 },
+  { translation: "nkjv", book: "Romans", chapter: 8, header: "ROMANS 8", seed: 14 },
+  { translation: "bibiliyayera", book: "Matthew", chapter: 5, header: "Matayo 5", seed: 15 },
+  { translation: "sfb15", book: "Genesis", chapter: 1, header: "Första Moseboken 1", seed: 16 },
+  { translation: "reformationsbibeln2026", book: "Isaiah", chapter: 53, header: "Jesaja 53", seed: 17 },
+  { translation: "kjv", book: "Proverbs", chapter: 3, header: "PROVERBS 3", seed: 18 },
+  { translation: "nkjv", book: "Revelation", chapter: 21, header: "REVELATION 21", seed: 19 },
+  { translation: "bibiliyayera", book: "1 Corinthians", chapter: 13, header: "1 Abakorinto 13", seed: 20 },
+];
+
+const results = [];
+for (const testCase of cases) {
+  const verses = await source.getChapter(testCase.translation, testCase.book, testCase.chapter);
+  if (verses.length === 0) throw new Error(`Missing chapter ${testCase.translation} ${testCase.book} ${testCase.chapter}`);
+  for (const variant of ["clean", "noisy", "headerless"]) {
+    const built = makePage({
+      verses,
+      header: variant === "headerless" ? undefined : testCase.header,
+      noise: variant === "clean" ? 0 : 0.035,
+      seed: testCase.seed + variant.length,
+    });
+    const result = await locatePage(built.page, source);
+    const correctChapter = result.candidate?.book === testCase.book && result.candidate?.chapter === testCase.chapter;
+    let verseChecks = 0;
+    let verseCorrect = 0;
+    let tapChecks = 0;
+    let tapCorrect = 0;
+    for (const segment of result.segments) {
+      if (segment.text.replace(/[^a-zåäöA-ZÅÄÖ]/g, "").length < 12) continue;
+      const expected = bestVerseForText(segment.text, verses);
+      if (expected.score < 0.55) continue;
+      verseChecks += 1;
+      if (expected.verse === segment.verse) verseCorrect += 1;
+    }
+    for (let index = 0; index < built.lines.length; index += 1) {
+      const line = built.lines[index];
+      const expectedVerse = built.lineVerses[index];
+      if (!expectedVerse) continue;
+      const centerX = line.box.x + line.box.width / 2;
+      const centerY = line.box.y + line.box.height / 2;
+      const hits = result.segments.flatMap((segment) =>
+        (segment.hitBoxes ?? [segment.box])
+          .filter(
+            (box) =>
+              centerX >= box.x &&
+              centerX <= box.x + box.width &&
+              centerY >= box.y &&
+              centerY <= box.y + box.height,
+          )
+          .map((box) => ({ segment, area: box.width * box.height })),
+      );
+      hits.sort((left, right) => left.area - right.area);
+      const segment = hits[0]?.segment;
+      if (!segment) continue;
+      tapChecks += 1;
+      if (segment.verse === expectedVerse) tapCorrect += 1;
+    }
+    results.push({
+      label: `${testCase.translation} ${testCase.book} ${testCase.chapter} ${variant}`,
+      status: result.status,
+      correctChapter,
+      segments: result.segments.length,
+      verseChecks,
+      verseCorrect,
+      tapChecks,
+      tapCorrect,
+      detected: `${result.candidate?.book ?? "?"} ${result.candidate?.chapter ?? "?"}`,
+    });
+  }
+}
+
+// A deliberately two-column page.
+const twoColumnCase = cases[0];
+const twoColumnVerses = await source.getChapter(twoColumnCase.translation, twoColumnCase.book, twoColumnCase.chapter);
+const twoColumnPage = makePage({ verses: twoColumnVerses, header: twoColumnCase.header, columns: 2, noise: 0.02, seed: 41 });
+const twoColumnResult = await locatePage(twoColumnPage.page, source);
+results.push({
+  label: `${twoColumnCase.translation} ${twoColumnCase.book} ${twoColumnCase.chapter} two-column`,
+  status: twoColumnResult.status,
+  correctChapter: twoColumnResult.candidate?.book === twoColumnCase.book && twoColumnResult.candidate?.chapter === twoColumnCase.chapter,
+  segments: twoColumnResult.segments.length,
+  verseChecks: 0,
+  verseCorrect: 0,
+  tapChecks: 0,
+  tapCorrect: 0,
+  detected: `${twoColumnResult.candidate?.book ?? "?"} ${twoColumnResult.candidate?.chapter ?? "?"}`,
+});
+
+// Manual reference should always rebuild tappable segments.
+const manual = await segmentsForReference(twoColumnPage.page, source, twoColumnCase.book, twoColumnCase.chapter, twoColumnCase.translation);
+results.push({
+  label: "manual reference rebuild",
+  status: manual.segments.length > 0 ? "ready" : "no-text",
+  correctChapter: manual.candidate.book === twoColumnCase.book && manual.candidate.chapter === twoColumnCase.chapter,
+  segments: manual.segments.length,
+  verseChecks: 0,
+  verseCorrect: 0,
+  tapChecks: 0,
+  tapCorrect: 0,
+  detected: `${manual.candidate.book} ${manual.candidate.chapter}`,
+});
+
+console.log("");
+console.log("Bible scan locator validation");
+console.log("=============================");
+for (const result of results) {
+  console.log(
+    [
+      result.label.padEnd(48),
+      result.status.padEnd(15),
+      result.correctChapter ? "chapter OK" : `chapter WRONG (${result.detected})`,
+      `${result.segments} segments`,
+      result.verseChecks ? `verses ${result.verseCorrect}/${result.verseChecks}` : "verses -",
+      result.tapChecks ? `tap ${result.tapCorrect}/${result.tapChecks}` : "tap -",
+    ].join("  "),
+  );
+}
+
+const pageResults = results.filter((result) => result.label !== "manual reference rebuild");
+const chapterHits = pageResults.filter((result) => result.correctChapter).length;
+const verseChecks = pageResults.reduce((sum, result) => sum + result.verseChecks, 0);
+const verseCorrect = pageResults.reduce((sum, result) => sum + result.verseCorrect, 0);
+const tapChecks = pageResults.reduce((sum, result) => sum + result.tapChecks, 0);
+const tapCorrect = pageResults.reduce((sum, result) => sum + result.tapCorrect, 0);
+
+console.log("");
+console.log(`Pages: ${pageResults.length}, chapter top-1: ${chapterHits}/${pageResults.length}`);
+console.log(`Verse text checks: ${verseCorrect}/${verseChecks}`);
+console.log(`Tap checks: ${tapCorrect}/${tapChecks}`);
+
+const chapterRate = chapterHits / Math.max(1, pageResults.length);
+const verseRate = verseCorrect / Math.max(1, verseChecks);
+const tapRate = tapCorrect / Math.max(1, tapChecks);
+if (chapterRate < 0.9 || verseRate < 0.85 || tapRate < 0.85) {
+  console.error("FAIL: accuracy below the gate");
+  process.exitCode = 1;
+} else {
+  console.log("PASS");
+}

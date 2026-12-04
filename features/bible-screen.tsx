@@ -123,6 +123,7 @@ import {
 import { useGroupReading, useReadingPublisher, useReadingShareSetting } from "@/state/reading-share";
 import type { ReadingMarker } from "@/features/bible-reader/chapter-text";
 import { BibleReaderToolsSheet } from "@/features/bible-reader/tools-sheet";
+import { bibleScanAvailable } from "@/features/bible-scan/native";
 import { BibleRibbonSheet, BibleRibbonTab } from "@/features/bible-reader/ribbon-tab";
 import { BiblePlanReaderPanel } from "@/features/bible-reader/plan-panel";
 import { BibleText } from "@/features/bible-reader/chapter-text";
@@ -179,7 +180,7 @@ type PendingBibleReaderCloudSave = {
 };
 
 export function BibleScreen() {
-  const planParams = useLocalSearchParams<{ planId?: string; planDay?: string; planJump?: string; book?: string; chapter?: string; verse?: string }>();
+  const planParams = useLocalSearchParams<{ planId?: string; planDay?: string; planJump?: string; book?: string; chapter?: string; verse?: string; scan?: string }>();
   const handledPlanJump = useRef<string | undefined>(undefined);
   const handledBookmarkJump = useRef<string | undefined>(undefined);
   const [selectedPlanDayNumber, setSelectedPlanDayNumber] = useState<number | undefined>();
@@ -1210,11 +1211,11 @@ export function BibleScreen() {
     const chapter = Number(planParams.chapter);
     const verse = Number(planParams.verse);
     if (!preferencesReady || !book || !Number.isInteger(chapter) || !Number.isInteger(verse) || chapter < 1 || verse < 1) return;
-    const key = `${book}:${chapter}:${verse}`;
+    const key = `${book}:${chapter}:${verse}:${planParams.scan ?? ""}`;
     if (handledBookmarkJump.current === key) return;
     handledBookmarkJump.current = key;
     jumpToPosition({ book, chapter, verse }, { highlight: true });
-  }, [jumpToPosition, planParams.book, planParams.chapter, planParams.verse, preferencesReady]);
+  }, [jumpToPosition, planParams.book, planParams.chapter, planParams.scan, planParams.verse, preferencesReady]);
 
   const followReader = useCallback((entry: ReadingEntry) => {
     const name = memberById.get(entry.userId)?.name ?? t("common.someone");
@@ -2588,11 +2589,13 @@ export function BibleScreen() {
         onOpenMyPlaces={headerActions.onOpenMyPlaces}
         onOpenReading={() => setReadingVisible(true)}
         onOpenRibbons={() => { setMoreVisible(false); setRibbonSheetVisible(true); }}
+        onOpenScan={bibleScanAvailable() ? () => { setMoreVisible(false); router.push("/scan-bible-page" as never); } : undefined}
         onOpenSearch={headerActions.onOpenSearch}
         onOpenSettings={headerActions.onOpenSettings}
         palette={readerPalette}
         readingCount={liveOtherReaders.length}
         ribbonCount={state.bibleRibbons.length}
+        scanAvailable={bibleScanAvailable()}
         visible={moreVisible}
       />
       <ReadingNowSheet

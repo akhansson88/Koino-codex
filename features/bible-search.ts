@@ -317,7 +317,8 @@ export async function searchScripture({ language, limit = 20, query, versionId, 
     })) };
   }
   abortIfNeeded(signal);
-  const translationId = version.searchIndexId ?? version.databaseId;
+  const versionEntry = version as { databaseId: number; searchIndexId?: number | null };
+  const translationId = versionEntry.searchIndexId ?? versionEntry.databaseId;
   const scope = testament || book ? { testament, book } : undefined;
   let lexical = await backend.lexical(normalizedQuery, translationId, boundedLimit, { mode: engine === "precise" ? "keyword" : undefined, scope });
   // The hybrid index preserves å/ä/ö. A single long Swedish word typed

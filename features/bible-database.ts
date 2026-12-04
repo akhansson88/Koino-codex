@@ -397,6 +397,49 @@ function ftsQuery(value: string) {
     .join(" ");
 }
 
+export type BibleScanSearchRow = {
+  book: string;
+  chapter: number;
+  verse: number;
+  text: string;
+  translation: string;
+  rank: number;
+};
+
+/**
+ * Candidate verses for the page scanner. Unlike normal search this joins the
+ * tokens with OR, because OCR always loses a few words, and it queries every
+ * translation so the closest edition can be identified.
+ */
+export async function queryBibleScanVerses(tokens: readonly string[], limitPerTranslation: number) {
+  const terms = tokens
+    .map((token) => token.replace(/[^\p{L}\p{N}]/gu, ""))
+    .filter(Boolean)
+    .map((token) => `"${token.replaceAll('"', '""')}"`);
+  if (terms.length === 0) return [] as BibleScanSearchRow[];
+  const matchQuery = terms.join(" OR ");
+  const translations = ["kjv", "reformationsbibeln2026", "sfb15", "nkjv", "bibiliyayera"];
+  const batches = await Promise.all(
+    translations.map((translation) =>
+      requireDatabase().getAllAsync<BibleScanSearchRow>(
+        `SELECT books.name AS book, verses.chapter, verses.verse, verses.text,
+                translations.code AS translation, bm25(verse_search) AS rank
+           FROM verse_search
+           JOIN verses ON verses.id = verse_search.rowid
+           JOIN translations ON translations.id = verses.translation_id
+           JOIN books ON books.id = verses.book_id
+          WHERE verse_search MATCH ? AND translations.code = ?
+          ORDER BY rank, verses.canonical_order, verses.verse
+          LIMIT ?`,
+        matchQuery,
+        translation,
+        limitPerTranslation,
+      ),
+    ),
+  );
+  return batches.flat();
+}
+
 export async function queryBibleText(translation: string, query: string, limit: number, offset = 0) {
   const matchQuery = ftsQuery(query);
   if (!matchQuery) return [];
