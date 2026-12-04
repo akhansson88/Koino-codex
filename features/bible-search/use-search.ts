@@ -1,4 +1,3 @@
-console.info([preload] mod bible-search/use-search.ts +ms);
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createScriptureSearchPageSession, normalizeScriptureQuery, type SearchEngine, type ScriptureSearchPageSession, type ScriptureSearchResponse, type TestamentFilter } from "@/features/bible-search";
 import type { BibleVersionId } from "@/features/bible-versions";

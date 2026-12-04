@@ -1,4 +1,3 @@
-console.info([preload] mod bible-reader/copy.ts +ms);
 import * as Clipboard from "expo-clipboard";
 import * as Haptics from "expo-haptics";
 import { Platform } from "react-native";

@@ -1,4 +1,3 @@
-console.info([preload] mod bible-reader/version-sheet.tsx +ms);
 import { AppSheet, SheetScrollView, type AppSheetHandle } from "@/ui/app-sheet";
 import { Feather } from "@expo/vector-icons";
 import { useCallback, useRef } from "react";

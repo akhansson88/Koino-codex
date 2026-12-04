@@ -1,4 +1,3 @@
-console.info([preload] mod community/reading-mirror.tsx +ms);
 import { Feather } from "@expo/vector-icons";
 import { useEffect, useRef } from "react";
 import { Animated, Easing, Pressable, StyleSheet, Text, View } from "react-native";

@@ -1,4 +1,3 @@
-console.info([preload] mod bible-reader/chapter-page.tsx +ms);
 import { useLayoutEffect, useRef, type ComponentRef, type RefObject } from "react";
 import { ScrollView, View, type ScrollViewProps, type ViewStyle } from "react-native";
 import Animated from "react-native-reanimated";

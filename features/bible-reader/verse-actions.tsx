@@ -1,4 +1,3 @@
-console.info([preload] mod bible-reader/verse-actions.tsx +ms);
 import { useBibleBookLanguage } from "@/features/use-bible-book-language";
 import { AppSheet, SheetActionRow, SheetScrollView, type AppSheetHandle } from "@/ui/app-sheet";
 import { Feather } from "@expo/vector-icons";

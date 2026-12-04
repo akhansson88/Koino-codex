@@ -1,4 +1,3 @@
-console.info([preload] mod bible-reader/drawer.tsx +ms);
 import { useBibleBookLanguage } from "@/features/use-bible-book-language";
 import { AppSheet, type AppSheetHandle } from "@/ui/app-sheet";
 import { Feather } from "@expo/vector-icons";
