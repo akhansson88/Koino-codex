@@ -1,3 +1,4 @@
+console.info("[preload] mod features/bible-reader/reference-sheets.tsx");
 import { useBibleBookLanguage } from "@/features/use-bible-book-language";
 import { AppSheet, SheetScrollView, type AppSheetHandle } from "@/ui/app-sheet";
 import { Feather } from "@expo/vector-icons";

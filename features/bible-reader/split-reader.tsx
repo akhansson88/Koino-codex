@@ -1,3 +1,4 @@
+console.info("[preload] mod features/bible-reader/split-reader.tsx");
 import { Feather } from "@expo/vector-icons";
 import { forwardRef, memo, useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState } from "react";
 import { PanResponder, Text, View, type GestureResponderHandlers, type TextStyle } from "react-native";

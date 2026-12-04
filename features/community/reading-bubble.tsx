@@ -1,3 +1,4 @@
+console.info("[preload] mod features/community/reading-bubble.tsx");
 import { Feather } from "@expo/vector-icons";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { PanResponder, Pressable, Text, View, useWindowDimensions } from "react-native";

@@ -1,3 +1,4 @@
+console.info("[preload] mod features/bible-reader/reading-settings.tsx");
 import { AppSheet, SheetScrollView, type AppSheetHandle } from "@/ui/app-sheet";
 import { Feather } from "@expo/vector-icons";
 import { useCallback, useRef } from "react";

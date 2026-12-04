@@ -1,3 +1,4 @@
+console.info("[preload] mod features/bible-reader/use-visible-verse.ts");
 import { useCallback, useLayoutEffect, useRef, type RefObject } from "react";
 import type { View } from "react-native";
 import type { MeasurableView } from "@/features/bible-reader/types";
