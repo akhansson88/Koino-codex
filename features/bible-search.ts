@@ -15,13 +15,15 @@ import {
 } from "@/features/bible-kjv";
 import type { BibleVerse } from "@/state/types";
 import type { AppLanguage } from "@/ui/localization";
-import { collapseSearchRanges, type RankedDocument, type ScriptureSearchBackend, type SearchSource } from "./bible-search/retrieval";
+import { collapseSearchRanges, type RankedDocument, type ScriptureSearchBackend, type SearchSource, type QueryValidityLevel } from "./bible-search/retrieval";
 
 export type ScriptureSearchResult = {
   id: string;
   matchType: "reference" | "text" | "semantic" | "topic";
   kind: "verse" | "passage";
   sources: SearchSource[];
+  /** Section heading from the search index, when the translation has one. */
+  title?: string;
   verse: BibleVerse;
   verses: BiblePassage["verses"];
   /** Off-screen excerpts can be reloaded from the local reader database. */
@@ -32,6 +34,8 @@ export type ScriptureSearchResponse = {
   results: ScriptureSearchResult[];
   mode: "hybrid" | "lexical";
   semanticState: "loading" | "ready" | "unavailable";
+  /** "uncertain" means the query only tentatively looks like a Bible question. */
+  queryState?: QueryValidityLevel;
 };
 
 export type SearchEngine = "smart" | "precise";
@@ -244,7 +248,8 @@ export function biblePositionFromSearchQuery(query: string, language: AppLanguag
 export async function searchScripture({ language, limit = 20, query, versionId, engine = "smart", testament, book, signal, onPartialResults, onRankedPreview }: SearchScriptureOptions): Promise<ScriptureSearchResponse> {
   abortIfNeeded(signal);
   const normalizedQuery = normalizeScriptureQuery(query);
-  const empty: ScriptureSearchResponse = { results: [], mode: "lexical", semanticState: "ready" };
+  let queryState: QueryValidityLevel = "accept";
+  const empty: ScriptureSearchResponse = { results: [], mode: "lexical", semanticState: "ready", queryState };
   if (!normalizedQuery || !Number.isFinite(limit) || limit <= 0) return empty;
   const boundedLimit = Math.min(100, Math.floor(limit));
   if (boundedLimit === 0) return empty;
@@ -273,7 +278,7 @@ export async function searchScripture({ language, limit = 20, query, versionId, 
     // built for KJV and SRB26. Search their full text directly instead.
     const textResults = await searchBibleText(normalizedQuery, versionId, boundedLimit);
     abortIfNeeded(signal);
-    return { mode: "lexical", semanticState: "unavailable", results: textResults.map((result) => ({
+    return { mode: "lexical", semanticState: "unavailable", queryState: "accept", results: textResults.map((result) => ({
       id: `${versionId}:${result.reference}`, matchType: "text", kind: "verse", sources: ["lexical"],
       verse: { book: result.position.book, chapter: result.position.chapter, startVerse: result.position.verse, endVerse: result.position.verse, reference: result.reference, referenceText: result.reference, text: result.text, translation: version.translation },
       verses: [{ verse: result.position.verse, text: result.text }],
@@ -293,7 +298,7 @@ export async function searchScripture({ language, limit = 20, query, versionId, 
     }
     return candidates.flatMap(({ document, sources, reference }): ScriptureSearchResult[] => {
       const passage = verseCache.get(reference);
-      return passage ? [{ id: `${versionId}:${reference}`, matchType: sources.includes("lexical") ? "text" : sources.includes("topic") ? "topic" : "semantic", kind: document.start_verse === document.end_verse ? "verse" : "passage", sources, ...passage }] : [];
+      return passage ? [{ id: `${versionId}:${reference}`, matchType: sources.includes("lexical") ? "text" : sources.includes("topic") ? "topic" : "semantic", kind: document.start_verse === document.end_verse ? "verse" : "passage", sources, ...(document.title ? { title: document.title } : {}), ...passage }] : [];
     });
   };
 
@@ -305,36 +310,56 @@ export async function searchScripture({ language, limit = 20, query, versionId, 
     const translation = bibleVersionFor(versionId).translation;
     const textResults = await searchBibleText(normalizedQuery, versionId, boundedLimit);
     abortIfNeeded(signal);
-    return { mode: "lexical", semanticState: "unavailable", results: textResults.map((result) => ({
+    return { mode: "lexical", semanticState: "unavailable", queryState: "accept", results: textResults.map((result) => ({
       id: `${versionId}:${result.reference}`, matchType: "text", kind: "verse", sources: ["lexical"],
       verse: { book: result.position.book, chapter: result.position.chapter, startVerse: result.position.verse, endVerse: result.position.verse, reference: result.reference, referenceText: result.reference, text: result.text, translation },
       verses: [{ verse: result.position.verse, text: result.text }],
     })) };
   }
   abortIfNeeded(signal);
-  const translationId = version.databaseId;
+  const translationId = version.searchIndexId ?? version.databaseId;
   const scope = testament || book ? { testament, book } : undefined;
-  const lexical = await backend.lexical(normalizedQuery, translationId, boundedLimit, { mode: engine === "precise" ? "keyword" : undefined, scope });
+  let lexical = await backend.lexical(normalizedQuery, translationId, boundedLimit, { mode: engine === "precise" ? "keyword" : undefined, scope });
+  // The hybrid index preserves å/ä/ö. A single long Swedish word typed
+  // without them ("forlatelse") is a common mobile case; the reader's FTS
+  // already removes diacritics and is much cheaper than scanning the corpus.
+  if (!lexical.length && !scope && /^[\p{L}]{7,}$/u.test(normalizedQuery)) {
+    const readerRows = await searchBibleText(normalizedQuery, versionId, boundedLimit);
+    abortIfNeeded(signal);
+    if (readerRows.length) {
+      lexical = readerRows.map((result, index) => ({
+        document: {
+          id: -(index + 1), translation_id: translationId, book: result.position.book, chapter: result.position.chapter,
+          start_verse: result.position.verse, end_verse: result.position.verse, kind: "verse" as const,
+          title: "", text: result.text, canonical_order: index,
+        },
+        score: 1 / (index + 1),
+        sources: ["lexical"] as SearchSource[],
+      }));
+    }
+  }
   abortIfNeeded(signal);
   onRankedPreview?.(collapseSearchRanges(lexical, 100));
   if (engine === "precise") {
-    return { results: await resolveResults(lexical), mode: "lexical", semanticState: "ready" };
+    return { results: await resolveResults(lexical), mode: "lexical", semanticState: "ready", queryState: "accept" };
   }
-  const partial: ScriptureSearchResponse = { results: await resolveResults(lexical), mode: "lexical", semanticState: "loading" };
+  const partial: ScriptureSearchResponse = { results: await resolveResults(lexical), mode: "lexical", semanticState: "loading", queryState };
   abortIfNeeded(signal);
   onPartialResults?.(partial);
   try {
-    const results = await backend.hybrid(normalizedQuery, translationId, lexical, onRankedPreview ? 100 : boundedLimit, signal, scope);
+    const results = await backend.hybrid(normalizedQuery, translationId, lexical, onRankedPreview ? 100 : boundedLimit, signal, scope, {
+      onQueryState: (level) => { queryState = level; },
+    });
     abortIfNeeded(signal);
     onRankedPreview?.(results);
     // Preserve the original first-page grouping: resolving all 100 preview
     // candidates together can merge extra ranges into the first 20.
     const resolved = await resolveResults(results.slice(0, boundedLimit));
     abortIfNeeded(signal);
-    return { results: resolved, mode: "hybrid", semanticState: "ready" };
+    return { results: resolved, mode: "hybrid", semanticState: "ready", queryState };
   } catch (error) {
     abortIfNeeded(signal);
-    return { ...partial, semanticState: "unavailable" };
+    return { ...partial, semanticState: "unavailable", queryState };
   }
 }
 
@@ -370,7 +395,7 @@ export function createScriptureSearchPageSession({ language, query, versionId, l
     if (ranked || indexPromise || indexError || !backend.all) return;
     const controller = new AbortController();
     indexController = controller;
-    const task = backend.all(normalizedQuery, bibleVersionFor(versionId).databaseId, response.semanticState === "ready" && response.mode === "hybrid", controller.signal, {
+    const task = backend.all(normalizedQuery, bibleVersionFor(versionId).searchIndexId ?? bibleVersionFor(versionId).databaseId, response.semanticState === "ready" && response.mode === "hybrid", controller.signal, {
       relativeSemanticCutoff: true,
       mode: engine === "precise" ? "keyword" : undefined,
       scope: testament || book ? { testament, book } : undefined,
@@ -411,7 +436,7 @@ export function createScriptureSearchPageSession({ language, query, versionId, l
         if (flags & 4) sources.push("topic");
         if (flags & 8) sources.push("reference");
         const first = index.first[position], last = index.last[position];
-        return { document: { id: position, translation_id: bibleVersionFor(versionId).databaseId, book: index.books[index.book[position]], chapter: index.chapter[position], start_verse: first, end_verse: last, kind: first === last ? "verse" : "passage", title: "", text: "", canonical_order: 0 }, score: 0, sources };
+        return { document: { id: position, translation_id: bibleVersionFor(versionId).searchIndexId ?? bibleVersionFor(versionId).databaseId, book: index.books[index.book[position]], chapter: index.chapter[position], start_verse: first, end_verse: last, kind: first === last ? "verse" : "passage", title: "", text: "", canonical_order: 0 }, score: 0, sources };
       };
       const page: ScriptureSearchResult[] = [];
       const pendingIds = new Set<string>();
@@ -429,7 +454,7 @@ export function createScriptureSearchPageSession({ language, query, versionId, l
         check(signal, requestGeneration);
         candidates.forEach(({ ranked: item, id }, index) => {
           const passage = passages[index];
-          if (passage) page.push({ id, matchType: item.sources.includes("lexical") ? "text" : item.sources.includes("topic") ? "topic" : "semantic", kind: item.document.start_verse === item.document.end_verse ? "verse" : "passage", sources: item.sources, ...passage });
+          if (passage) page.push({ id, matchType: item.sources.includes("lexical") ? "text" : item.sources.includes("topic") ? "topic" : "semantic", kind: item.document.start_verse === item.document.end_verse ? "verse" : "passage", sources: item.sources, ...(item.document.title ? { title: item.document.title } : {}), ...passage });
         });
       }
       check(signal, requestGeneration);

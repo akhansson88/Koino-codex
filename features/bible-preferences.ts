@@ -3,21 +3,31 @@ import { useEffect, useState } from "react";
 
 import { parseBibleHistory } from "@/features/bible-history";
 import { isBibleVersionId, type BibleVersionId } from "@/features/bible-versions";
+import type { AppLanguage } from "@/ui/localization";
 
 export const defaultBibleVersionId: BibleVersionId = "reformationsbibeln2026";
+
+/**
+ * The reader follows the interface language on a fresh install. A Swedish
+ * reader starts in Reformationsbibeln 2026 and an English reader in KJV; an
+ * existing explicit choice is always kept.
+ */
+export function defaultBibleVersionForLanguage(language?: AppLanguage): BibleVersionId {
+  return language === "sv" ? "reformationsbibeln2026" : language ? "kjv" : defaultBibleVersionId;
+}
 
 export function readerStorageKey(userId?: string) {
   return userId ? `koino.bibleReader.${userId}` : undefined;
 }
 
-export function bibleVersionFromStoredPreferences(value: string | null): BibleVersionId {
-  if (!value) return defaultBibleVersionId;
+export function bibleVersionFromStoredPreferences(value: string | null, language?: AppLanguage): BibleVersionId {
+  if (!value) return defaultBibleVersionForLanguage(language);
 
   try {
     const parsed = JSON.parse(value) as { bibleVersionId?: unknown } | null;
-    return isBibleVersionId(parsed?.bibleVersionId) ? parsed.bibleVersionId : defaultBibleVersionId;
+    return isBibleVersionId(parsed?.bibleVersionId) ? parsed.bibleVersionId : defaultBibleVersionForLanguage(language);
   } catch {
-    return defaultBibleVersionId;
+    return defaultBibleVersionForLanguage(language);
   }
 }
 
@@ -40,7 +50,7 @@ export function notifyBibleVersionPreferenceChanged(versionId: BibleVersionId) {
   listeners.forEach((listener) => listener(versionId));
 }
 
-export function usePreferredBibleVersion(userId?: string): BibleVersionId {
+export function usePreferredBibleVersion(userId?: string, language?: AppLanguage): BibleVersionId {
   const [versionId, setVersionId] = useState<BibleVersionId>(defaultBibleVersionId);
   const storageKey = readerStorageKey(userId);
 
@@ -48,20 +58,20 @@ export function usePreferredBibleVersion(userId?: string): BibleVersionId {
     let active = true;
 
     if (!storageKey) {
-      setVersionId(defaultBibleVersionId);
+      setVersionId(defaultBibleVersionForLanguage(language));
       return () => {
         active = false;
       };
     }
 
     void AsyncStorage.getItem(storageKey).then((value) => {
-      if (active) setVersionId(bibleVersionFromStoredPreferences(value));
+      if (active) setVersionId(bibleVersionFromStoredPreferences(value, language));
     });
 
     return () => {
       active = false;
     };
-  }, [storageKey]);
+  }, [storageKey, language]);
 
   useEffect(() => {
     const listener = (nextVersionId: BibleVersionId) => setVersionId(nextVersionId);

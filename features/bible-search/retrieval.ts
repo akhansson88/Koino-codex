@@ -1,4 +1,5 @@
 import { expandTopicGraphCandidates } from "./topic-graph";
+import { swedishTopicAliases } from "./swedish-topics";
 
 /** Native-independent retrieval. The same SQL/ranking runs in device and asset tests. */
 export type SearchDocument = {
@@ -15,7 +16,13 @@ export type SearchDocument = {
 };
 
 export type SearchSource = "reference" | "lexical" | "semantic" | "topic";
-export type RankedDocument = { document: SearchDocument; score: number; sources: SearchSource[] };
+export type RankedDocument = {
+  document: SearchDocument;
+  score: number;
+  sources: SearchSource[];
+  /** Best rank this range reached in each retrieval channel, used by the reranker. */
+  signals?: { lexicalRank?: number; semanticRank?: number; topicRank?: number };
+};
 export type SearchConnection = {
   getAllAsync<T>(sql: string, ...params: any[]): Promise<T[]>;
 };
@@ -47,11 +54,16 @@ export type SearchAllOptions = {
   /** Precise mode keeps keyword recovery instead of question routing. */
   mode?: QueryMode;
   scope?: SearchScope;
+  /** Reports whether the query was confidently accepted or only tentatively matched. */
+  onQueryState?: (level: QueryValidityLevel) => void;
 };
+
+export type QueryValidityLevel = "accept" | "uncertain" | "reject";
+export type QueryClassifier = (query: string, vector: Float32Array, support: { lexical: boolean; exactTopic: boolean }) => { level: QueryValidityLevel };
 
 export type ScriptureSearchBackend = {
   lexical(query: string, translationId: number, limit: number, options?: { mode?: QueryMode; scope?: SearchScope }): Promise<RankedDocument[]>;
-  hybrid(query: string, translationId: number, lexical: RankedDocument[], limit: number, signal?: AbortSignal, scope?: SearchScope): Promise<RankedDocument[]>;
+  hybrid(query: string, translationId: number, lexical: RankedDocument[], limit: number, signal?: AbortSignal, scope?: SearchScope, options?: SearchAllOptions): Promise<RankedDocument[]>;
   /** Enumerate every eligible range without the preview's candidate limits. */
   all?(query: string, translationId: number, includeSemantic: boolean, signal?: AbortSignal, options?: SearchAllOptions): Promise<RankedDocument[]>;
 };
@@ -216,17 +228,47 @@ const swedishSemanticTerms: Record<string, string> = {
 
 const swedishActionWords = /\b(bryr|sörjer|hanterar|övervinner|förlåter|hittar|behöver|kämpar|söker|känner|älskar|följer|tjänar|ber|lovar|tackar|oroar|lider|gråter|hoppas|tror|tvivlar|tillfredsställer|tillfredsställa)\b/;
 
+/** The reviewed Swedish concept list plus the older pastoral vocabulary. */
+const semanticAliases: Readonly<Record<string, string>> = { ...swedishSemanticTerms, ...swedishTopicAliases };
+
+/** Whole Swedish phrases whose word order matters in the embedding space. */
+const swedishSemanticPhrases: Readonly<Record<string, string>> = {
+  "guds frid": "peace of god",
+  "guds frid som övergår allt förstånd": "peace of god which surpasses all understanding",
+  "guds kärlek": "love of god",
+  "guds nåd": "grace of god",
+  "guds vilja": "will of god",
+  "guds ord": "word of god",
+  "guds rike": "kingdom of god",
+  "guds folk": "people of god",
+  "guds lamm": "lamb of god",
+  "jesu blod": "blood of jesus",
+  "jesu namn": "name of jesus",
+  "den helige ande": "holy spirit",
+  "helig ande": "holy spirit",
+  "evigt liv": "eternal life",
+  "nya livet": "new life",
+  "tro och hopp": "faith and hope",
+  "tro och kärlek": "faith and love",
+  "nåd och frid": "grace and peace",
+  "bön och faste": "prayer and fasting",
+};
+
 export function semanticQueryText(query: string) {
   if (detectQueryLanguage(query) === "en") return query;
+  const normalized = query.normalize("NFKC").toLocaleLowerCase("sv").replace(/\s+/g, " ").trim();
+  const phrase = swedishSemanticPhrases[normalized];
+  if (phrase) return phrase;
   const terms = contentTerms(query);
-  // Single concepts already work in the multilingual space; expanding them
+  if (!terms.length) return query;
+  const mapped = terms.map((term) => semanticAliases[term]).filter((term): term is string => Boolean(term));
+  // Single concepts already work in the multilingual space; translating them
   // can lose a direct hit such as hopplöshet -> Romans 8:24.
   if (terms.length <= 1) return query;
   // A two-word Swedish topic such as "osjälvisk generositet" is already well
   // represented. Only translate a short phrase when it carries an action
-  // ("Gud bryr sig ...") that the embedding space otherwise misses.
+  // ("Gud bryr sig ...").
   if (terms.length === 2 && !swedishActionWords.test(query)) return query;
-  const mapped = terms.map((term) => swedishSemanticTerms[term]).filter((term): term is string => Boolean(term));
   if (mapped.length && mapped.length / Math.max(1, terms.length) >= 0.6) return [...new Set(mapped)].join(" ");
   return query;
 }
@@ -347,6 +389,7 @@ const topicLabelAliases: Record<string, string> = {
   "självkontroll": "self-control",
   "den helige ande": "holy spirit", "helig ande": "holy spirit",
   "jesus": "jesus", "gud": "god",
+  ...swedishTopicAliases,
 };
 
 export function canonicalTopicLabel(terms: string[]) {
@@ -419,6 +462,10 @@ export function reciprocalRankFusion(
       const item = merged.get(identity) ?? { document, score: 0, sources: [] };
       item.score += weight / (60 + rank + 1);
       if (!item.sources.includes(source)) item.sources.push(source);
+      const signalKey = source === "lexical" ? "lexicalRank" : source === "semantic" ? "semanticRank" : "topicRank";
+      const signals = item.signals ?? {};
+      if (signals[signalKey] === undefined || rank < signals[signalKey]!) signals[signalKey] = rank;
+      item.signals = signals;
       merged.set(identity, item);
     }
   }
@@ -479,6 +526,41 @@ export function collapseSearchRanges(candidates: RankedDocument[], limit: number
   return grouped.slice(0, limit);
 }
 
+/**
+ * A cheap second pass over the fused list. RRF deliberately discards score
+ * margins; this pass restores a little precision by preferring ranges that
+ * actually contain the words the reader typed, that sit under a matching
+ * section heading, and that both channels agree on. It is intentionally
+ * small: the first-stage ranking still decides the candidate set.
+ */
+export function rerankFused(candidates: RankedDocument[], query: string, exactTopic: boolean): RankedDocument[] {
+  const terms = queryTerms(query);
+  if (!terms.length || candidates.length < 2) return candidates;
+  const scored = candidates.map((candidate) => {
+    const document = candidate.document;
+    const text = `${document.title} ${document.text}`.toLocaleLowerCase("sv");
+    const title = document.title.toLocaleLowerCase("sv");
+    const coverage = terms.filter((term) => text.includes(term)).length / terms.length;
+    const titleCoverage = terms.filter((term) => title.includes(term)).length / terms.length;
+    const kindBonus = document.kind === "verse" ? 0.0012 : document.kind === "passage" ? 0.0006 : 0;
+    const agreement = Math.max(0, candidate.sources.length - 1) * 0.0015;
+    const exactTopicBonus = exactTopic && candidate.sources.includes("topic") ? 0.003 : 0;
+    const channelBonus = (candidate.signals?.lexicalRank !== undefined ? 0.002 / (1 + candidate.signals.lexicalRank) : 0) +
+      (candidate.signals?.semanticRank !== undefined ? 0.002 / (1 + candidate.signals.semanticRank) : 0);
+    return { ...candidate, score: candidate.score + 0.006 * coverage + 0.004 * titleCoverage + kindBonus + agreement + exactTopicBonus + channelBonus };
+  });
+  // Soft diversity: a third verse from the same chapter needs to be clearly
+  // stronger than a fresh section to keep its place.
+  const chapterCounts = new Map<string, number>();
+  for (const item of scored) {
+    const key = `${item.document.book}:${item.document.chapter}`;
+    const count = chapterCounts.get(key) ?? 0;
+    if (count >= 2) item.score -= 0.0015 * (count - 1);
+    chapterCounts.set(key, count + 1);
+  }
+  return scored.sort((a, b) => b.score - a.score || a.document.canonical_order - b.document.canonical_order || a.document.id - b.document.id);
+}
+
 const MISSING_TOPIC_SCHEMA = /no such table: (topics|vec_topics|topic_documents|document_authority|search_cross_references)/i;
 
 function isMissingTopicSchema(error: unknown) {
@@ -487,8 +569,9 @@ function isMissingTopicSchema(error: unknown) {
 
 export function createScriptureSearchBackend({
   connection, embedQuery, stemSwedish, vectorType = "int8", semanticMinSimilarity = 0.72,
-  semanticOnlyMinSimilarity = 0.84, semanticRelativeFloor = 0.78, semanticRelativeMargin = 0.05,
-  validateQuery,
+  semanticOnlyMinSimilarity = 0.80,
+  semanticRelativeFloor = 0.78, semanticRelativeMargin = 0.05,
+  validateQuery, classifyQuery,
 }: {
   connection: SearchConnection;
   embedQuery: (query: string, signal?: AbortSignal) => Promise<Float32Array>;
@@ -500,9 +583,17 @@ export function createScriptureSearchBackend({
   semanticRelativeMargin?: number;
   /** A cheap domain check run after the query vector is available. */
   validateQuery?: (query: string, vector: Float32Array, support: { lexical: boolean; exactTopic: boolean }) => boolean;
+  /** Preferred over validateQuery: distinguishes confident, uncertain and off-domain queries. */
+  classifyQuery?: QueryClassifier;
 }): ScriptureSearchBackend {
   const candidates = 120;
   const vectorSQL = vectorType === "int8" ? "vec_quantize_int8(?, 'unit')" : "?";
+
+  function queryLevel(query: string, vector: Float32Array, support: { lexical: boolean; exactTopic: boolean }): QueryValidityLevel {
+    if (classifyQuery) return classifyQuery(query, vector, support).level;
+    if (validateQuery && !validateQuery(query, vector, support)) return "reject";
+    return "accept";
+  }
 
   function scopeClause(scope?: SearchScope, alias = "d") {
     const books = scope?.book ? [scope.book] : testamentBooks(scope);
@@ -636,6 +727,10 @@ export function createScriptureSearchBackend({
           const item = merged.get(identity) ?? { document, score: 0, sources: [] };
           item.score += weight / (61 + rank);
           item.sources.push(source);
+          const signalKey = source === "lexical" ? "lexicalRank" : source === "semantic" ? "semanticRank" : "topicRank";
+          const signals = item.signals ?? {};
+          if (signals[signalKey] === undefined || rank < signals[signalKey]!) signals[signalKey] = rank;
+          item.signals = signals;
           merged.set(identity, item);
         }
         if (rank && rank % 8192 === 0) { abortIfNeeded(signal); await yieldSearchWork(); }
@@ -657,7 +752,9 @@ export function createScriptureSearchBackend({
     const terms = contentTerms(query);
     const topicResult = await topicCandidates(query, translationId, terms, bytes, vector, true, signal, options?.scope);
     abortIfNeeded(signal);
-    if (validateQuery && !validateQuery(query, vector, { lexical: lexicalRows.length > 0, exactTopic: topicResult.exact })) return [];
+    const level = queryLevel(query, vector, { lexical: lexicalRows.length > 0, exactTopic: topicResult.exact });
+    options?.onQueryState?.(level);
+    if (level === "reject") return [];
     type ScoredDocument = SearchDocument & { search_distance: number | null };
     const semantic: ScoredDocument[] = [];
     const semanticScope = scopeClause(options?.scope, "documents");
@@ -691,18 +788,21 @@ export function createScriptureSearchBackend({
       const trimmed = rankedSemantic.filter((doc) => 1 - doc.search_distance! >= floor);
       relevantSemantic = trimmed.length >= 20 ? trimmed : rankedSemantic.slice(0, 20);
     }
-    if (!lexicalRows.length && !topicResult.matched && !validateQuery && bestSimilarity < semanticOnlyMinSimilarity) return [];
+    if (!lexicalRows.length && !topicResult.matched && !classifyQuery && !validateQuery && bestSimilarity < semanticOnlyMinSimilarity) return [];
     const relevant = await projectInBatches(relevantSemantic, translationId, signal);
-    return fuseAll([
+    const fused = await fuseAll([
       { source: "lexical", documents: lexicalRows.map((item) => item.document) },
       { source: "semantic", documents: relevant },
       { source: "topic", documents: topicResult.topics, weight: topicResult.exact ? 1.4 : 0.6 },
     ], signal);
+    const queryLanguage = detectQueryLanguage(query);
+    const sameLanguage = queryLanguage === "mixed" || (queryLanguage === "sv" ? translationId === 2 : translationId === 1);
+    return sameLanguage ? rerankFused(fused, query, topicResult.exact) : fused;
   }
   return {
     lexical,
     all,
-    async hybrid(query, translationId, lexicalRows, limit, signal, scope) {
+    async hybrid(query, translationId, lexicalRows, limit, signal, scope, options) {
       const vector = await embedQuery(semanticQueryText(query), signal);
       abortIfNeeded(signal);
       const bytes = new Uint8Array(vector.buffer, vector.byteOffset, vector.byteLength);
@@ -710,7 +810,9 @@ export function createScriptureSearchBackend({
       const scopeFilter = scopeClause(scope);
       const topicResult = await topicCandidates(query, translationId, terms, bytes, vector, false, signal, scope);
       abortIfNeeded(signal);
-      if (validateQuery && !validateQuery(query, vector, { lexical: lexicalRows.length > 0, exactTopic: topicResult.exact })) return [];
+      const level = queryLevel(query, vector, { lexical: lexicalRows.length > 0, exactTopic: topicResult.exact });
+      options?.onQueryState?.(level);
+      if (level === "reject") return [];
       const semantic = (await Promise.all([1, 2].map((corpusId) => connection.getAllAsync<SearchDocument & { distance: number }>(
         `SELECT d.*,v.distance FROM vec_documents v JOIN documents d ON d.id=v.id WHERE v.embedding MATCH ${vectorSQL} AND k=CAST(? AS INTEGER) AND v.translation_id=CAST(? AS INTEGER)${scopeFilter.sql} ORDER BY v.distance`, bytes, candidates, corpusId, ...scopeFilter.args)))).flat()
         .sort((a, b) => a.distance - b.distance || a.canonical_order - b.canonical_order || a.id - b.id);
@@ -719,7 +821,7 @@ export function createScriptureSearchBackend({
       // E5 similarities have a high background floor even for unrelated text.
       // Without any textual or topic-label support, require a stronger leading
       // semantic match instead of presenting arbitrary Bible passages as hits.
-      if (!lexicalRows.length && !topicResult.matched && !validateQuery && bestSimilarity < semanticOnlyMinSimilarity) return [];
+      if (!lexicalRows.length && !topicResult.matched && !classifyQuery && !validateQuery && bestSimilarity < semanticOnlyMinSimilarity) return [];
       const floor = semanticFloor(bestSimilarity);
       let relevantSemantic = semantic.filter((doc) => 1 - doc.distance >= floor);
       if (relevantSemantic.length < Math.min(10, semantic.length)) relevantSemantic = semantic.slice(0, Math.min(10, semantic.length));
@@ -729,7 +831,9 @@ export function createScriptureSearchBackend({
         { source: "semantic", documents: relevant },
         { source: "topic", documents: topicResult.topics, weight: topicResult.exact ? 1.4 : 0.6 },
       ]);
-      return collapseSearchRanges(fused, limit);
+      const queryLanguage = detectQueryLanguage(query);
+      const sameLanguage = queryLanguage === "mixed" || (queryLanguage === "sv" ? translationId === 2 : translationId === 1);
+      return collapseSearchRanges(sameLanguage ? rerankFused(fused, query, topicResult.exact) : fused, limit);
     },
   };
 }

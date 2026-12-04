@@ -1,8 +1,9 @@
 import { initialBibleHistory, readBibleHistory } from "@/features/bible-history";
 import { isBibleVersionId, normalizeBiblePosition } from "@/features/bible-kjv";
-import { defaultBibleVersionId } from "@/features/bible-preferences";
+import { defaultBibleVersionForLanguage } from "@/features/bible-preferences";
 import { normalizeFontSize } from "@/features/bible-reader/pinch-size";
 import type { TranslationFunction } from "@/ui/localization";
+import type { AppLanguage } from "@/ui/localization";
 import {
   type BibleReaderFontId,
   type BibleReaderThemeId,
@@ -46,10 +47,10 @@ function isReaderFontId(value: unknown): value is BibleReaderFontId {
   return typeof value === "string" && readerFonts.some((font) => font.id === value);
 }
 
-export function parsePreferences(value: string | null): BibleReaderPreferences {
+export function parsePreferences(value: string | null, language?: AppLanguage): BibleReaderPreferences {
   if (!value) {
     return {
-      bibleVersionId: defaultBibleVersionId,
+      bibleVersionId: defaultBibleVersionForLanguage(language),
       compareEnabled: false,
       compareRatio: 0.5,
       compareSync: true,
@@ -65,7 +66,7 @@ export function parsePreferences(value: string | null): BibleReaderPreferences {
 
   try {
     const parsed = JSON.parse(value) as Partial<BibleReaderPreferences> | null;
-    const bibleVersionId = isBibleVersionId(parsed?.bibleVersionId) ? parsed.bibleVersionId : defaultBibleVersionId;
+    const bibleVersionId = isBibleVersionId(parsed?.bibleVersionId) ? parsed.bibleVersionId : defaultBibleVersionForLanguage(language);
     const position = normalizeBiblePosition(parsed?.position, bibleVersionId);
     const history = readBibleHistory(parsed?.history, position, bibleVersionId);
     const compareRatio = typeof parsed?.compareRatio === "number" && Number.isFinite(parsed.compareRatio)
@@ -91,7 +92,7 @@ export function parsePreferences(value: string | null): BibleReaderPreferences {
     };
   } catch {
     return {
-      bibleVersionId: defaultBibleVersionId,
+      bibleVersionId: defaultBibleVersionForLanguage(language),
       compareEnabled: false,
       compareRatio: 0.5,
       compareSync: true,

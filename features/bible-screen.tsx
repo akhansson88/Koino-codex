@@ -759,7 +759,7 @@ export function BibleScreen() {
 
     function applyLocalFallback() {
       if (!active || !localLoaded || didHydrate) return;
-      applySnapshot(sync.localSnapshot ?? { preferences: parsePreferences(null), updatedAt: 0 }, "local");
+      applySnapshot(sync.localSnapshot ?? { preferences: parsePreferences(null, language), updatedAt: 0 }, "local");
     }
 
     async function reconcileCloudSnapshot(cloudSnapshot: StoredBibleReaderPreferences | null) {
@@ -803,7 +803,7 @@ export function BibleScreen() {
       }
 
       sync.cloudResolved = true;
-      applySnapshot({ preferences: parsePreferences(null), updatedAt: 0 }, "local");
+      applySnapshot({ preferences: parsePreferences(null, language), updatedAt: 0 }, "local");
     }
 
     function enqueueReconciliation(snapshot: StoredBibleReaderPreferences | null) {
@@ -865,7 +865,7 @@ export function BibleScreen() {
       // A signed-out reader keeps every preference on the device only.
       if (!signedIn) {
         if (sync.localSnapshot) applyLocalFallback();
-        else applySnapshot({ preferences: parsePreferences(null), updatedAt: 0 }, "local");
+        else applySnapshot({ preferences: parsePreferences(null, language), updatedAt: 0 }, "local");
         return;
       }
       // Paint from the on-device snapshot immediately; the cloud copy still
@@ -877,7 +877,7 @@ export function BibleScreen() {
       if (!active) return;
       localLoaded = true;
       if (!signedIn) {
-        applySnapshot({ preferences: parsePreferences(null), updatedAt: 0 }, "local");
+        applySnapshot({ preferences: parsePreferences(null, language), updatedAt: 0 }, "local");
         return;
       }
       if (sync.connected) void refreshFromCloud();

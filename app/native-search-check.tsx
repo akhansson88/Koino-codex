@@ -23,12 +23,21 @@ function NativeSearchCheckContent() {
       axe: [["2 Kings", 6, 1, 7]],
       spirit: [["Acts", 8, 29, 29], ["Acts", 10, 19, 20], ["Acts", 13, 2, 2], ["Acts", 28, 25, 25], ["1 Timothy", 4, 1, 1], ["Hebrews", 3, 7, 7]],
       grace: [["Ephesians", 2, 8, 9], ["John", 1, 14, 17], ["2 Corinthians", 12, 9, 9], ["Romans", 3, 24, 24], ["Romans", 5, 20, 21], ["Titus", 2, 11, 11]],
+      wedding: [["John", 2, 1, 11]],
+      widow: [["Mark", 12, 41, 44]],
+      forgive: [["Psalms", 32, 1, 5], ["Matthew", 12, 31, 32]],
+      hopeless: [["Romans", 8, 24, 25]],
+      peace: [["Philippians", 4, 6, 7]],
+      money: [["Proverbs", 17, 16, 16], ["Proverbs", 15, 13, 13], ["1 Timothy", 6, 6, 10]],
     } as const;
     const cases = [
       ["speaking donkey", targets.donkey], ["en talande åsna", targets.donkey],
       ["an axe floating", targets.axe], ["en yxa som flyter", targets.axe],
       ["holy spirit speaking", targets.spirit], ["den helige Ande talar", targets.spirit],
       ["grace", targets.grace], ["nåd", targets.grace],
+      ["The Wedding at Cana", targets.wedding], ["En änka ger allt hon äger", targets.widow],
+      ["forlatelse", targets.forgive], ["hopplöshet", targets.hopeless],
+      ["Guds frid som övergår allt förstånd", targets.peace], ["pengar kan inte tillfredsställa hjärtat", targets.money],
     ] as const;
     void (async () => {
       const samples: { query: string; translation: string; milliseconds: number; lexicalMs: number; references: string[]; pass: boolean }[] = [];
