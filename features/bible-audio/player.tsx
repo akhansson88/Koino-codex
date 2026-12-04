@@ -1,4 +1,3 @@
-console.info("[preload] mod features/bible-audio/player.tsx");
 import { Feather } from "@expo/vector-icons";
 import Slider from "@react-native-community/slider";
 import * as Haptics from "expo-haptics";

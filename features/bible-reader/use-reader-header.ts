@@ -1,4 +1,3 @@
-console.info("[preload] mod features/bible-reader/use-reader-header.ts");
 import { useCallback, useEffect, useLayoutEffect, useMemo, useState } from "react";
 import { AccessibilityInfo, type LayoutChangeEvent, type NativeScrollEvent, type NativeSyntheticEvent, type ScrollViewProps } from "react-native";
 import { cancelAnimation, Easing, useAnimatedReaction, useAnimatedScrollHandler, useAnimatedStyle, useSharedValue, withDelay, withTiming, type SharedValue } from "react-native-reanimated";

@@ -41,7 +41,6 @@ export function useChapterWindow(position: BiblePosition, version: BibleVersionI
       // a new native text-layout event when the visible text is unchanged.
       if (entriesRef.current[item.key]?.chapter) continue;
       void bibleChapterAsync(item.position.book, item.position.chapter, version).then(chapter => {
-        console.info(`[preload] chapter ${item.key} +${Math.round(globalThis.performance?.now?.() ?? 0)}ms`);
         if (active) setEntries(old => ({ ...old, [item.key]: { chapter } }));
       }).catch(() => {
         if (active) setEntries(old => ({ ...old, [item.key]: { error: true } }));

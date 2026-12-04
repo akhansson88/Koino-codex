@@ -6,7 +6,7 @@ import { BibleBookVersionContext, useBibleBookLanguage } from "@/features/use-bi
 import { tabBarHeight } from "@/ui/navigation-layout";
 import AsyncStorage from "@/state/encryption/local-storage";
 import { router, useLocalSearchParams, useNavigation } from "expo-router";
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
   AccessibilityInfo,
   ActivityIndicator,
@@ -63,7 +63,7 @@ import type { Action } from "@/state/store/types";
 import type { BibleHighlightColor, BibleHighlightPaletteColor, BibleRibbon, BibleVerse, EntryKind, SavedVerse } from "@/state/types";
 import { useAppTranslation } from "@/ui/app-language";
 import type { TranslationKey } from "@/ui/localization";
-import { SharedComposer, type BibleComposerIntent } from "@/ui/shared-composer";
+import type { BibleComposerIntent } from "@/ui/shared-composer";
 import {
   type MeasurableView,
   type BibleReaderFontId,
@@ -145,12 +145,16 @@ import { BibleVersionSheet } from "@/features/bible-reader/version-sheet";
 import { SplitReader, type SplitReaderHandle } from "@/features/bible-reader/split-reader";
 import type { VerseAnchor } from "@/features/bible-reader/split-anchor";
 import { CrossReferenceSheet, FootnoteSheet } from "@/features/bible-reader/reference-sheets";
-import { BibleDrawer } from "@/features/bible-reader/drawer";
-import { ScriptureSearchContent } from "@/features/bible-search/search-content";
 import { useScriptureSearchSession } from "@/features/bible-search/use-search";
 import { ReaderCircleButton } from "@/features/bible-reader/header";
 
-console.info(`[preload] bibleScreenModule +${Math.round(globalThis.performance?.now?.() ?? 0)}ms`);
+// The picker, search sheet and composer are large module graphs that are not
+// needed to paint the saved chapter. Loading them on first use keeps the tab
+// opening instant instead of several seconds of JavaScript before the first frame.
+const LazyBibleDrawer = lazy(() => import("@/features/bible-reader/drawer").then(module => ({ default: module.BibleDrawer })));
+const LazyScriptureSearchContent = lazy(() => import("@/features/bible-search/search-content").then(module => ({ default: module.ScriptureSearchContent })));
+const LazySharedComposer = lazy(() => import("@/ui/shared-composer").then(module => ({ default: module.SharedComposer })));
+
 const ignorePreviewEvent = () => {};
 const emptyVerseNumbers: number[] = [];
 /** Distance from the top of the reader text to the line we treat as "here". */
@@ -175,7 +179,6 @@ type PendingBibleReaderCloudSave = {
 };
 
 export function BibleScreen() {
-  console.info(`[preload] bibleScreenRender +${Math.round(globalThis.performance?.now?.() ?? 0)}ms`);
   const planParams = useLocalSearchParams<{ planId?: string; planDay?: string; planJump?: string; book?: string; chapter?: string; verse?: string }>();
   const handledPlanJump = useRef<string | undefined>(undefined);
   const handledBookmarkJump = useRef<string | undefined>(undefined);
@@ -241,6 +244,7 @@ export function BibleScreen() {
   const [flowingParagraphText, setFlowingParagraphText] = useState(defaultFlowingParagraphText);
   const [preferencesReady, setPreferencesReady] = useState(false);
   const [pickerVisible, setPickerVisible] = useState(false);
+  const [pickerMounted, setPickerMounted] = useState(false);
   const [pickerInitialStage, setPickerInitialStage] = useState<"home" | "myPlaces" | "search">("home");
   const [versionPickerVisible, setVersionPickerVisible] = useState(false);
   const [settingsVisible, setSettingsVisible] = useState(false);
@@ -356,6 +360,7 @@ export function BibleScreen() {
     setSearchReturn(undefined);
   }, [state.currentUserId]);
   const [scriptureComposerVisible, setScriptureComposerVisible] = useState(false);
+  const [scriptureComposerMounted, setScriptureComposerMounted] = useState(false);
   const [scriptureComposerIntent, setScriptureComposerIntent] = useState<BibleComposerIntent>("reflect");
   const [scriptureComposerContext, setScriptureComposerContext] = useState<"journal" | "room">("journal");
   const [scriptureComposerKind, setScriptureComposerKind] = useState<EntryKind>("scripture");
@@ -365,6 +370,12 @@ export function BibleScreen() {
   const [scriptureComposerVerses, setScriptureComposerVerses] = useState<BibleVerse[]>([]);
   const [scriptureJournalSaving, setScriptureJournalSaving] = useState(false);
   const [scriptureJournalFeedback, setScriptureJournalFeedback] = useState<TranslationKey>();
+  useEffect(() => {
+    if (pickerVisible) setPickerMounted(true);
+  }, [pickerVisible]);
+  useEffect(() => {
+    if (scriptureComposerVisible) setScriptureComposerMounted(true);
+  }, [scriptureComposerVisible]);
   const scriptureJournalRef = useRef<{ userId: string; audience?: { groupId: string }; inFlight?: boolean } | undefined>(undefined);
   const scriptureJournalDraft = scriptureJournalRef.current;
   const scriptureJournalAudience = scriptureJournalDraft?.audience;
@@ -2609,44 +2620,48 @@ export function BibleScreen() {
         selection={selectedFootnote}
         visible={Boolean(selectedFootnote)}
       />
-      <BibleDrawer
-        biblePlanCount={state.biblePlans.filter((plan) => plan.userId === state.currentUserId).length}
-        bibleVersionId={bibleVersionId}
-        highlights={state.bibleHighlights}
-        initialStage={pickerInitialStage}
-        initialPosition={position}
-        journalEntries={state.journalEntries.filter((entry) => entry.userId === state.currentUserId)}
-        onClose={() => setPickerVisible(false)}
-        onOpenBookmarks={() => { setPickerVisible(false); router.push("/bookmarks" as never); }}
-        onOpenRibbons={() => { setPickerVisible(false); setRibbonSheetVisible(true); }}
-        onOpenPlans={() => {
-          setPickerVisible(false);
-          router.push("/bible-plans" as never);
-        }}
-        onOpenReflection={(entryId) => {
-          setPickerVisible(false);
-          router.push(`/me/${entryId}` as never);
-        }}
-        onCopySavedVerse={handleCopySavedVerse}
-        onRemoveSavedVerse={async (id) => {
-          try {
-            await dispatch({ type: "removeSavedVerse", id });
-            setReaderToast({ message: t("bible.actions.unsavedToast"), tone: "success" });
-          } catch (error) {
-            showSavedVerseError();
-            throw error;
-          }
-        }}
-        onSelect={(nextPosition, intent = "verse") => {
-          setPickerVisible(false);
-          jumpToPosition(nextPosition, { intent });
-        }}
-        palette={readerPalette}
-        ribbonCount={state.bibleRibbons.length}
-        savedVerses={state.savedVerses}
-        versionLabel={bibleVersion.label}
-        visible={pickerVisible}
-      />
+      {pickerMounted ? (
+        <Suspense fallback={null}>
+          <LazyBibleDrawer
+            biblePlanCount={state.biblePlans.filter((plan) => plan.userId === state.currentUserId).length}
+            bibleVersionId={bibleVersionId}
+            highlights={state.bibleHighlights}
+            initialStage={pickerInitialStage}
+            initialPosition={position}
+            journalEntries={state.journalEntries.filter((entry) => entry.userId === state.currentUserId)}
+            onClose={() => setPickerVisible(false)}
+            onOpenBookmarks={() => { setPickerVisible(false); router.push("/bookmarks" as never); }}
+            onOpenRibbons={() => { setPickerVisible(false); setRibbonSheetVisible(true); }}
+            onOpenPlans={() => {
+              setPickerVisible(false);
+              router.push("/bible-plans" as never);
+            }}
+            onOpenReflection={(entryId) => {
+              setPickerVisible(false);
+              router.push(`/me/${entryId}` as never);
+            }}
+            onCopySavedVerse={handleCopySavedVerse}
+            onRemoveSavedVerse={async (id) => {
+              try {
+                await dispatch({ type: "removeSavedVerse", id });
+                setReaderToast({ message: t("bible.actions.unsavedToast"), tone: "success" });
+              } catch (error) {
+                showSavedVerseError();
+                throw error;
+              }
+            }}
+            onSelect={(nextPosition, intent = "verse") => {
+              setPickerVisible(false);
+              jumpToPosition(nextPosition, { intent });
+            }}
+            palette={readerPalette}
+            ribbonCount={state.bibleRibbons.length}
+            savedVerses={state.savedVerses}
+            versionLabel={bibleVersion.label}
+            visible={pickerVisible}
+          />
+        </Suspense>
+      ) : null}
       <BibleRibbonSheet
         currentId={ribbonAtPosition?.id}
         onClose={() => setRibbonSheetVisible(false)}
@@ -2680,48 +2695,54 @@ export function BibleScreen() {
             </View>
             <ReaderCircleButton accessibilityLabel={t("shared.scripturePicker.close")} icon="x" onPress={closeSearch} palette={readerPalette} />
           </View>
-          <ScriptureSearchContent bibleVersionId={bibleVersionId} visible={searchVisible} palette={readerPalette} session={searchSession}
-            onBrowse={() => {
-              // iOS must finish dismissing one native modal before presenting the drawer.
-              if (Platform.OS === "ios") browseAfterSearchDismiss.current = true;
-              closeSearch();
-              if (Platform.OS !== "ios") { setPickerInitialStage("home"); setPickerVisible(true); }
-            }}
-            onSelect={(verse) => {
-              if (!verse.book || !verse.chapter || !verse.startVerse) return;
-              closeSearch();
-              setSearchReturn({ userId: state.currentUserId });
-              jumpToPosition({ book: verse.book, chapter: verse.chapter, verse: verse.startVerse }, { highlight: true });
-            }} />
+          <Suspense fallback={<View style={{ flex: 1, alignItems: "center", justifyContent: "center" }}><ActivityIndicator color={readerPalette.text} /></View>}>
+            <LazyScriptureSearchContent bibleVersionId={bibleVersionId} visible={searchVisible} palette={readerPalette} session={searchSession}
+              onBrowse={() => {
+                // iOS must finish dismissing one native modal before presenting the drawer.
+                if (Platform.OS === "ios") browseAfterSearchDismiss.current = true;
+                closeSearch();
+                if (Platform.OS !== "ios") { setPickerInitialStage("home"); setPickerVisible(true); }
+              }}
+              onSelect={(verse) => {
+                if (!verse.book || !verse.chapter || !verse.startVerse) return;
+                closeSearch();
+                setSearchReturn({ userId: state.currentUserId });
+                jumpToPosition({ book: verse.book, chapter: verse.chapter, verse: verse.startVerse }, { highlight: true });
+              }} />
+          </Suspense>
         </View> : null}
       </Modal>
-      <SharedComposer
-        bibleIntent={scriptureComposerIntent}
-        visible={scriptureComposerVisible && (scriptureComposerContext === "room" || scriptureJournalIsCurrent())}
-        context={scriptureComposerContext}
-        kind={normalizePostKind(scriptureComposerKind)}
-        entryVisibility={scriptureComposerVisibility}
-        title={scriptureComposerTitle}
-        body={scriptureComposerBody}
-        verses={scriptureComposerVerses}
-        submission={scriptureComposerContext === "journal" && scriptureJournalSaving ? { status: "pending", inFlight: true } : undefined}
-        submissionFeedback={scriptureComposerContext === "journal" ? scriptureJournalSaving ? "me.journey.composer.saving" : scriptureJournalFeedback : undefined}
-        communityAudienceAvailable={scriptureComposerContext === "room" || Boolean(journalShareGroupId)}
-        onKind={(kind) => changeScriptureDraft(() => setScriptureComposerKind(kind))}
-        onOpenVerseInBible={(verse) => changeScriptureDraft(() => {
-          closeScriptureComposer();
-          requestAnimationFrame(() => openVerseInReader(verse));
-        })}
-        onVisibility={changeScriptureVisibility}
-        onTitle={(title) => changeScriptureDraft(() => setScriptureComposerTitle(title))}
-        onBody={(body) => changeScriptureDraft(() => setScriptureComposerBody(body))}
-        onVerses={(verses) => changeScriptureDraft(() => setScriptureComposerVerses(verses))}
-        onClose={closeScriptureComposer}
-        onSubmit={submitScriptureComposer}
-        audioGroupId={group?.id}
-        roomName={group?.name}
-        roomImage={group?.image}
-      />
+      {scriptureComposerMounted ? (
+        <Suspense fallback={null}>
+          <LazySharedComposer
+            bibleIntent={scriptureComposerIntent}
+            visible={scriptureComposerVisible && (scriptureComposerContext === "room" || scriptureJournalIsCurrent())}
+            context={scriptureComposerContext}
+            kind={normalizePostKind(scriptureComposerKind)}
+            entryVisibility={scriptureComposerVisibility}
+            title={scriptureComposerTitle}
+            body={scriptureComposerBody}
+            verses={scriptureComposerVerses}
+            submission={scriptureComposerContext === "journal" && scriptureJournalSaving ? { status: "pending", inFlight: true } : undefined}
+            submissionFeedback={scriptureComposerContext === "journal" ? scriptureJournalSaving ? "me.journey.composer.saving" : scriptureJournalFeedback : undefined}
+            communityAudienceAvailable={scriptureComposerContext === "room" || Boolean(journalShareGroupId)}
+            onKind={(kind) => changeScriptureDraft(() => setScriptureComposerKind(kind))}
+            onOpenVerseInBible={(verse) => changeScriptureDraft(() => {
+              closeScriptureComposer();
+              requestAnimationFrame(() => openVerseInReader(verse));
+            })}
+            onVisibility={changeScriptureVisibility}
+            onTitle={(title) => changeScriptureDraft(() => setScriptureComposerTitle(title))}
+            onBody={(body) => changeScriptureDraft(() => setScriptureComposerBody(body))}
+            onVerses={(verses) => changeScriptureDraft(() => setScriptureComposerVerses(verses))}
+            onClose={closeScriptureComposer}
+            onSubmit={submitScriptureComposer}
+            audioGroupId={group?.id}
+            roomName={group?.name}
+            roomImage={group?.image}
+          />
+        </Suspense>
+      ) : null}
     </View>
     </BibleBookVersionContext.Provider>
   );

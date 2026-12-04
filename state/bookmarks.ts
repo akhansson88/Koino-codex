@@ -1,4 +1,3 @@
-console.info("[preload] mod state/bookmarks.ts");
 import type { BookmarkCollection, BookmarkCollectionColor, BibleRibbon, Id, SavedVerse } from "@/state/types";
 import { localeFor, translateMessage, type AppLanguage } from "@/ui/localization";
 

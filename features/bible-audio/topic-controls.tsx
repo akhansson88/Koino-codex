@@ -1,4 +1,3 @@
-console.info("[preload] mod features/bible-audio/topic-controls.tsx");
 import { Feather } from "@expo/vector-icons";
 import Slider from "@react-native-community/slider";
 import { useEffect, useMemo, useRef, useState } from "react";

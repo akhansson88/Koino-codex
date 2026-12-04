@@ -1,4 +1,3 @@
-console.info("[preload] mod features/community/reading-now-sheet.tsx");
 import { Feather } from "@expo/vector-icons";
 import { useMemo } from "react";
 import { Pressable, Text, View } from "react-native";

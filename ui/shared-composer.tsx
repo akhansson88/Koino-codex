@@ -1,4 +1,3 @@
-console.info("[preload] mod ui/shared-composer.tsx");
 import { type PropsWithChildren, useEffect, useRef, useState } from "react";
 import { Feather } from "@expo/vector-icons";
 import { AccessibilityInfo, ActivityIndicator, Platform, Pressable, ScrollView, Text, useWindowDimensions, View } from "react-native";

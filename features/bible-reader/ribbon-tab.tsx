@@ -1,4 +1,3 @@
-console.info("[preload] mod features/bible-reader/ribbon-tab.tsx");
 import { Feather } from "@expo/vector-icons";
 import { useState } from "react";
 import { Pressable, Text, TextInput, View } from "react-native";

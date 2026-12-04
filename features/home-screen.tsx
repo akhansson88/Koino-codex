@@ -89,7 +89,6 @@ function useBibleTabPreload() {
       // A tap can win the race; preloading then would replace the live route.
       if (!target.isFocused?.() || typeof target.preload !== "function") return;
       bibleTabPreloadRequested = true;
-      console.info(`[preload] dispatch +${Math.round(globalThis.performance?.now?.() ?? 0)}ms`);
       target.preload("bible");
     }, 350);
     return () => clearTimeout(timer);

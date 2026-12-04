@@ -1,4 +1,3 @@
-console.info("[preload] mod features/bible-search/topic-suggestions.ts");
 type TopicSuggestionAsset = {
   schemaVersion: number;
   buildFingerprint: string;
