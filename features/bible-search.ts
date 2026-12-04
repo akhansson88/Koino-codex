@@ -319,7 +319,25 @@ export async function searchScripture({ language, limit = 20, query, versionId, 
   abortIfNeeded(signal);
   const translationId = version.searchIndexId ?? version.databaseId;
   const scope = testament || book ? { testament, book } : undefined;
-  const lexical = await backend.lexical(normalizedQuery, translationId, boundedLimit, { mode: engine === "precise" ? "keyword" : undefined, scope });
+  let lexical = await backend.lexical(normalizedQuery, translationId, boundedLimit, { mode: engine === "precise" ? "keyword" : undefined, scope });
+  // The hybrid index preserves å/ä/ö. A single long Swedish word typed
+  // without them ("forlatelse") is a common mobile case; the reader's FTS
+  // already removes diacritics and is much cheaper than scanning the corpus.
+  if (!lexical.length && !scope && /^[\p{L}]{7,}$/u.test(normalizedQuery)) {
+    const readerRows = await searchBibleText(normalizedQuery, versionId, boundedLimit);
+    abortIfNeeded(signal);
+    if (readerRows.length) {
+      lexical = readerRows.map((result, index) => ({
+        document: {
+          id: -(index + 1), translation_id: translationId, book: result.position.book, chapter: result.position.chapter,
+          start_verse: result.position.verse, end_verse: result.position.verse, kind: "verse" as const,
+          title: "", text: result.text, canonical_order: index,
+        },
+        score: 1 / (index + 1),
+        sources: ["lexical"] as SearchSource[],
+      }));
+    }
+  }
   abortIfNeeded(signal);
   onRankedPreview?.(collapseSearchRanges(lexical, 100));
   if (engine === "precise") {

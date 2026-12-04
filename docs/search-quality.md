@@ -24,10 +24,11 @@ staged behind the quality gate below.
    KJV/SRB26 vector index as a proxy (`searchIndexId`). The reader always shows
    the selected translation's own text; only retrieval uses the proxy. Bibiliya
    Yera keeps the word-only fallback.
-5. **Folded Swedish fallback.** A single long Swedish word typed without å/ä/ö
-   ("forlatelse") or a compound fragment ("gudstjanst") gets one folded corpus
-   scan, but only after every normal FTS stage is empty. Multi-word questions
-   never pay for it.
+5. **Diacritic-insensitive fallback without a corpus scan.** A single long
+   Swedish word typed without å/ä/ö ("forlatelse") is retried against the
+   reader's own FTS index, which already uses `remove_diacritics 2`. The earlier
+   full-corpus `LIKE` scan was removed after device measurements showed it cost
+   over a second.
 6. **Monolingual reranker.** After RRF, a small second pass rewards query-term
    coverage, section-heading coverage, channel agreement, exact topics and
    verse granularity, and softly discourages a third verse from the same
@@ -82,6 +83,24 @@ node --test scripts/search-engine.test.mjs scripts/search-lexical-fallback.test.
 query returns a result. Raise these thresholds as the index and model improve;
 do not lower them to make a regression pass.
 
+## Device acceptance (4 December 2026)
+
+Pixel 11 Pro, Android 17, KOINO Dev served from this branch over Metro:
+
+- Native search check: **PASS 28/28**.
+- Cold first search: 6 704 ms; warm p95: **1 052 ms**; lexical p95: 184 ms.
+- Swedish reference check: `Psaltaren 3:9` resolves to Psalm 3:9.
+- New cases on the device: "The Wedding at Cana" → John 2:1–11;
+  "En änka ger allt hon äger" → Mark 12:42–44; "forlatelse" → Psalms 32 /
+  Matthew 12; "hopplöshet" → Romans 8:24–25; "Guds frid som övergår allt
+  förstånd" → Philippians 4:6–9; "pengar kan inte tillfredsställa hjärtat" →
+  1 Timothy 6:6–10.
+
+Warm p95 is above the 600 ms phone target. The reader-FTS fallback cut the
+slowest query (`forlatelse`) from 1 320 ms to 764 ms and lexical p95 to 184 ms;
+the remaining cost is semantic inference and the ONNX model. Optimising the
+device model remains a Phase 3 task.
+
 ## Index pruning experiment
 
 `scripts/hybrid-search/prune-index.mjs` builds a separate copy with a capped
@@ -111,5 +130,7 @@ the packaged database without `--apply`.
   core, and add a Swedish study glossary.
 - Add sentence-level cross-lingual query expansion; the current expansion only
   helps multi-word Swedish phrases with known concepts.
+- Bring device warm p95 from 1 052 ms down to the 600 ms target (ONNX session,
+  quantization, or a smaller model).
 - Add polarity handling and intent-specific fusion weights.
 - Add opt-in search feedback and a 500–1 000 query graded benchmark.

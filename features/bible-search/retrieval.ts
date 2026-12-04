@@ -231,8 +231,34 @@ const swedishActionWords = /\b(bryr|sörjer|hanterar|övervinner|förlåter|hitt
 /** The reviewed Swedish concept list plus the older pastoral vocabulary. */
 const semanticAliases: Readonly<Record<string, string>> = { ...swedishSemanticTerms, ...swedishTopicAliases };
 
+/** Whole Swedish phrases whose word order matters in the embedding space. */
+const swedishSemanticPhrases: Readonly<Record<string, string>> = {
+  "guds frid": "peace of god",
+  "guds frid som övergår allt förstånd": "peace of god which surpasses all understanding",
+  "guds kärlek": "love of god",
+  "guds nåd": "grace of god",
+  "guds vilja": "will of god",
+  "guds ord": "word of god",
+  "guds rike": "kingdom of god",
+  "guds folk": "people of god",
+  "guds lamm": "lamb of god",
+  "jesu blod": "blood of jesus",
+  "jesu namn": "name of jesus",
+  "den helige ande": "holy spirit",
+  "helig ande": "holy spirit",
+  "evigt liv": "eternal life",
+  "nya livet": "new life",
+  "tro och hopp": "faith and hope",
+  "tro och kärlek": "faith and love",
+  "nåd och frid": "grace and peace",
+  "bön och faste": "prayer and fasting",
+};
+
 export function semanticQueryText(query: string) {
   if (detectQueryLanguage(query) === "en") return query;
+  const normalized = query.normalize("NFKC").toLocaleLowerCase("sv").replace(/\s+/g, " ").trim();
+  const phrase = swedishSemanticPhrases[normalized];
+  if (phrase) return phrase;
   const terms = contentTerms(query);
   if (!terms.length) return query;
   const mapped = terms.map((term) => semanticAliases[term]).filter((term): term is string => Boolean(term));
@@ -249,11 +275,6 @@ export function semanticQueryText(query: string) {
 
 function quoted(tokens: string[], join: string) {
   return tokens.map((token) => `"${token.replaceAll('"', '""')}"`).join(join);
-}
-
-/** Fold Swedish vowels for a fallback match when the reader omits å/ä/ö. */
-function foldSwedishForSearch(value: string) {
-  return value.normalize("NFKC").toLocaleLowerCase("sv").replace(/[åä]/g, "a").replace(/ö/g, "o");
 }
 
 /** A range has one identity even when both language corpora retrieve it. */
@@ -613,36 +634,6 @@ export function createScriptureSearchBackend({
     return complete ? rows : rows.slice(0, candidates);
   }
 
-  /**
-   * Last-resort Swedish lookup for keyboards without å/ä/ö, and for compound
-   * fragments such as "tjanst" inside "gudstjanst". It scans only when every
-   * normal FTS stage found nothing, so it never competes with a strong match.
-   */
-  async function foldedSwedishFallback(query: string, complete: boolean, signal?: AbortSignal, scope?: SearchScope): Promise<SearchDocument[]> {
-    const scopeFilter = scopeClause(scope);
-    const terms = contentTerms(query);
-    // Keep this path narrow: one long word is the typical unaccented Swedish
-    // query ("forlatelse", "gudstjanst"). Multi-word questions are handled by
-    // the semantic model and must not pay for a corpus scan.
-    if (terms.length !== 1) return [];
-    const foldedTerms = terms.map(foldSwedishForSearch).filter((term) => term.length >= 7);
-    if (!foldedTerms.length) return [];
-    const foldExpr = (value: string) => `replace(replace(replace(replace(replace(replace(lower(${value}),'å','a'),'ä','a'),'ö','o'),'Å','a'),'Ä','a'),'Ö','o')`;
-    const title = foldExpr("d.title");
-    const text = foldExpr("d.text");
-    const clauses = foldedTerms.map(() => `(${title} LIKE ? OR ${text} LIKE ?)`).join(" AND ");
-    const fallbackArgs = foldedTerms.flatMap((term) => [`%${term}%`, `%${term}%`]);
-    const found = await connection.getAllAsync<SearchDocument>(
-      `SELECT ${complete ? "d.id,d.translation_id,d.book,d.chapter,d.start_verse,d.end_verse,d.kind,'' AS title,'' AS text,d.canonical_order" : "d.*"}
-         FROM documents d
-        WHERE d.translation_id=2 AND d.kind IN ('verse','passage')${scopeFilter.sql} AND ${clauses}
-        ORDER BY d.canonical_order LIMIT ?`,
-       ...scopeFilter.args, ...fallbackArgs, complete ? -1 : candidates,
-    );
-    abortIfNeeded(signal);
-    return found;
-  }
-
   async function searchLexical(query: string, translationId: number, complete: boolean, signal?: AbortSignal, modeOverride?: QueryMode, scope?: SearchScope) {
     const mode = modeOverride ?? queryMode(query);
     const language = detectQueryLanguage(query);
@@ -654,12 +645,6 @@ export function createScriptureSearchBackend({
     if (mode === "keyword") {
       if (!corpora.some((documents) => documents.length)) corpora = await searchCorpora("or");
       if (!corpora.some((documents) => documents.length)) corpora = await searchCorpora("prefix");
-    }
-    // Only after every normal stage is empty: try the Swedish folded scan for
-    // unaccented typing and compound fragments.
-    if (!corpora.some((documents) => documents.length) && detectQueryLanguage(query) !== "en" && corpusAllowed(2, detectQueryLanguage(query))) {
-      const folded = await foldedSwedishFallback(query, complete, signal, scope);
-      if (folded.length) corpora = [corpora[0], folded];
     }
     const branches = complete
       ? await Promise.all(corpora.map((documents) => projectInBatches(documents, translationId, signal)))
