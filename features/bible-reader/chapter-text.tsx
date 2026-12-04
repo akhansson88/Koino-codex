@@ -1,3 +1,4 @@
+console.info([preload] mod bible-reader/chapter-text.tsx +ms);
 import { useBibleBookLanguage } from "@/features/use-bible-book-language";
 import { NativePressable } from "@/ui/native-pressable";
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";

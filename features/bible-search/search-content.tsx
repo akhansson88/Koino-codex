@@ -1,3 +1,4 @@
+console.info([preload] mod bible-search/search-content.tsx +ms);
 import { Feather } from "@expo/vector-icons";
 import { router } from "expo-router";
 import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";

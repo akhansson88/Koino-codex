@@ -1,3 +1,4 @@
+console.info([preload] mod bible-reader/reading-controls.tsx +ms);
 import { Feather } from "@expo/vector-icons";
 import { useState } from "react";
 import { Pressable, View } from "react-native";

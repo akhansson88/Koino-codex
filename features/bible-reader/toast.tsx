@@ -1,3 +1,4 @@
+console.info([preload] mod bible-reader/toast.tsx +ms);
 import { Feather } from "@expo/vector-icons";
 import { Text, View } from "react-native";
 import { colors, platformShadow, radius } from "@/ui/theme";

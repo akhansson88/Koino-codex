@@ -1,3 +1,4 @@
+console.info([preload] mod bible-reader/font-pinch.tsx +ms);
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Text, View } from "react-native";
 import { Gesture } from "react-native-gesture-handler";

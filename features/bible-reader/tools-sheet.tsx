@@ -1,3 +1,4 @@
+console.info([preload] mod bible-reader/tools-sheet.tsx +ms);
 import { Feather } from "@expo/vector-icons";
 import { useCallback, useRef } from "react";
 import { Pressable, Text, useWindowDimensions, View } from "react-native";

@@ -1,3 +1,4 @@
+console.info([preload] mod bible-reader/highlight-colors.tsx +ms);
 import { AppSheet, SheetScrollView, type AppSheetHandle } from "@/ui/app-sheet";
 import { Feather } from "@expo/vector-icons";
 import { useCallback, useEffect, useRef, useState } from "react";
