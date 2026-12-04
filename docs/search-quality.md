@@ -82,6 +82,25 @@ node --test scripts/search-engine.test.mjs scripts/search-lexical-fallback.test.
 query returns a result. Raise these thresholds as the index and model improve;
 do not lower them to make a regression pass.
 
+## Index pruning experiment
+
+`scripts/hybrid-search/prune-index.mjs` builds a separate copy with a capped
+`topic_documents` table, and `publish-index.mjs` can promote it with refreshed
+manifest hashes. The table is 52 % of the database, so the size prize is large:
+
+| Limits (topics/doc, docs/topic) | Size | Saved | Rows | Quality result |
+|---|---:|---:|---:|---|
+| 40 / 300 | 151.5 MB | 46.4 % | 548 k | dev R@10 −2.5 pts |
+| 60 / 500 | 161.7 MB | 42.8 % | 890 k | quality gate passes, but `hopplöshet` fails the hybrid suite |
+| 60 / 1 000 | 172.5 MB | 38.9 % | 1.25 M | `hopplöshet` still fails |
+| 200 / 1 000 | 195.3 MB | 30.9 % | 2.0 M | `Jesus owning the angels` fails |
+
+Every tested prune regressed at least one existing topic-sensitive scenario.
+The full 282 MB index therefore stays in place until a topic-aware prune (or a
+separate low-end "lite" asset) is designed and passes the full hybrid suite.
+The scripts are kept so the next attempt is reproducible; they never overwrite
+the packaged database without `--apply`.
+
 ## Still staged
 
 - Rebuild the index with contextual verse documents and prune the 147 MB topic

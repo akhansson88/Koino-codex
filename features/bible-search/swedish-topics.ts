@@ -45,6 +45,16 @@ export const swedishTopicAliases: Readonly<Record<string, string>> = {
   lamm: "lamb", kors: "cross", "korsfästelse": "crucifixion", "påsk": "passover", pingst: "pentecost",
   skörd: "harvest", "säde": "seed", "träd": "tree", berg: "mountain", "öken": "wilderness",
   storm: "storm", hav: "sea", flod: "river", brunn: "well", "väg": "way",
+  abort: "abortion", alkohol: "alcohol", dom: "judgment", evangelium: "gospel",
+  faderskap: "fatherhood", frihet: "freedom", "förbannelse": "curse", "förnekelse": "denial",
+  "försörjning": "provision", "förtröstan": "trust", "gästfrihet": "hospitality",
+  gudsfruktan: "fear of god", hem: "home", "hjärta": "heart", "hädelse": "blasphemy",
+  invigning: "dedication", jungfru: "virgin", "kungadöme": "kingdom", lag: "law",
+  ledarskap: "leadership", ljus: "light", "längtan": "longing", makt: "power",
+  mirakel: "miracle", "motgång": "adversity", "mörker": "darkness", ord: "word",
+  "prövning": "trial", renhet: "purity", salighet: "blessedness", samvetet: "conscience",
+  sanning: "truth", "själ": "soul", "sång": "song", under: "miracle", vittne: "witness",
+  "välsignelse": "blessing", "värld": "world", "ärlighet": "honesty", "överflöd": "abundance",
 };
 
 export const swedishTopicSuggestionNames = Object.freeze(Object.keys(swedishTopicAliases));

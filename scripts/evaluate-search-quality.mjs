@@ -29,6 +29,7 @@ const args = Object.fromEntries(process.argv.slice(2).reduce((pairs, value, inde
   return pairs;
 }, []));
 const output = path.resolve(args.output ?? path.join(root, "scripts/hybrid-search/.cache/search-quality-report.json"));
+const databasePath = path.resolve(args.database ?? path.join(assets, "koino-search-v1.db"));
 const gate = args.gate === true;
 const temporary = await mkdtemp(path.join(os.tmpdir(), "koino-quality-"));
 let encoder, search, reader;
@@ -62,9 +63,8 @@ function summarise(rows) {
 }
 
 try {
-  const manifest = JSON.parse(await readFile(path.join(assets, "search-manifest.json"), "utf8"));
   const extension = process.env.SQLITE_VEC_PATH ?? path.join(root, "scripts/hybrid-search/.deps/sqlite_vec", process.platform === "win32" ? "vec0.dll" : process.platform === "darwin" ? "vec0.dylib" : "vec0.so");
-  search = new DatabaseSync(path.join(assets, "koino-search-v1.db"), { readOnly: true, allowExtension: true });
+  search = new DatabaseSync(databasePath, { readOnly: true, allowExtension: true });
   search.loadExtension(extension);
   reader = new DatabaseSync(path.join(root, "assets/bible/koino-bible-v6.db"), { readOnly: true });
   const books = new Map(reader.prepare("SELECT id,name FROM books").all().map(({ id, name }) => [id, name]));
@@ -93,7 +93,7 @@ try {
   const metadata = new Map(search.prepare("SELECT key,value FROM meta").all().map(({ key, value }) => [key, value]));
   const backend = api.createScriptureSearchBackend({
     connection: adapt(search),
-    vectorType: manifest.vectorType,
+    vectorType: metadata.get("vector_type"),
     semanticMinSimilarity: Number(metadata.get("semantic_min_similarity") ?? 0.72),
     semanticOnlyMinSimilarity: Number(metadata.get("semantic_only_min_similarity") ?? 0.80),
     semanticRelativeFloor: Number(metadata.get("semantic_relative_floor") ?? 0.78),
@@ -178,7 +178,7 @@ try {
       }
     }
   }
-  const report = { generatedAt: new Date().toISOString(), summary, negatives, rows };
+  const report = { generatedAt: new Date().toISOString(), database: path.relative(root, databasePath), summary, negatives, rows };
   await mkdir(path.dirname(output), { recursive: true });
   await writeFile(output, `${JSON.stringify(report, null, 2)}\n`);
   console.log(JSON.stringify({ summary, negatives }, null, 2));

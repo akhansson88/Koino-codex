@@ -21,7 +21,7 @@ try {
   assert.equal(createHash("sha256").update(await readFile(path.join(root, "assets/bible/koino-bible-v6.db"))).digest("hex"), manifest.readerSha256, "Rebuild the search index after changing the packaged Bible text");
   const extension = process.env.SQLITE_VEC_PATH ?? path.join(root, "scripts/hybrid-search/.deps/sqlite_vec", process.platform === "win32" ? "vec0.dll" : process.platform === "darwin" ? "vec0.dylib" : "vec0.so");
   await access(extension);
-  search = new DatabaseSync(path.join(assets, "koino-search-v1.db"), { readOnly: true, allowExtension: true });
+  search = new DatabaseSync(process.env.KOINO_SEARCH_DATABASE ?? path.join(assets, "koino-search-v1.db"), { readOnly: true, allowExtension: true });
   search.loadExtension(extension);
   assert.equal(search.prepare("SELECT vec_version() AS version").get().version, "v0.1.7-alpha.2", "Asset validation must use the same vector extension as the mobile runtime");
   assert.equal(search.prepare("PRAGMA integrity_check").get().integrity_check, "ok");
