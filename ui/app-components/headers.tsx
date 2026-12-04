@@ -119,7 +119,7 @@ function RoomSwitcher({
 }
 
 export function AvatarButton({ size = 38 }: { size?: number }) {
-  const state = useKoinoFields(["users", "currentUserId", "authEmail"]);
+  const state = useKoinoFields(["users", "currentUserId", "authEmail", "isSignedIn"]);
   const { t } = useAppTranslation();
   const pathname = usePathname();
   const user = state.users.find((item) => item.id === state.currentUserId);
@@ -127,6 +127,10 @@ export function AvatarButton({ size = 38 }: { size?: number }) {
   if (!state.currentUserId) return null;
 
   const openIdentitySupport = () => {
+    if (!state.isSignedIn) {
+      router.push("/welcome" as never);
+      return;
+    }
     if (pathname === "/identity") return;
     router.push("/identity" as never);
   };
@@ -134,7 +138,7 @@ export function AvatarButton({ size = 38 }: { size?: number }) {
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={t("shared.app.openIdentitySupport")}
+      accessibilityLabel={state.isSignedIn ? t("shared.app.openIdentitySupport") : t("onboarding.account.signIn")}
       hitSlop={8}
       onPress={openIdentitySupport}
       style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1 })}
@@ -145,13 +149,13 @@ export function AvatarButton({ size = 38 }: { size?: number }) {
 }
 
 export function NotificationBellButton() {
-  const state = useKoinoFields(["activityNotifications", "prayerNotifications", "currentUserId"]);
+  const state = useKoinoFields(["activityNotifications", "prayerNotifications", "currentUserId", "isSignedIn"]);
   const { t } = useAppTranslation();
   const pathname = usePathname();
   const unreadCount = state.activityNotifications.filter((item) => !item.readAt).length
     + state.prayerNotifications.filter((item) => !item.readAt).length;
 
-  if (!state.currentUserId) return null;
+  if (!state.isSignedIn || !state.currentUserId) return null;
 
   return (
     <Pressable

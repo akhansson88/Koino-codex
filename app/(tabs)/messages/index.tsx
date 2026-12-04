@@ -9,8 +9,13 @@ import { Avatar } from "@/ui/app-components";
 import { useAppTranslation } from "@/ui/app-language";
 import { formatRelativeTime } from "@/ui/relative-time";
 import { colors, radius, shadcn, typography } from "@/ui/theme";
+import { MemberGate } from "@/ui/member-gate";
 
-export default function ChatsScreen() {
+export default function MessagesRoute() {
+  return <MemberGate titleKey="tabs.messages"><ChatsScreen /></MemberGate>;
+}
+
+function ChatsScreen() {
   const { t, language } = useAppTranslation();
   const { threads, unreadTotal, pendingIncoming, ready } = useSocial();
   const insets = useSafeAreaInsets();

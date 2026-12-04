@@ -41,7 +41,7 @@ function accountError(error: unknown, resetting: boolean): TranslationKey {
   }
 }
 
-export function OnboardingScreen() {
+export function OnboardingScreen({ onContinue }: { onContinue?: () => void } = {}) {
   const { language, rtlRestartRequired, setLanguage, t } = useAppTranslation();
   const [mode, setMode] = useState<AuthMode>();
 
@@ -67,6 +67,7 @@ export function OnboardingScreen() {
           </View>
           <PrimaryButton onPress={() => setMode("signUp")}>{t("onboarding.account.signUp")}</PrimaryButton>
           <SecondaryButton onPress={() => setMode("signIn")}>{t("onboarding.account.signIn")}</SecondaryButton>
+          {onContinue ? <SecondaryButton icon="arrow-right" onPress={onContinue}>{t("guest.continue")}</SecondaryButton> : null}
           <View style={{ alignItems: "center", gap: 4 }}>
             <Text style={[typography.caption, { color: colors.muted }]}>{t("onboarding.language")}</Text>
             <View style={{ flexDirection: "row", flexWrap: "wrap", justifyContent: "center", gap: 8 }}>

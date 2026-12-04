@@ -3,6 +3,14 @@
 import { type TranslationDictionary } from "@/ui/translations/types";
 
 export const japaneseTranslations: TranslationDictionary = {
+  "guest.title": "メンバー限定",
+  "guest.body": "祈り、コミュニティ、メッセージを開くにはサインインしてください。聖書、メモ、ブックマーク、ハイライトはアカウントなしで使えます。",
+  "guest.action": "サインインまたはアカウント作成",
+  "guest.readBible": "聖書を読む",
+  "guest.continue": "アカウントなしで続ける",
+  "me.guest.title": "ゲストとして読んでいます",
+  "me.guest.body": "メモ、ブックマーク、ハイライト、プランはこの端末に保存されます。コミュニティに参加するときにサインインしてください。",
+  "me.guest.action": "サインインまたはアカウント作成",
   "onboarding.loading": "オープニング KOINO",
   "onboarding.welcome.title": "信仰から始めましょう。準備ができたら一緒に成長しましょう。",
   "onboarding.welcome.description": "聖書、祈り、熟考のための静かな場所です。",

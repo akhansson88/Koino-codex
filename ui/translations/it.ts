@@ -3,6 +3,14 @@
 import { type TranslationDictionary } from "@/ui/translations/types";
 
 export const italianTranslations: TranslationDictionary = {
+  "guest.title": "Solo per membri",
+  "guest.body": "Accedi per aprire preghiere, comunità e messaggi. La Bibbia, le tue note, i segnalibri e le evidenziazioni funzionano senza account.",
+  "guest.action": "Accedi o crea un account",
+  "guest.readBible": "Leggi la Bibbia",
+  "guest.continue": "Continua senza account",
+  "me.guest.title": "Stai leggendo come ospite",
+  "me.guest.body": "Le tue note, i segnalibri, le evidenziazioni e i piani sono salvati su questo dispositivo. Accedi quando vuoi entrare in una comunità.",
+  "me.guest.action": "Accedi o crea un account",
   "onboarding.loading": "Apertura KOINO",
   "onboarding.welcome.title": "Inizia con la fede. Cresci insieme quando sei pronto.",
   "onboarding.welcome.description": "Un luogo tranquillo per la Scrittura, la preghiera e la riflessione.",

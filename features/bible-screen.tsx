@@ -183,7 +183,7 @@ export function BibleScreen() {
   const handledPlanJump = useRef<string | undefined>(undefined);
   const handledBookmarkJump = useRef<string | undefined>(undefined);
   const [selectedPlanDayNumber, setSelectedPlanDayNumber] = useState<number | undefined>();
-  const state = useKoinoFields(["bibleHighlightColors", "bibleHighlights", "biblePlans", "bibleRibbons", "currentGroupId", "currentUserId", "groups", "journalEntries", "journalShareGroupId", "memberships", "savedVerses"]);
+  const state = useKoinoFields(["bibleHighlightColors", "bibleHighlights", "biblePlans", "bibleRibbons", "currentGroupId", "currentUserId", "groups", "isSignedIn", "journalEntries", "journalShareGroupId", "memberships", "savedVerses"]);
   const { dispatch } = useKoinoActions();
   const { language, t } = useAppTranslation();
   const navigation = useNavigation();
@@ -278,17 +278,18 @@ export function BibleScreen() {
   );
   const memberById = useMemo(() => new Map(communityMembers.map((member) => [member.id, member])), [communityMembers]);
   const readingGroupIds = useMemo(() => state.groups.map((group) => group.id), [state.groups]);
-  const readingShare = useReadingShareSetting(state.currentGroupId, state.currentUserId, readingGroupIds);
+  const readingUserId = state.isSignedIn ? state.currentUserId : undefined;
+  const readingShare = useReadingShareSetting(state.currentGroupId, readingUserId, readingGroupIds);
   useReadingPublisher({
     enabled: isAudioPageFocused,
     groupId: state.currentGroupId,
-    userId: state.currentUserId,
+    userId: readingUserId,
     position,
     versionId: bibleVersionId,
     scope: readingShare.scope,
   });
   const { entries: readingEntries } = useGroupReading(state.currentGroupId);
-  const mirrorFollowerCount = useReadingFollowers(state.currentGroupId, state.currentUserId);
+  const mirrorFollowerCount = useReadingFollowers(state.currentGroupId, readingUserId);
   const otherReadingEntries = useMemo(
     () => readingEntries.filter((entry) => entry.userId !== state.currentUserId),
     [readingEntries, state.currentUserId],
@@ -299,7 +300,7 @@ export function BibleScreen() {
   );
   const mirror = useReadingMirror({
     enabled: Boolean(mirrorSession && mirrorSession.scope === "verse"),
-    followerUserId: state.currentUserId,
+    followerUserId: readingUserId,
     groupId: state.currentGroupId,
     targetUserId: mirrorSession?.userId,
   });
@@ -679,8 +680,9 @@ export function BibleScreen() {
 
   useEffect(() => {
     let active = true;
+    const signedIn = state.isSignedIn;
 
-    if (!storageKey || !state.currentUserId) {
+    if (!storageKey) {
       setPreferencesReady(true);
       return () => {
         active = false;
@@ -688,7 +690,7 @@ export function BibleScreen() {
     }
 
     const sync: BibleReaderPreferenceSyncStatus = {
-      userId: state.currentUserId,
+      userId: signedIn ? state.currentUserId : undefined,
       connectionKnown: false,
       connected: false,
       cloudResolved: false,
@@ -761,7 +763,7 @@ export function BibleScreen() {
     }
 
     async function reconcileCloudSnapshot(cloudSnapshot: StoredBibleReaderPreferences | null) {
-      if (!active || !sync.connected) return;
+      if (!active || !signedIn || !sync.connected) return;
 
       const localSnapshot = sync.localSnapshot;
       if (cloudSnapshot && localSnapshot && localSnapshot.updatedAt > cloudSnapshot.updatedAt) {
@@ -811,7 +813,7 @@ export function BibleScreen() {
     }
 
     async function refreshFromCloud() {
-      if (!active || !localLoaded || !sync.connected) return;
+      if (!active || !signedIn || !localLoaded || !sync.connected) return;
       try {
         const cloudSnapshot = await fetchCloudBibleReaderPreferences(state.currentUserId as string);
         if (!active || !sync.connected) return;
@@ -822,40 +824,50 @@ export function BibleScreen() {
       }
     }
 
-    const stopCloudListener = listenForCloudBibleReaderPreferences(
-      state.currentUserId,
-      (snapshot) => {
-        if (active && sync.connected && confirmedCloudRead) enqueueReconciliation(snapshot);
-      },
-      () => {
-        if (!didHydrate) applyLocalFallback();
-      },
-    );
-    const stopConnectionListener = listenForDatabaseConnection(
-      (connected) => {
-        sync.connectionKnown = true;
-        sync.connected = connected;
-        if (!connected) {
+    let stopCloudListener = () => {};
+    let stopConnectionListener = () => {};
+    if (signedIn) {
+      stopCloudListener = listenForCloudBibleReaderPreferences(
+        state.currentUserId as string,
+        (snapshot) => {
+          if (active && sync.connected && confirmedCloudRead) enqueueReconciliation(snapshot);
+        },
+        () => {
+          if (!didHydrate) applyLocalFallback();
+        },
+      );
+      stopConnectionListener = listenForDatabaseConnection(
+        (connected) => {
+          sync.connectionKnown = true;
+          sync.connected = connected;
+          if (!connected) {
+            sync.cloudResolved = false;
+            confirmedCloudRead = false;
+            applyLocalFallback();
+            return;
+          }
+          void refreshFromCloud();
+        },
+        () => {
+          sync.connectionKnown = true;
+          sync.connected = false;
           sync.cloudResolved = false;
-          confirmedCloudRead = false;
           applyLocalFallback();
-          return;
-        }
-        void refreshFromCloud();
-      },
-      () => {
-        sync.connectionKnown = true;
-        sync.connected = false;
-        sync.cloudResolved = false;
-        applyLocalFallback();
-      },
-    );
+        },
+      );
+    }
 
     void AsyncStorage.getItem(storageKey).then((value) => {
       if (!active) return;
       sync.localSnapshot = readStoredBibleReaderPreferences(value) ?? undefined;
       sync.updatedAt = sync.localSnapshot?.updatedAt ?? 0;
       localLoaded = true;
+      // A signed-out reader keeps every preference on the device only.
+      if (!signedIn) {
+        if (sync.localSnapshot) applyLocalFallback();
+        else applySnapshot({ preferences: parsePreferences(null), updatedAt: 0 }, "local");
+        return;
+      }
       // Paint from the on-device snapshot immediately; the cloud copy still
       // reconciles below and only moves the reader when it is genuinely newer.
       if (sync.localSnapshot) applyLocalFallback();
@@ -864,6 +876,10 @@ export function BibleScreen() {
     }).catch(() => {
       if (!active) return;
       localLoaded = true;
+      if (!signedIn) {
+        applySnapshot({ preferences: parsePreferences(null), updatedAt: 0 }, "local");
+        return;
+      }
       if (sync.connected) void refreshFromCloud();
       else if (sync.connectionKnown) applyLocalFallback();
     });
@@ -874,13 +890,13 @@ export function BibleScreen() {
       stopCloudListener();
       stopConnectionListener();
     };
-  }, [state.currentUserId, storageKey]);
+  }, [state.currentUserId, state.isSignedIn, storageKey]);
 
   useEffect(() => {
     if (!storageKey || !preferencesReady || mirrorSession) return;
 
     const sync = readerPreferencesSyncRef.current;
-    if (sync.userId !== state.currentUserId) return;
+    if (sync.userId !== (state.isSignedIn ? state.currentUserId : undefined)) return;
     const payload: BibleReaderPreferences = {
       appTheme: "light",
       bibleVersionId,
@@ -933,14 +949,14 @@ export function BibleScreen() {
     sync.updatedAt = candidate.updatedAt;
     sync.lastSignature = signature;
     void AsyncStorage.setItem(storageKey, serializeStoredBibleReaderPreferences(candidate));
-    if (!sync.connected || !sync.cloudResolved || !state.currentUserId) return;
+    if (!state.isSignedIn || !sync.connected || !sync.cloudResolved || !state.currentUserId) return;
 
     const pendingSave = { userId: state.currentUserId, snapshot: candidate, sync };
     pendingReaderCloudSaveRef.current = pendingSave;
     const timeout = scheduleCloudSave(pendingSave);
 
     return () => clearTimeout(timeout);
-  }, [bibleVersionId, fontId, fontSize, flowingParagraphText, history, mirrorSession, position, preferencesReady, showVerseNumbers, splitMode, splitRatio, splitSecondaryVersionId, splitSyncEnabled, state.currentUserId, storageKey]);
+  }, [bibleVersionId, fontId, fontSize, flowingParagraphText, history, mirrorSession, position, preferencesReady, showVerseNumbers, splitMode, splitRatio, splitSecondaryVersionId, splitSyncEnabled, state.currentUserId, state.isSignedIn, storageKey]);
 
   useEffect(() => {
     return () => {

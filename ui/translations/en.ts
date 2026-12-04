@@ -1,4 +1,12 @@
 export const englishTranslations = {
+  "guest.title": "Members only",
+  "guest.body": "Sign in to open prayers, the community and messages. The Bible, your notes, bookmarks and highlights work without an account.",
+  "guest.action": "Sign in or create account",
+  "guest.readBible": "Read the Bible",
+  "guest.continue": "Continue without an account",
+  "me.guest.title": "Reading as a guest",
+  "me.guest.body": "Your notes, bookmarks, highlights and plans are saved on this device. Sign in when you want to join a community.",
+  "me.guest.action": "Sign in or create account",
   "onboarding.loading": "Opening KOINO",
   "onboarding.welcome.title": "Start with faith. Grow together when you’re ready.",
   "onboarding.welcome.description": "A quiet place for Scripture, prayer and reflection.",

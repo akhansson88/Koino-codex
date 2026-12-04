@@ -3,6 +3,14 @@
 import { type TranslationDictionary } from "@/ui/translations/types";
 
 export const malayTranslations: TranslationDictionary = {
+  "guest.title": "Ahli sahaja",
+  "guest.body": "Log masuk untuk membuka doa, komuniti dan mesej. Alkitab, nota, penanda buku dan sorotan anda berfungsi tanpa akaun.",
+  "guest.action": "Log masuk atau cipta akaun",
+  "guest.readBible": "Baca Alkitab",
+  "guest.continue": "Teruskan tanpa akaun",
+  "me.guest.title": "Anda membaca sebagai tetamu",
+  "me.guest.body": "Nota, penanda buku, sorotan dan pelan anda disimpan pada peranti ini. Log masuk apabila anda mahu menyertai komuniti.",
+  "me.guest.action": "Log masuk atau cipta akaun",
   "onboarding.loading": "Pembukaan KOINO",
   "onboarding.welcome.title": "Mulakan dengan iman. Tumbuh bersama apabila anda sudah bersedia.",
   "onboarding.welcome.description": "Tempat yang tenang untuk Kitab Suci, doa dan renungan.",

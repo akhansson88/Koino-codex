@@ -3,6 +3,14 @@
 import { type TranslationDictionary } from "@/ui/translations/types";
 
 export const arabicTranslations: TranslationDictionary = {
+  "guest.title": "للأعضاء فقط",
+  "guest.body": "سجّل الدخول لفتح الصلوات والمجتمع والرسائل. يعمل الكتاب المقدس وملاحظاتك وإشاراتك وتمييزاتك دون حساب.",
+  "guest.action": "تسجيل الدخول أو إنشاء حساب",
+  "guest.readBible": "اقرأ الكتاب المقدس",
+  "guest.continue": "المتابعة دون حساب",
+  "me.guest.title": "أنت تقرأ كضيف",
+  "me.guest.body": "تُحفظ ملاحظاتك وإشاراتك وتمييزاتك وخططك على هذا الجهاز. سجّل الدخول عندما تريد الانضمام إلى مجتمع.",
+  "me.guest.action": "تسجيل الدخول أو إنشاء حساب",
   "onboarding.loading": "الإفتتاح KOINO",
   "onboarding.welcome.title": "ابدأ بالإيمان. تنمو معًا عندما تكون مستعدًا.",
   "onboarding.welcome.description": "مكان هادئ للكتاب المقدس والصلاة والتأمل.",

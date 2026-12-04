@@ -3,6 +3,14 @@
 import { type TranslationDictionary } from "@/ui/translations/types";
 
 export const spanishTranslations: TranslationDictionary = {
+  "guest.title": "Solo para miembros",
+  "guest.body": "Inicia sesión para abrir oraciones, la comunidad y mensajes. La Biblia, tus notas, marcadores y resaltados funcionan sin cuenta.",
+  "guest.action": "Iniciar sesión o crear cuenta",
+  "guest.readBible": "Leer la Biblia",
+  "guest.continue": "Continuar sin cuenta",
+  "me.guest.title": "Estás leyendo como invitado",
+  "me.guest.body": "Tus notas, marcadores, resaltados y planes se guardan en este dispositivo. Inicia sesión cuando quieras unirte a una comunidad.",
+  "me.guest.action": "Iniciar sesión o crear cuenta",
   "onboarding.loading": "Apertura KOINO",
   "onboarding.welcome.title": "Comience con la fe. Crezcan juntos cuando esté listo.",
   "onboarding.welcome.description": "Un lugar tranquilo para las Escrituras, la oración y la reflexión.",

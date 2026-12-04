@@ -81,19 +81,20 @@ function RootNavigator() {
   const reducedMotion = useReducedMotion();
   const onboarding = useOnboardingProgress();
   const { scheme } = useTheme();
-  const { authReady, currentUserId } = useKoinoFields(["authReady", "currentUserId"]);
+  const { authReady, currentUserId, isSignedIn } = useKoinoFields(["authReady", "currentUserId", "isSignedIn"]);
   // The encryption boundary has resolved Firebase before mounting this stack.
-  const userId = authReady ? currentUserId : auth.currentUser?.uid;
+  const userId = isSignedIn ? (authReady ? currentUserId : auth.currentUser?.uid) : undefined;
   const [routeUserId, setRouteUserId] = useState(userId);
   const pruningPreviousSession = Boolean(routeUserId && routeUserId !== userId);
+  const onboardingActive = isSignedIn && onboarding.pending;
   useEffect(() => { setRouteUserId(userId); }, [userId]);
 
   return (
     <>
-      {!onboarding.pending ? <NotificationRuntime /> : null}
-      {!onboarding.pending ? <PresenceRuntime /> : null}
-      {!onboarding.pending ? <EventReminderRuntime /> : null}
-      {!onboarding.pending ? <FastingReminderRuntime /> : null}
+      {!onboardingActive && isSignedIn ? <NotificationRuntime /> : null}
+      {!onboardingActive && isSignedIn ? <PresenceRuntime /> : null}
+      {!onboardingActive ? <EventReminderRuntime /> : null}
+      {!onboardingActive ? <FastingReminderRuntime /> : null}
       <PendingJoinRuntime />
       <StatusBar style={scheme === "dark" ? "light" : "dark"} backgroundColor={colors.background} />
       <Stack
@@ -112,12 +113,22 @@ function RootNavigator() {
       >
         <Stack.Screen name="index" options={{ gestureEnabled: false, headerShown: false }} />
         <Stack.Screen name="join" options={{ headerShown: false }} />
+        <Stack.Screen name="welcome" options={{ gestureEnabled: false, headerShown: false, presentation: "modal" }} />
         <Stack.Protected guard={!pruningPreviousSession}>
           <Stack.Screen name="reset-password" options={{ gestureEnabled: false, headerShown: false }} />
           <Stack.Screen name="native-search-check" />
           <Stack.Screen name="native-encryption-check" />
           <Stack.Screen name="_sitemap" />
           <Stack.Screen name="+not-found" />
+          {/* Private reading lives on the device and works without an account. */}
+          <Stack.Screen name="bible-plans" options={{ headerShown: false }} />
+          <Stack.Screen name="bookmarks" options={{ headerShown: false }} />
+          <Stack.Screen name="fasting" options={{ headerShown: false }} />
+          <Stack.Screen name="me/history" options={{ headerShown: false }} />
+          <Stack.Screen name="me/[id]" options={{ headerShown: false }} />
+        </Stack.Protected>
+        <Stack.Protected guard={!onboardingActive && !pruningPreviousSession}>
+          <Stack.Screen name="(tabs)" options={{ gestureEnabled: false, headerShown: false }} />
         </Stack.Protected>
         <Stack.Protected guard={Boolean(userId) && !pruningPreviousSession && !onboarding.pending}>
           <Stack.Screen
@@ -138,9 +149,6 @@ function RootNavigator() {
           <Stack.Screen name="event-details" options={{ headerShown: false }} />
           <Stack.Screen name="community-statistics" options={{ headerShown: false }} />
           <Stack.Screen name="creator" options={{ headerShown: false }} />
-          <Stack.Screen name="bible-plans" options={{ headerShown: false }} />
-          <Stack.Screen name="bookmarks" options={{ headerShown: false }} />
-          <Stack.Screen name="fasting" options={{ headerShown: false }} />
           <Stack.Screen name="group-fasting" options={{ headerShown: false }} />
           <Stack.Screen name="donation-amount" options={{ headerShown: false }} />
           <Stack.Screen name="donation-confirm" options={{ headerShown: false }} />
@@ -154,9 +162,6 @@ function RootNavigator() {
           <Stack.Screen name="friends-settings" options={{ headerShown: true }} />
           <Stack.Screen name="dm/[threadId]" options={{ headerShown: true }} />
           <Stack.Screen name="person/[uid]" options={{ headerShown: true }} />
-          <Stack.Screen name="me/history" options={{ headerShown: false }} />
-          <Stack.Screen name="me/[id]" options={{ headerShown: false }} />
-          <Stack.Screen name="(tabs)" options={{ gestureEnabled: false, headerShown: false }} />
         </Stack.Protected>
       </Stack>
     </>
@@ -170,14 +175,14 @@ function RootNavigator() {
 function PendingJoinRuntime() {
   const router = useRouter();
   const onboarding = useOnboardingProgress();
-  const { currentUserId } = useKoinoFields(["currentUserId"]);
+  const { currentUserId, isSignedIn } = useKoinoFields(["currentUserId", "isSignedIn"]);
 
   useEffect(() => {
-    if (!currentUserId || onboarding.pending) return;
+    if (!isSignedIn || !currentUserId || onboarding.pending) return;
     const code = takePendingJoinCode();
     if (!code) return;
     router.push(`/join?code=${encodeURIComponent(code)}` as never);
-  }, [currentUserId, onboarding.pending, router]);
+  }, [currentUserId, isSignedIn, onboarding.pending, router]);
 
   return null;
 }

@@ -57,7 +57,7 @@ function useLocalJournalDay() {
   return day;
 }
 
-const journalFields = ["authError", "biblePlans", "currentUserId", "groups", "journalEntries", "journalShareGroupId", "prayerNotifications", "users"] as const;
+const journalFields = ["authError", "biblePlans", "currentUserId", "groups", "isSignedIn", "journalEntries", "journalShareGroupId", "prayerNotifications", "users"] as const;
 
 type DraftAudience = { groupId: string };
 type DraftFeedback = "me.journey.composer.communityChanged" | "me.journey.composer.saveFailed" | "me.journey.composer.shareUnconfirmed";
@@ -224,8 +224,8 @@ function JournalContent({ state }: { state: Pick<KoinoState, typeof journalField
         <BodyText muted>{t("me.description")}</BodyText>
       </View>
 
-      <CreatorCard userId={state.currentUserId} />
-      <FriendsSettingsRow />
+      {state.isSignedIn ? <CreatorCard userId={state.currentUserId} /> : <GuestAccountCard />}
+      {state.isSignedIn ? <FriendsSettingsRow /> : null}
 
       <ReflectTodayCard
         completed={Boolean(todaysReflection)}
@@ -298,7 +298,7 @@ function JournalContent({ state }: { state: Pick<KoinoState, typeof journalField
 
       <MeBiblePlans plans={state.biblePlans} userId={state.currentUserId} />
 
-      <MePrayers notifications={state.prayerNotifications} users={state.users} />
+      {state.isSignedIn ? <MePrayers notifications={state.prayerNotifications} users={state.users} /> : null}
 
       <FeedbackCard />
 
@@ -332,6 +332,42 @@ function JournalContent({ state }: { state: Pick<KoinoState, typeof journalField
       />
 
     </AppScreen>
+  );
+}
+
+function GuestAccountCard() {
+  const { t } = useAppTranslation();
+  return (
+    <Card style={{ gap: 12 }}>
+      <View style={{ alignItems: "center", flexDirection: "row", gap: 12 }}>
+        <View
+          style={{
+            alignItems: "center",
+            backgroundColor: shadcn.secondary,
+            borderCurve: "continuous",
+            borderRadius: radius.lg,
+            height: 40,
+            justifyContent: "center",
+            width: 40,
+          }}
+        >
+          <Feather name="user" size={18} color={colors.muted} />
+        </View>
+        <View style={{ flex: 1, gap: 3 }}>
+          <Text style={[typography.cardTitle, { color: colors.ink }]}>{t("me.guest.title")}</Text>
+          <BodyText muted>{t("me.guest.body")}</BodyText>
+        </View>
+      </View>
+      <Button
+        icon="log-in"
+        onPress={() => router.push("/welcome" as never)}
+        size="sm"
+        style={{ alignSelf: "flex-start" }}
+        variant="outline"
+      >
+        {t("me.guest.action")}
+      </Button>
+    </Card>
   );
 }
 

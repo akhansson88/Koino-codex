@@ -615,6 +615,8 @@ export type GroupFast = {
 
 export type KoinoState = {
   authReady: boolean;
+  /** True only for an account; a signed-out reader uses the device-local guest id. */
+  isSignedIn: boolean;
   signOutIncomplete: boolean;
   profileReady: boolean;
   userGroupsReady: boolean;

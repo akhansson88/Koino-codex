@@ -3,6 +3,14 @@
 import { type TranslationDictionary } from "@/ui/translations/types";
 
 export const frenchTranslations: TranslationDictionary = {
+  "guest.title": "Réservé aux membres",
+  "guest.body": "Connectez-vous pour ouvrir les prières, la communauté et les messages. La Bible, vos notes, favoris et surlignages fonctionnent sans compte.",
+  "guest.action": "Se connecter ou créer un compte",
+  "guest.readBible": "Lire la Bible",
+  "guest.continue": "Continuer sans compte",
+  "me.guest.title": "Vous lisez en tant qu’invité",
+  "me.guest.body": "Vos notes, favoris, surlignages et plans sont enregistrés sur cet appareil. Connectez-vous pour rejoindre une communauté.",
+  "me.guest.action": "Se connecter ou créer un compte",
   "onboarding.loading": "Ouverture KOINO",
   "onboarding.welcome.title": "Commencez par la foi. Grandissez ensemble lorsque vous êtes prêt.",
   "onboarding.welcome.description": "Un lieu calme pour l'Écriture, la prière et la réflexion.",

@@ -3,6 +3,14 @@
 import { type TranslationDictionary } from "@/ui/translations/types";
 
 export const swedishTranslations: TranslationDictionary = {
+  "guest.title": "Endast medlemmar",
+  "guest.body": "Logga in för att öppna böner, gemenskapen och meddelanden. Bibeln, dina anteckningar, bokmärken och markeringar fungerar utan konto.",
+  "guest.action": "Logga in eller skapa konto",
+  "guest.readBible": "Läs Bibeln",
+  "guest.continue": "Fortsätt utan konto",
+  "me.guest.title": "Du läser som gäst",
+  "me.guest.body": "Dina anteckningar, bokmärken, markeringar och planer sparas på den här enheten. Logga in när du vill vara med i en gemenskap.",
+  "me.guest.action": "Logga in eller skapa konto",
   "onboarding.loading": "Öppnar KOINO",
   "onboarding.welcome.title": "Börja med tron. Väx tillsammans när du är redo.",
   "onboarding.welcome.description": "En stilla plats för bibelläsning, bön och reflektion.",

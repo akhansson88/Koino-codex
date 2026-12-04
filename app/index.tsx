@@ -2,7 +2,6 @@ import { Redirect } from "expo-router";
 import { useState } from "react";
 import { ActivityIndicator, View } from "react-native";
 
-import { OnboardingScreen } from "@/features/onboarding-screen";
 import { VerifyEmailScreen } from "@/features/verify-email-screen";
 import { OnboardingJourney } from "@/features/onboarding-journey";
 import { OnboardingGuide } from "@/features/onboarding-guide";
@@ -14,7 +13,7 @@ import { useOnboardingProgress } from "@/ui/onboarding-progress";
 import { colors } from "@/ui/theme";
 
 export default function Index() {
-  const state = useKoinoFields(["authReady", "currentUserId", "signOutIncomplete", "emailVerified"]);
+  const state = useKoinoFields(["authReady", "currentUserId", "isSignedIn", "signOutIncomplete", "emailVerified"]);
   const onboarding = useOnboardingProgress();
   const { t } = useAppTranslation();
 
@@ -29,17 +28,17 @@ export default function Index() {
     );
   }
 
-  if (state.currentUserId) {
+  if (state.isSignedIn) {
     if (!state.emailVerified) return <VerifyEmailScreen />;
     if (onboarding.pending) {
       return onboarding.journey
-        ? <OnboardingGuide key={state.currentUserId} userId={state.currentUserId} journey={onboarding.journey} />
-        : <OnboardingJourney key={state.currentUserId} userId={state.currentUserId} />;
+        ? <OnboardingGuide key={state.currentUserId} userId={state.currentUserId as string} journey={onboarding.journey} />
+        : <OnboardingJourney key={state.currentUserId} userId={state.currentUserId as string} />;
     }
-    return <Redirect href="/(tabs)" />;
   }
 
-  return <OnboardingScreen />;
+  // The Bible is the app's front door for readers with and without an account.
+  return <Redirect href="/(tabs)/bible" />;
 }
 
 function SignOutRecovery() {

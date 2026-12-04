@@ -3,6 +3,14 @@
 import { type TranslationDictionary } from "@/ui/translations/types";
 
 export const danishTranslations: TranslationDictionary = {
+  "guest.title": "Kun for medlemmer",
+  "guest.body": "Log ind for at åbne bønner, fællesskabet og beskeder. Bibelen, dine noter, bogmærker og markeringer virker uden en konto.",
+  "guest.action": "Log ind eller opret konto",
+  "guest.readBible": "Læs Bibelen",
+  "guest.continue": "Fortsæt uden en konto",
+  "me.guest.title": "Du læser som gæst",
+  "me.guest.body": "Dine noter, bogmærker, markeringer og planer gemmes på denne enhed. Log ind, når du vil være med i et fællesskab.",
+  "me.guest.action": "Log ind eller opret konto",
   "onboarding.loading": "Åbning KOINO",
   "onboarding.welcome.title": "Start med tro. Voks sammen, når du er klar.",
   "onboarding.welcome.description": "Et roligt sted for Skriften, bøn og eftertanke.",

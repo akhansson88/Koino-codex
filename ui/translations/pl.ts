@@ -3,6 +3,14 @@
 import { type TranslationDictionary } from "@/ui/translations/types";
 
 export const polishTranslations: TranslationDictionary = {
+  "guest.title": "Tylko dla członków",
+  "guest.body": "Zaloguj się, aby otworzyć modlitwy, społeczność i wiadomości. Biblia, notatki, zakładki i wyróżnienia działają bez konta.",
+  "guest.action": "Zaloguj się lub utwórz konto",
+  "guest.readBible": "Czytaj Biblię",
+  "guest.continue": "Kontynuuj bez konta",
+  "me.guest.title": "Czytasz jako gość",
+  "me.guest.body": "Twoje notatki, zakładki, wyróżnienia i plany są zapisywane na tym urządzeniu. Zaloguj się, gdy chcesz dołączyć do społeczności.",
+  "me.guest.action": "Zaloguj się lub utwórz konto",
   "onboarding.loading": "Otwarcie KOINO",
   "onboarding.welcome.title": "Zacznij od wiary. Rozwijajcie się razem, kiedy będziecie gotowi.",
   "onboarding.welcome.description": "Ciche miejsce na Pismo Święte, modlitwę i refleksję.",

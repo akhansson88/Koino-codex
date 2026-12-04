@@ -3,6 +3,14 @@
 import { type TranslationDictionary } from "@/ui/translations/types";
 
 export const icelandicTranslations: TranslationDictionary = {
+  "guest.title": "Aðeins fyrir meðlimi",
+  "guest.body": "Skráðu þig inn til að opna bænir, samfélagið og skilaboð. Biblían, athugasemdirnar, bókamerkin og merkingarnar þínar virka án reiknings.",
+  "guest.action": "Skrá inn eða búa til reikning",
+  "guest.readBible": "Lesa Biblíuna",
+  "guest.continue": "Halda áfram án reiknings",
+  "me.guest.title": "Þú ert að lesa sem gestur",
+  "me.guest.body": "Athugasemdirnar, bókamerkin, merkingarnar og áætlanir þínar eru vistaðar á þessu tæki. Skráðu þig inn þegar þú vilt vera í samfélagi.",
+  "me.guest.action": "Skrá inn eða búa til reikning",
   "onboarding.loading": "Opnun KOINO",
   "onboarding.welcome.title": "Byrjaðu á trú. Vaxið saman þegar þið eruð tilbúin.",
   "onboarding.welcome.description": "Rólegur staður fyrir Ritningu, bæn og íhugun.",

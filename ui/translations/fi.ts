@@ -3,6 +3,14 @@
 import { type TranslationDictionary } from "@/ui/translations/types";
 
 export const finnishTranslations: TranslationDictionary = {
+  "guest.title": "Vain jäsenille",
+  "guest.body": "Kirjaudu sisään avataksesi rukoukset, yhteisön ja viestit. Raamattu, muistiinpanosi, kirjanmerkit ja korostukset toimivat ilman tiliä.",
+  "guest.action": "Kirjaudu sisään tai luo tili",
+  "guest.readBible": "Lue Raamattua",
+  "guest.continue": "Jatka ilman tiliä",
+  "me.guest.title": "Luet vieraana",
+  "me.guest.body": "Muistiinpanosi, kirjanmerkkisi, korostuksesi ja suunnitelmasi tallennetaan tähän laitteeseen. Kirjaudu sisään, kun haluat liittyä yhteisöön.",
+  "me.guest.action": "Kirjaudu sisään tai luo tili",
   "onboarding.loading": "Avaus KOINO",
   "onboarding.welcome.title": "Aloita uskosta. Kasvakaa yhdessä, kun olette valmiita.",
   "onboarding.welcome.description": "Rauhallinen paikka Raamatulle, rukoukselle ja pohdiskelulle.",

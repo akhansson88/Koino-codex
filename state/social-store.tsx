@@ -29,7 +29,7 @@ function rows<T>(value: unknown): T[] {
 }
 
 export function SocialProvider({ children }: PropsWithChildren) {
-  const { currentUserId, emailVerified } = useKoinoFields(["currentUserId", "emailVerified"]);
+  const { currentUserId, emailVerified, isSignedIn } = useKoinoFields(["currentUserId", "emailVerified", "isSignedIn"]);
   const [friends, setFriends] = useState<FriendRow[]>([]);
   const [threads, setThreads] = useState<DmThreadRow[]>([]);
   const [blocks, setBlocks] = useState<string[]>([]);
@@ -37,7 +37,7 @@ export function SocialProvider({ children }: PropsWithChildren) {
   const flushing = useRef(false);
 
   useEffect(() => {
-    if (!currentUserId || !emailVerified) {
+    if (!isSignedIn || !currentUserId || !emailVerified) {
       setFriends([]);
       setThreads([]);
       setBlocks([]);
@@ -71,10 +71,10 @@ export function SocialProvider({ children }: PropsWithChildren) {
       active = false;
       unsubs.forEach((unsubscribe) => unsubscribe());
     };
-  }, [currentUserId, emailVerified]);
+  }, [currentUserId, emailVerified, isSignedIn]);
 
   const flushOutbox = useCallback(async () => {
-    if (!currentUserId || flushing.current) return;
+    if (!isSignedIn || !currentUserId || flushing.current) return;
     flushing.current = true;
     try {
       const pending = await readDmOutbox();
@@ -96,16 +96,16 @@ export function SocialProvider({ children }: PropsWithChildren) {
     } finally {
       flushing.current = false;
     }
-  }, [currentUserId]);
+  }, [currentUserId, isSignedIn]);
 
   useEffect(() => {
-    if (!currentUserId) return;
+    if (!isSignedIn || !currentUserId) return;
     void flushOutbox();
     const subscription = AppState.addEventListener("change", (state) => {
       if (state === "active") void flushOutbox();
     });
     return () => subscription.remove();
-  }, [currentUserId, flushOutbox]);
+  }, [currentUserId, flushOutbox, isSignedIn]);
 
   const value = useMemo<SocialContextValue>(() => {
     const sortedFriends = [...friends].sort((a, b) => a.name.localeCompare(b.name));

@@ -132,6 +132,14 @@ import { clearEncryptedImages } from "@/state/supabase-storage";
 import { clearAudioCache, copyAudioForPrivate, copyAudioForShare, deleteAudioClip } from "@/state/audio-storage";
 import { deleteFeedItemWithChildren } from "@/state/store/feed-operations";
 import { normalizePostKind } from "@/state/product";
+import {
+  GUEST_USER_ID,
+  applyGuestAction,
+  emptyGuestData,
+  readGuestData,
+  writeGuestData,
+  type GuestData,
+} from "@/state/guest-data";
 
 // Legacy records can still carry a retired encrypted object where an image URL
 // used to be. Native Image views crash on that shape, so only a real URL is
@@ -673,6 +681,57 @@ export function KoinoProvider({ children }: PropsWithChildren) {
     if (auth.currentUser === current) setEmailVerified(current.emailVerified);
     return current.emailVerified;
   }, []);
+
+  const guestDataRef = useRef<GuestData | null>(null);
+  const guestLoadGeneration = useRef(0);
+
+  const applyGuestData = useCallback((data: GuestData) => {
+    setJournalEntries(data.journalEntries);
+    setSavedVerses(data.savedVerses);
+    setBookmarkCollections(data.bookmarkCollections);
+    setBibleRibbons(data.bibleRibbons);
+    setBibleHighlights(data.bibleHighlights);
+    setBibleHighlightColors(data.bibleHighlightColors);
+    setBiblePlans(data.biblePlans);
+    setFasts(data.fasts);
+    setBookmarksLoaded(true);
+    setFastsReady(true);
+  }, []);
+
+  // A signed-out reader keeps every private record on this device. The guest
+  // records are loaded only when no account owns the session, so signing in
+  // still shows the account's own journal, bookmarks and plans.
+  useEffect(() => {
+    if (!authReady) return;
+    if (firebaseUser) {
+      if (guestDataRef.current) {
+        // Never show a previous guest's private records inside an account.
+        guestDataRef.current = null;
+        setJournalEntries([]);
+        setSavedVerses([]);
+        setBookmarkCollections([]);
+        setBibleRibbons([]);
+        setBibleHighlights([]);
+        setBibleHighlightColors([]);
+        setBiblePlans([]);
+        setFasts([]);
+        setBookmarksLoaded(false);
+        setFastsReady(false);
+      }
+      guestLoadGeneration.current += 1;
+      return;
+    }
+    let active = true;
+    const generation = ++guestLoadGeneration.current;
+    void readGuestData().then((data) => {
+      if (!active || generation !== guestLoadGeneration.current || auth.currentUser) return;
+      guestDataRef.current = data;
+      applyGuestData(data);
+    });
+    return () => {
+      active = false;
+    };
+  }, [applyGuestData, authReady, firebaseUser?.uid]);
 
   useEffect(() => {
     let previousUserId: string | undefined;
@@ -1428,10 +1487,11 @@ export function KoinoProvider({ children }: PropsWithChildren) {
 
     return {
       authReady,
+      isSignedIn: Boolean(firebaseUser),
       signOutIncomplete,
       profileReady,
       userGroupsReady,
-      currentUserId: firebaseUser?.uid,
+      currentUserId: firebaseUser?.uid ?? (authReady ? GUEST_USER_ID : undefined),
       currentGroupId: profile?.currentGroupId ?? undefined,
       journalShareGroupId,
       authEmail: firebaseUser?.email ?? profile?.email ?? undefined,
@@ -1588,6 +1648,15 @@ export function KoinoProvider({ children }: PropsWithChildren) {
         throw new Error("This prayer session is no longer available.");
       }
       setAuthError(undefined);
+      if (!firebaseUser) {
+        const next = applyGuestAction(action, guestDataRef.current ?? emptyGuestData());
+        if (next) {
+          guestDataRef.current = next;
+          applyGuestData(next);
+          void writeGuestData(next);
+          return;
+        }
+      }
       const generation = sessionGeneration();
       const journalScope = action.type === "createJournalEntry" || action.type === "updateJournalEntry" ? action.journalScope : undefined;
       const sharedJournalMutation = action.type === "createJournalEntry" && action.shareWithGroup;
@@ -4285,6 +4354,7 @@ export function KoinoProvider({ children }: PropsWithChildren) {
       prayerNotificationsHasMore,
       prayerNotificationsLoadingMore,
       refreshVerifiedEmail,
+      applyGuestData,
       activityNotifications,
       privateCheckIns,
       privateCheckInsHasMore,

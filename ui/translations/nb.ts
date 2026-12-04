@@ -3,6 +3,14 @@
 import { type TranslationDictionary } from "@/ui/translations/types";
 
 export const norwegianTranslations: TranslationDictionary = {
+  "guest.title": "Kun for medlemmer",
+  "guest.body": "Logg inn for å åpne bønner, fellesskapet og meldinger. Bibelen, notatene, bokmerkene og markeringene dine fungerer uten en konto.",
+  "guest.action": "Logg inn eller opprett konto",
+  "guest.readBible": "Les Bibelen",
+  "guest.continue": "Fortsett uten en konto",
+  "me.guest.title": "Du leser som gjest",
+  "me.guest.body": "Notatene, bokmerkene, markeringene og planene dine lagres på denne enheten. Logg inn når du vil være med i et fellesskap.",
+  "me.guest.action": "Logg inn eller opprett konto",
   "onboarding.loading": "Åpning KOINO",
   "onboarding.welcome.title": "Start med tro. Voks sammen når du er klar.",
   "onboarding.welcome.description": "Et stille sted for Skriften, bønn og ettertanke.",
