@@ -1,23 +1,19 @@
 import { Feather } from "@expo/vector-icons";
 import { memo } from "react";
 import { Pressable, Text, View } from "react-native";
-import Animated, { useAnimatedStyle, type SharedValue } from "react-native-reanimated";
+import { type SharedValue } from "react-native-reanimated";
 import { useAppTranslation } from "@/ui/app-language";
 import { radius, typography } from "@/ui/theme";
 import { type FeatherName, type ReaderPalette } from "@/features/bible-reader/types";
 
-function ChapterTitle({ title, index, cursor, previous, next, color }: {
+function ChapterTitle({ title, color }: {
   title: string; index: number; cursor: SharedValue<number>; previous?: string; next?: string; color: string;
 }) {
-  // Fade through, so neighboring chapter numbers never combine into a false label.
-  const currentStyle = useAnimatedStyle(() => ({ opacity: Math.max(0, 1 - Math.abs(cursor.value - index) * 2) }), [index]);
-  const previousStyle = useAnimatedStyle(() => ({ opacity: Math.max(0, Math.min(1, (index - cursor.value) * 2 - 1)) }), [index]);
-  const nextStyle = useAnimatedStyle(() => ({ opacity: Math.max(0, Math.min(1, (cursor.value - index) * 2 - 1)) }), [index]);
+  // One stable reference. Animating three labels over each other made the
+  // header blank at the midpoint and could truncate the incoming title.
   const textStyle = { color, fontFamily: "Inter_500Medium", fontSize: 17, letterSpacing: -0.2, lineHeight: 24 };
   return <View style={{ flexShrink: 1, minWidth: 0 }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-    <Animated.Text numberOfLines={1} ellipsizeMode="middle" style={[textStyle, currentStyle]}>{title}</Animated.Text>
-    <Animated.Text numberOfLines={1} ellipsizeMode="middle" style={[textStyle, { position: "absolute", left: 0, right: 0, top: 0 }, previousStyle]}>{previous}</Animated.Text>
-    <Animated.Text numberOfLines={1} ellipsizeMode="middle" style={[textStyle, { position: "absolute", left: 0, right: 0, top: 0 }, nextStyle]}>{next}</Animated.Text>
+    <Text numberOfLines={1} ellipsizeMode="middle" style={textStyle}>{title}</Text>
   </View>;
 }
 

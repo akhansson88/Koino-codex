@@ -1,7 +1,7 @@
 import { forwardRef, memo, useCallback, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState, type ReactElement, type RefObject } from "react";
 import { View, type LayoutChangeEvent } from "react-native";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
-import Animated, { cancelAnimation, ReduceMotion, useAnimatedStyle, useSharedValue, withSpring, withTiming, type SharedValue } from "react-native-reanimated";
+import Animated, { cancelAnimation, useAnimatedStyle, useSharedValue, withSpring, withTiming, type SharedValue } from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
 import type { BiblePosition } from "@/features/bible-canon";
 import { chapterDragProgress, chapterGestureIntent, chapterIndex, chapterSwipeStep, type ChapterStep } from "./chapter-navigation";
@@ -11,6 +11,10 @@ import type { ChapterPage } from "./chapter-window";
 // Clamp the first crossing instead of holding input through a nearly critical
 // spring's invisible tail after the page already looks stationary.
 const settleSpring = { stiffness: 300, damping: 28, mass: 1, overshootClamping: true, energyThreshold: 0.000001 };
+// A spring can keep an invisible sub-pixel tail for seconds after the page looks
+// settled. Commit when the visible turn is done so the chapter reference cannot
+// lag behind the page by the length of that tail.
+const settleCommitMs = 300;
 
 export function useChapterCursor(position: BiblePosition) {
   return useSharedValue(chapterIndex(position));
@@ -50,8 +54,8 @@ type PagerProps = {
 
 type PageRequest = { epoch: number; source: string; target: string; direction: ChapterStep; phase: "waiting" | "animating" | "handoff" };
 
-const PagerCell = memo(function PagerCell({ page, active, cursor, width, reducedMotion, pan, pinch, wrapNativeGesture, layoutKey, onReady, children }: {
-  page: ChapterPage; active: boolean; cursor: SharedValue<number>; width: number; reducedMotion: boolean;
+const PagerCell = memo(function PagerCell({ page, active, cursor, dragging, width, reducedMotion, backgroundColor, pan, pinch, wrapNativeGesture, layoutKey, onReady, children }: {
+  page: ChapterPage; active: boolean; cursor: SharedValue<number>; dragging: SharedValue<boolean>; width: number; reducedMotion: boolean; backgroundColor: string;
   pan: ReturnType<typeof Gesture.Pan>; pinch?: ReturnType<typeof Gesture.Pinch>; wrapNativeGesture: boolean; layoutKey: string; onReady: (key: string) => void; children: ReactElement;
 }) {
   const measured = useRef(false);
@@ -63,10 +67,16 @@ const PagerCell = memo(function PagerCell({ page, active, cursor, width, reduced
   }, [active, pan, pinch, wrapNativeGesture]);
   const style = useAnimatedStyle(() => {
     const distance = index - cursor.value;
-    return reducedMotion
-      ? { opacity: Math.max(0, 1 - Math.abs(distance)), transform: [{ translateX: 0 }] }
-      : { opacity: 1, transform: [{ translateX: distance * width }] };
-  }, [cursor, index, width, reducedMotion]);
+    if (reducedMotion) {
+      // Direct manipulation still tracks the finger, but a programmatic page
+      // turn is a hard cut. Crossfading two full pages in place made the
+      // chapter heading and text ghost over each other (a visible flicker).
+      return dragging.value
+        ? { opacity: 1, transform: [{ translateX: distance * width }] }
+        : { opacity: Math.abs(distance) <= 0.5 ? 1 : 0, transform: [{ translateX: 0 }] };
+    }
+    return { opacity: 1, transform: [{ translateX: distance * width }] };
+  }, [cursor, dragging, index, width, reducedMotion]);
 
   useEffect(() => {
     if (!page.chapter) return;
@@ -82,7 +92,7 @@ const PagerCell = memo(function PagerCell({ page, active, cursor, width, reduced
       measured.current = nativeEvent.layout.width > 0 && nativeEvent.layout.height > 0;
       if (measured.current && page.chapter) onReady(page.key);
     }}
-    style={[{ position: "absolute", top: 0, bottom: 0, left: 0, right: 0 }, style]}
+    style={[{ position: "absolute", top: 0, bottom: 0, left: 0, right: 0, backgroundColor }, style]}
   >
     {nativeScroll
       ? <GestureDetector gesture={nativeScroll}>{children}</GestureDetector>
@@ -244,13 +254,21 @@ export const ChapterPager = forwardRef<ChapterPagerHandle, PagerProps>(function 
     const token = pending.epoch;
     const destination = target.index;
     if (reducedMotion) {
-      cursor.value = withTiming(destination, { duration: 120, reduceMotion: ReduceMotion.Never }, finished => {
-        if (finished) scheduleOnRN(finishStep, token);
-      });
+      // A hard cut is the accessible page turn: no spring, and no crossfade
+      // of two opaque pages over each other. Commit on the next tick so the
+      // new page is already in place when the old one disappears.
+      cursor.value = destination;
+      scheduleOnRN(finishStep, token);
     } else {
       cursor.value = withSpring(destination, settleSpring, finished => {
         if (finished) scheduleOnRN(finishStep, token);
       });
+      stepTimerRef.current = setTimeout(() => {
+        stepTimerRef.current = undefined;
+        const pendingNow = request.current;
+        if (!mounted.current || !pendingNow || pendingNow.epoch !== token || pendingNow.phase !== "animating") return;
+        scheduleOnRN(finishStep, token);
+      }, settleCommitMs);
     }
   }, [clearStepTimer, pages, readyRevision, requestRevision]);
 
@@ -314,8 +332,8 @@ export const ChapterPager = forwardRef<ChapterPagerHandle, PagerProps>(function 
 
   return <GestureDetector gesture={pan}>
     <View ref={props.viewportRef} collapsable={false} onLayout={props.onLayout} style={{ flex: 1, overflow: "hidden", backgroundColor: props.backgroundColor }}>
-      {pages.map(page => <PagerCell key={page.key} page={page} active={page.key === currentKey} cursor={cursor} width={width}
-        reducedMotion={reducedMotion} pan={pan} pinch={props.pinch} wrapNativeGesture={props.wrapNativeGesture ?? true} layoutKey={layoutKey} onReady={markReady}>
+      {pages.map(page => <PagerCell key={page.key} page={page} active={page.key === currentKey} cursor={cursor} dragging={dragging} width={width}
+        reducedMotion={reducedMotion} backgroundColor={props.backgroundColor} pan={pan} pinch={props.pinch} wrapNativeGesture={props.wrapNativeGesture ?? true} layoutKey={layoutKey} onReady={markReady}>
         {props.renderPage(page, page.key === currentKey, pan)}
       </PagerCell>)}
     </View>

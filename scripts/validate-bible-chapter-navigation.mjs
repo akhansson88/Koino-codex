@@ -238,10 +238,11 @@ try {
 
   await mount({ reducedMotion: true });
   assert.ok(renderer.root.findAllByType("AnimatedView").every(node => node.props.style[1].transform[0].translateX === 0));
+  assert.ok(renderer.root.findAllByType("AnimatedView").every(node => node.props.style[1].opacity === 0 || node.props.style[1].opacity === 1),
+    "Reduced motion never crossfades two full pages in place");
   await act(async () => { pagerRef.current.step(-1); });
-  assert.equal(test.animations.at(-1).animation, "timing");
-  assert.equal(test.animations.at(-1).config.duration, 120);
-  await finishAnimations(); assert.equal(commits[0], pages[0].key);
+  assert.equal(test.animations.length, 0, "Reduced motion turns the page as a hard cut instead of an animation");
+  assert.equal(commits[0], pages[0].key);
   await unmount();
 
   await mount();
@@ -296,8 +297,10 @@ try {
     await act(async () => { renderer = create(React.createElement(BibleReaderHeader, {
       title: "John 3", chapterIndex: 3, chapterCursor: headerCursor, previousChapterTitle: "John 2", nextChapterTitle: "John 4", palette: {},
     })); });
-    const visibleTitles = renderer.root.findAllByType("AnimatedText").filter(node => node.props.style.at(-1).opacity > 0);
-    assert.ok(visibleTitles.length <= 1, "Chapter labels fade through without overlapping into a misleading chapter number");
+    const chapterTitles = renderer.root.findAllByType("Text")
+      .filter(node => typeof node.props.children === "string" && /^John \d+$/.test(node.props.children));
+    assert.equal(chapterTitles.length, 1, "Exactly one chapter reference stays visible throughout the turn");
+    assert.equal(chapterTitles[0].props.children, "John 3", "The reference changes only when the chapter commits");
     await unmount();
   }
 
