@@ -1,8 +1,8 @@
 import { useBibleBookLanguage } from "@/features/use-bible-book-language";
 import { AppSheet, type AppSheetHandle } from "@/ui/app-sheet";
 import { Feather } from "@expo/vector-icons";
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { Pressable, ScrollView, Text, useWindowDimensions, View } from "react-native";
+import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { ActivityIndicator, Pressable, ScrollView, Text, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
   buildBibleVerse,
@@ -23,7 +23,7 @@ import {
   highlightTime,
   chapterLabel,
 } from "@/features/bible-reader/verse-helpers";
-import { ScriptureSearchContent } from "@/features/bible-search/search-content";
+const LazyScriptureSearchContent = lazy(() => import("@/features/bible-search/search-content").then(module => ({ default: module.ScriptureSearchContent })));
 import { BibleSheetTop, bibleSheetHorizontalPadding } from "@/features/bible-reader/sheet-primitives";
 import { ReaderCircleButton } from "@/features/bible-reader/header";
 import {
@@ -295,11 +295,15 @@ export function BibleDrawer({
               />
             </View>
           ) : null}
-          {stage === "search" ? <ScriptureSearchContent
-            bibleVersionId={bibleVersionId} visible={visible} palette={palette}
-            onBrowse={() => setStage("book")}
-            onSelect={(verse) => { const position = biblePositionFromVerse(verse, bibleVersionId); if (position) onSelect(position); }}
-          /> : <ScrollView
+          {stage === "search" ? (
+            <Suspense fallback={<View style={{ flex: 1, alignItems: "center", justifyContent: "center" }}><ActivityIndicator color={palette.text} /></View>}>
+              <LazyScriptureSearchContent
+                bibleVersionId={bibleVersionId} visible={visible} palette={palette}
+                onBrowse={() => setStage("book")}
+                onSelect={(verse) => { const position = biblePositionFromVerse(verse, bibleVersionId); if (position) onSelect(position); }}
+              />
+            </Suspense>
+          ) : <ScrollView
             key={stage}
             ref={drawerScrollRef}
             style={{ flex: 1, minHeight: 0 }}
