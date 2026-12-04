@@ -18,3 +18,11 @@ test("topic autocomplete respects limits, exact matches, and stability", () => {
   assert.ok(!suggestTopics("anxiety", 5).includes("anxiety"));
   assert.deepEqual(suggestTopics("anx", 2), suggestTopics("anx", 2));
 });
+
+test("Swedish topic autocomplete uses reviewed Swedish concepts", () => {
+  assert.ok(suggestTopics("förl", 5, "sv").includes("förlåtelse"));
+  assert.ok(suggestTopics("ang", 5, "sv").includes("ångest"));
+  assert.ok(suggestTopics("tr", 5, "sv").includes("tro"));
+  assert.ok(!suggestTopics("förl", 5, "en").includes("förlåtelse"));
+  assert.deepEqual(suggestTopics("zzzzzz", 5, "sv"), []);
+});

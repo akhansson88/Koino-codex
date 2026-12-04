@@ -239,7 +239,11 @@ try {
     "For God so loved the world that He gave His only begotten Son, that whoever believes in Him should not perish but have everlasting life.",
   );
   const sfb15Search = await runScriptureSearch({ language: "sv", query: "I begynnelsen skapade Gud", versionId: "sfb15" });
-  assert.equal(sfb15Search.semanticState, "unavailable", "Translations without a hybrid index must say semantic search is unavailable");
+  assert.equal(bibleVersionFor("sfb15").hasSearchIndex, true, "SFB15 searches the aligned SRB26 index");
+  assert.equal(bibleVersionFor("sfb15").searchIndexId, 2);
+  assert.equal(bibleVersionFor("nkjv").searchIndexId, 1);
+  assert.equal(bibleVersionFor("bibiliyayera").hasSearchIndex, false, "Bibiliya Yera keeps the word-only fallback");
+  assert.equal(sfb15Search.semanticState, "unavailable", "Without the native search assets SFB15 falls back to words");
   assert.equal(sfb15Search.results[0]?.verse.reference, "Genesis 1:1");
   assert.equal(sfb15Search.results[0]?.verse.translation, "SFB15");
   const nkjvSearch = await searchScripture({ language: "en", query: "For God so loved the world", versionId: "nkjv" });

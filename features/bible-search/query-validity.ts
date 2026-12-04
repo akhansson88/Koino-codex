@@ -154,6 +154,17 @@ const negativePhrases = [
 const instructionPattern = /\b(how to|how do i|how can i|how should i|what should i do|hur|hur gor jag|hur kan jag|hur ska jag)\b/;
 const questionPattern = /\b(what|who|whom|why|where|when|which|does|did|is|are|vad|vem|vilka|vilken|varfor|var|nar|ar|ar det)\b/;
 
+/**
+ * A single everyday noun is not enough to declare a query out of domain when
+ * the same word carries a biblical meaning: "iron" appears in the floating axe
+ * head, "oil" in the wise virgins, "plant" in Jonah. These only become
+ * suspicious when another off-domain signal is present.
+ */
+const ambiguousNegativeTerms = new Set(`
+iron oil plant garden wall sheet wedding
+jarn olja planta tradgard vag lakan brollop
+`.trim().split(/\s+/).map(fold));
+
 function decoded(entries: QuantizedPrototype[]) {
   return entries.map((entry) => Float32Array.from(entry.q, (value) => value * entry.scale));
 }
@@ -198,19 +209,29 @@ export type QuerySupport = {
   exactTopic?: boolean;
 };
 
+export type QueryValidityLevel = "accept" | "uncertain" | "reject";
+
 export type QueryValidity = {
+  /** True only for a confident Bible query. Uncertain queries are searchable but not "valid". */
   valid: boolean;
-  reason: "empty" | "quoted" | "original-language" | "anchor" | "out-of-domain" | "lexical" | "instruction" | "question" | "short" | "prototype";
+  level: QueryValidityLevel;
+  reason: "empty" | "quoted" | "original-language" | "anchor" | "out-of-domain" | "ambiguous" | "lexical" | "instruction" | "question" | "short" | "prototype";
   score: number;
 };
 
+function levelFor(score: number, acceptAt: number, uncertainAt: number): QueryValidityLevel {
+  if (score >= acceptAt) return "accept";
+  if (score >= uncertainAt) return "uncertain";
+  return "reject";
+}
+
 export function classifyBibleQuery(query: string, vector: Float32Array, support?: QuerySupport): QueryValidity {
   const normalized = query.normalize("NFKC").toLocaleLowerCase("sv").trim();
-  if (!normalized) return { valid: false, reason: "empty", score: 0 };
-  if (/^["“”'].+["“”']$/.test(normalized)) return { valid: true, reason: "quoted", score: 1 };
-  if (/[\u0370-\u03ff\u0590-\u05ff]/.test(normalized)) return { valid: true, reason: "original-language", score: 1 };
+  if (!normalized) return { valid: false, level: "reject", reason: "empty", score: 0 };
+  if (/^["“”'].+["“”']$/.test(normalized)) return { valid: true, level: "accept", reason: "quoted", score: 1 };
+  if (/[\u0370-\u03ff\u0590-\u05ff]/.test(normalized)) return { valid: true, level: "accept", reason: "original-language", score: 1 };
   const terms = contentTerms(normalized);
-  if (!terms.length) return { valid: false, reason: "empty", score: 0 };
+  if (!terms.length) return { valid: false, level: "reject", reason: "empty", score: 0 };
   const folded = fold(normalized);
   const foldedTerms = terms.map(fold);
   // Ranking noise removes domain words such as "bible"; explicit anchors must
@@ -218,24 +239,45 @@ export function classifyBibleQuery(query: string, vector: Float32Array, support?
   const anchorTerms = (normalized.match(/[\p{L}\p{N}]+/gu) ?? []).map(fold);
   const core = anchorTerms.some((term) => coreAnchors.has(term)) || corePhrases.some((phrase) => folded.includes(phrase));
   const positive = anchorTerms.some((term) => positiveAnchors.has(term)) || positivePhrases.some((phrase) => folded.includes(phrase));
-  const negative = anchorTerms.some((term) => negativeDomains.has(term)) || negativePhrases.some((phrase) => folded.includes(phrase));
-  if (negative && !core) return { valid: false, reason: "out-of-domain", score: -1 };
-  if (positive || core) return { valid: true, reason: "anchor", score: 1 };
-  if (support?.exactTopic) return { valid: true, reason: "lexical", score: 1 };
-  if (support?.lexical) return { valid: true, reason: "lexical", score: 1 };
+  const negativeTerms = anchorTerms.filter((term) => negativeDomains.has(term));
+  const negativePhrase = negativePhrases.some((phrase) => folded.includes(phrase));
+  const negativeHits = negativeTerms.length + (negativePhrase ? 1 : 0);
+  if (negativeHits && !core) {
+    // Two independent off-domain signals, or a full off-domain phrase, are
+    // decisive. A single ambiguous noun is not: "iron", "oil" and "plant" all
+    // occur inside Scripture. Those become "uncertain" so the search can still
+    // answer, with the result labelled as a possible match.
+    const onlyAmbiguous = negativeHits === 1 && !negativePhrase && negativeTerms.every((term) => ambiguousNegativeTerms.has(term));
+    if (!onlyAmbiguous) return { valid: false, level: "reject", reason: "out-of-domain", score: -1 };
+    return { valid: false, level: "uncertain", reason: "ambiguous", score: -0.5 };
+  }
+  if (positive || core) return { valid: true, level: "accept", reason: "anchor", score: 1 };
+  if (support?.exactTopic) return { valid: true, level: "accept", reason: "lexical", score: 1 };
+  if (support?.lexical) return { valid: true, level: "accept", reason: "lexical", score: 1 };
   // Short keyboard-mash queries without any vowel are not plausible words in
   // either supported language, and can otherwise drift over the lenient
   // short-query prototype threshold.
   if (foldedTerms.length === 1 && foldedTerms[0].length >= 5 && !/[aeiouy\u00e5\u00e4\u00f6]/i.test(foldedTerms[0])) {
-    return { valid: false, reason: "short", score: 0 };
+    return { valid: false, level: "reject", reason: "short", score: 0 };
   }
   const score = queryPrototypeScore(vector);
-  if (instructionPattern.test(folded)) return { valid: score >= 0.05, reason: "instruction", score };
-  if (questionPattern.test(folded) || folded.endsWith("?")) return { valid: score >= 0.02, reason: "question", score };
-  if (terms.length <= 3) return { valid: score >= 0.03, reason: "short", score };
-  return { valid: score >= 0.02, reason: "prototype", score };
+  const [acceptAt, uncertainAt] = instructionPattern.test(folded)
+    ? [0.05, 0]
+    : questionPattern.test(folded) || folded.endsWith("?")
+      ? [0.02, -0.01]
+      : terms.length <= 3
+        ? [0.03, -0.01]
+        : [0.02, -0.01];
+  const level = levelFor(score, acceptAt, uncertainAt);
+  return {
+    valid: level === "accept",
+    level,
+    reason: instructionPattern.test(folded) ? "instruction" : questionPattern.test(folded) || folded.endsWith("?") ? "question" : terms.length <= 3 ? "short" : "prototype",
+    score,
+  };
 }
 
+/** Search may run for uncertain queries; only a clear reject is blocked. */
 export function validateBibleQuery(query: string, vector: Float32Array, support?: QuerySupport) {
-  return classifyBibleQuery(query, vector, support).valid;
+  return classifyBibleQuery(query, vector, support).level !== "reject";
 }

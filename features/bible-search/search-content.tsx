@@ -8,6 +8,7 @@ import { displayBibleBookName, displayBibleReference, type ScriptureSearchResult
 import { useScriptureSearch, type ScriptureSearchScrollState, type ScriptureSearchSession } from "./use-search";
 import { buildSearchSynopsis } from "./synopsis";
 import { suggestTopics } from "./topic-suggestions";
+import { loadRecentSearches, rememberSearch } from "./recent-searches";
 import { SearchSourceCredits } from "./search-credits";
 import { useBibleAudio } from "@/features/bible-audio/provider";
 import { TopicPassageAudioControl, TopicPlaybackPanel } from "@/features/bible-audio/topic-controls";
@@ -227,8 +228,15 @@ function ScriptureSearchView({
   const insets = useSafeAreaInsets();
   const results = search.response.results;
   const { dispatch } = useKoinoActions();
-  const { savedVerses } = useKoinoFields(["savedVerses"]);
+  const { savedVerses, currentUserId } = useKoinoFields(["savedVerses", "currentUserId"]);
   const savedIdentities = useMemo(() => new Set(savedVerses.map(savedVerseIdentity)), [savedVerses]);
+  const [recentSearches, setRecentSearches] = useState<string[]>([]);
+  useEffect(() => {
+    if (query.trim()) return;
+    let active = true;
+    void loadRecentSearches(currentUserId).then((items) => { if (active) setRecentSearches(items); });
+    return () => { active = false; };
+  }, [currentUserId, query]);
   const bookmarkMatches = useMemo(() => {
     const normalized = query.trim();
     if (!normalized) return [];
@@ -239,7 +247,8 @@ function ScriptureSearchView({
   const [expandedStudy, setExpandedStudy] = useState<number | undefined>(undefined);
   const [filtersVisible, setFiltersVisible] = useState(false);
   const synopsis = useMemo(() => buildSearchSynopsis(results, query), [query, results]);
-  const suggestions = useMemo(() => inputFocused ? suggestTopics(query, 5) : [], [inputFocused, query]);
+  const uncertain = search.response.queryState === "uncertain";
+  const suggestions = useMemo(() => inputFocused ? suggestTopics(query, 5, language === "sv" ? "sv" : "en") : [], [inputFocused, language, query]);
   const chooseSuggestion = (suggestion: string) => {
     setQuery(suggestion);
     setInputFocused(false);
@@ -370,6 +379,7 @@ function ScriptureSearchView({
         <Feather name="search" color={palette.muted} size={18} />
         <SheetTextInput accessibilityLabel={t("bible.search.placeholder")} autoCapitalize="sentences" autoCorrect={false}
           maxLength={500} onChangeText={setQuery} onBlur={() => setInputFocused(false)} onFocus={() => setInputFocused(true)}
+          onSubmitEditing={() => { void rememberSearch(query, currentUserId); Keyboard.dismiss(); }}
           placeholder={t("bible.search.placeholder")} placeholderTextColor={palette.muted}
           returnKeyType="search" style={{ flex: 1, minHeight: 52, color: palette.text, fontSize: 15 }} value={query} />
         {query ? <Pressable accessibilityLabel={t("shared.scripturePicker.clearSearch")} accessibilityRole="button" onPress={() => setQuery("")} style={{ minHeight: 44, minWidth: 36, alignItems: "center", justifyContent: "center" }}>
@@ -444,6 +454,15 @@ function ScriptureSearchView({
             <Text style={{ color: palette.text, fontWeight: "700" }}>{t(`bible.topic.${topic}.title`)}</Text>
           </Pressable>)}
         </View>
+        {recentSearches.length ? <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 7, marginTop: 6 }}>
+          {recentSearches.map((item) => <Pressable key={item} accessibilityRole="button" accessibilityLabel={item}
+            onPress={() => setQuery(item)}
+            style={{ minHeight: 36, flexDirection: "row", alignItems: "center", gap: 5, borderColor: palette.line, borderWidth: 1,
+              borderRadius: 20, backgroundColor: palette.surface, paddingHorizontal: 11 }}>
+            <Feather name="clock" size={12} color={palette.muted} />
+            <Text style={{ color: palette.text, fontSize: 13 }}>{item}</Text>
+          </Pressable>)}
+        </View> : null}
       </> : <>
         {search.loading || search.interrupted || search.response.semanticState === "unavailable" ? <View accessibilityLiveRegion="polite" style={{ flexDirection: "row", alignItems: "center", gap: 9 }}>
           {search.loading ? <ActivityIndicator size="small" color={palette.accent} /> : null}
@@ -453,6 +472,10 @@ function ScriptureSearchView({
           {!search.loading && (search.interrupted || search.response.semanticState === "unavailable") ? <Pressable accessibilityRole="button" onPress={search.retry} style={{ minHeight: 44, justifyContent: "center", paddingHorizontal: 6 }}>
             <Text style={{ color: palette.accent, fontSize: 12, fontWeight: "700" }}>{t("bible.search.retry")}</Text>
           </Pressable> : null}
+        </View> : null}
+        {uncertain && !search.loading ? <View accessibilityLiveRegion="polite" style={{ flexDirection: "row", alignItems: "flex-start", gap: 8, backgroundColor: palette.peach, borderRadius: radius.md, paddingHorizontal: 12, paddingVertical: 9 }}>
+          <Feather name="info" size={15} color={palette.accent} style={{ marginTop: 2 }} />
+          <Text style={{ flex: 1, color: palette.text, fontSize: 12, lineHeight: 18 }}>{t("bible.search.findingRelated")}</Text>
         </View> : null}
         {search.error ? <View accessibilityLiveRegion="polite" style={{ gap: 8 }}>
           <Text style={{ color: palette.muted }}>{t("shared.scripturePicker.searchError")}</Text>
@@ -511,9 +534,23 @@ function ScriptureSearchView({
           </View>)}
         </View> : null}
         {!search.eligible ? <Text style={{ color: palette.muted }}>{t("bible.search.minimum")}</Text> : null}
-        {!search.loading && !search.interrupted && search.eligible && !search.error && results.length === 0 && studyResults.length === 0 ? <View accessibilityLiveRegion="polite" style={{ paddingVertical: 24, gap: 8 }}>
+        {!search.loading && !search.interrupted && search.eligible && !search.error && results.length === 0 && studyResults.length === 0 ? <View accessibilityLiveRegion="polite" style={{ paddingVertical: 24, gap: 10 }}>
           <Text style={{ color: palette.text, fontSize: 17, fontWeight: "800" }}>{t("bible.search.emptyTitle")}</Text>
           <Text style={{ color: palette.muted, fontSize: 14, lineHeight: 22 }}>{t("bible.search.emptyBody")}</Text>
+          <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, paddingTop: 4 }}>
+            {search.engine !== "precise" ? <Pressable accessibilityRole="button" onPress={() => search.setEngine("precise")}
+              style={{ minHeight: 44, justifyContent: "center", borderColor: palette.line, borderWidth: 1, borderRadius: 22, backgroundColor: palette.surface, paddingHorizontal: 14 }}>
+              <Text style={{ color: palette.text, fontSize: 13, fontWeight: "700" }}>{t("bible.search.engine.precise")}</Text>
+            </Pressable> : null}
+            <Pressable accessibilityRole="button" onPress={() => setQuery("")}
+              style={{ minHeight: 44, justifyContent: "center", borderColor: palette.line, borderWidth: 1, borderRadius: 22, backgroundColor: palette.surface, paddingHorizontal: 14 }}>
+              <Text style={{ color: palette.text, fontSize: 13, fontWeight: "700" }}>{t("bible.search.suggestions")}</Text>
+            </Pressable>
+            {onBrowse ? <Pressable accessibilityRole="button" onPress={onBrowse}
+              style={{ minHeight: 44, justifyContent: "center", borderColor: palette.line, borderWidth: 1, borderRadius: 22, backgroundColor: palette.surface, paddingHorizontal: 14 }}>
+              <Text style={{ color: palette.text, fontSize: 13, fontWeight: "700" }}>{t("bible.search.browse")}</Text>
+            </Pressable> : null}
+          </View>
         </View> : null}
         {synopsis && !search.loading && !search.interrupted && !search.error ? <View style={{ backgroundColor: palette.surface, borderColor: palette.line, borderWidth: 1, borderRadius: radius.lg, padding: 16, gap: 10 }}>
           <Text style={{ color: palette.text, fontSize: 17, fontWeight: "800" }}>{t("bible.search.synopsis.title")}</Text>
@@ -533,8 +570,10 @@ function ScriptureSearchView({
               // Return to the passage the user actually opened, even when a
               // virtualized list has only estimated the preceding row heights.
               if (scrollState) scrollState.index = index;
+              void rememberSearch(query, currentUserId);
               onSelect(result.verse);
             }} style={{ gap: 10 }}>
+            {result.title ? <Text numberOfLines={1} style={{ color: palette.muted, fontSize: 12, fontWeight: "700", letterSpacing: 0.3, textTransform: "uppercase" }}>{result.title}</Text> : null}
             <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
               <Text style={{ flex: 1, color: palette.text, fontSize: 17, fontWeight: "800" }}>{displayBibleReference(result.verse.reference, language, bibleVersionId)}</Text>
               <Pressable

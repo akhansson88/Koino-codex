@@ -11,7 +11,10 @@ const mocks = {
     export { normalizeBiblePosition } from "@/features/bible-canon";
     export { isBibleVersionId } from "@/features/bible-versions";
   `,
-  "@/features/bible-preferences": `export const defaultBibleVersionId = "reformationsbibeln2026";`,
+  "@/features/bible-preferences": `
+    export const defaultBibleVersionId = "reformationsbibeln2026";
+    export const defaultBibleVersionForLanguage = (language) => language === "sv" || !language ? "reformationsbibeln2026" : "kjv";
+  `,
   "@/state/store/firebase": `export const database = {}, emulatorMode = false, developmentMode = false;`,
   "@/state/encryption/database": `
     const db = globalThis.__readerPreferencesDatabase;
@@ -47,6 +50,8 @@ async function load(file) {
 try {
   const { parsePreferences } = await load("features/bible-reader/preferences.ts");
   const sync = await load("features/bible-reader/preferences-sync.ts");
+  assert.equal(parsePreferences(null, "sv").bibleVersionId, "reformationsbibeln2026");
+  assert.equal(parsePreferences(null, "en").bibleVersionId, "kjv");
   for (const value of [null, "{", "{}", '{"flowingParagraphText":"true"}', '{"flowingParagraphText":1}']) {
     assert.equal(parsePreferences(value).flowingParagraphText, false, "legacy and invalid preferences retain verse rows");
   }

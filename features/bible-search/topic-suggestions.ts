@@ -1,3 +1,5 @@
+import { swedishTopicAliases } from "./swedish-topics";
+
 type TopicSuggestionAsset = {
   schemaVersion: number;
   buildFingerprint: string;
@@ -23,15 +25,12 @@ const indexed = asset.topics
   .filter((name) => !hiddenTopicNames.has(fold(name)))
   .map((name) => ({ name, folded: fold(name) }));
 
-/**
- * Local topic completion. The index is the same curated topic set used by
- * ranking, so selecting a suggestion is a real search rather than a web query.
- */
-export function suggestTopics(query: string, limit = 5) {
-  const folded = fold(query.trim());
-  if (folded.length < 2) return [];
+const swedishIndexed = Object.keys(swedishTopicAliases)
+  .map((name) => ({ name, folded: fold(name) }));
+
+function rank(entries: { name: string; folded: string }[], folded: string, limit: number) {
   const matches: { name: string; score: number }[] = [];
-  for (const topic of indexed) {
+  for (const topic of entries) {
     if (topic.folded === folded) continue;
     const index = topic.folded.indexOf(folded);
     if (index < 0) continue;
@@ -40,4 +39,15 @@ export function suggestTopics(query: string, limit = 5) {
   }
   matches.sort((a, b) => a.score - b.score || a.name.length - b.name.length || a.name.localeCompare(b.name));
   return matches.slice(0, Math.max(0, Math.min(10, Math.floor(limit)))).map(({ name }) => name);
+}
+
+/**
+ * Local topic completion. The index is the same curated topic set used by
+ * ranking, so selecting a suggestion is a real search rather than a web query.
+ * Swedish uses a reviewed concept list; the English index has 6 752 labels.
+ */
+export function suggestTopics(query: string, limit = 5, language?: "en" | "sv") {
+  const folded = fold(query.trim());
+  if (folded.length < 2) return [];
+  return rank(language === "sv" ? swedishIndexed : indexed, folded, limit);
 }
