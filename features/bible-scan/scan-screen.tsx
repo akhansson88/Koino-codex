@@ -187,24 +187,23 @@ export function BibleScanScreen() {
       }
       if (best) {
         setSelected(best.segment);
-        const line = lineAtPoint(result.page.lines, normalizedX, normalizedY);
-        if (line) void resolveTappedLine(line);
-        return;
+      } else {
+        let nearest: { segment: ScanSegment; distance: number } | undefined;
+        for (const segment of result.segments) {
+          for (const box of segment.hitBoxes) {
+            const center = box.y + box.height / 2;
+            const distance = Math.abs(center - normalizedY);
+            if (distance < 0.045 && (!nearest || distance < nearest.distance)) nearest = { segment, distance };
+          }
+        }
+        if (nearest) setSelected(nearest.segment);
       }
 
-      let nearest: { segment: ScanSegment; distance: number } | undefined;
-      for (const segment of result.segments) {
-        for (const box of segment.hitBoxes) {
-          const center = box.y + box.height / 2;
-          const distance = Math.abs(center - normalizedY);
-          if (distance < 0.045 && (!nearest || distance < nearest.distance)) nearest = { segment, distance };
-        }
-      }
-      if (nearest) {
-        setSelected(nearest.segment);
-        const line = lineAtPoint(result.page.lines, normalizedX, normalizedY);
-        if (line) void resolveTappedLine(line);
-      }
+      // Even when the page-level segments do not cover this line, the line
+      // itself can be matched against Scripture. This is what makes a study
+      // Bible page with several psalms work.
+      const line = lineAtPoint(result.page.lines, normalizedX, normalizedY);
+      if (line) void resolveTappedLine(line);
     },
     [display.height, display.width, display.x, display.y, resolveTappedLine, result],
   );
