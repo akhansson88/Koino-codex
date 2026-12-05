@@ -18,7 +18,19 @@ await build({
   logLevel: "silent",
 });
 
+const lineBundlePath = path.join(root, ".tmp", "bible-scan-line.mjs");
+await build({
+  entryPoints: [path.join(root, "features", "bible-scan", "line-verse.ts")],
+  bundle: true,
+  platform: "node",
+  format: "esm",
+  alias: { "@": root },
+  outfile: lineBundlePath,
+  logLevel: "silent",
+});
+
 const { locatePage, segmentsForReference } = await import(`${pathToFileURL(bundlePath).href}?v=${Date.now()}`);
+const { findVerseForText } = await import(`${pathToFileURL(lineBundlePath).href}?v=${Date.now()}`);
 
 const databasePath = path.join(root, "assets", "bible", "koino-bible-v6.db");
 const db = new DatabaseSync(databasePath, { readOnly: true });
@@ -371,6 +383,29 @@ const verseCorrect = pageResults.reduce((sum, result) => sum + result.verseCorre
 const tapChecks = pageResults.reduce((sum, result) => sum + result.tapChecks, 0);
 const tapCorrect = pageResults.reduce((sum, result) => sum + result.tapCorrect, 0);
 
+const lineChecks = [
+  {
+    text: "Varför är hednafolken i uppror? Varför tänker folken tomma tankar?",
+    expected: "Psalms 2:1",
+  },
+  {
+    text: "2HERRE, hur många är inte mina fiender! Många",
+    expected: "Psalms 3:2",
+  },
+  {
+    text: "Guds Son och hans motståndare",
+    expected: undefined,
+  },
+];
+let lineFailures = 0;
+for (const check of lineChecks) {
+  const match = await findVerseForText(check.text, source, { book: "Psalms" });
+  const label = match ? `${match.book} ${match.chapter}:${match.verse}` : undefined;
+  const ok = label === check.expected;
+  if (!ok) lineFailures += 1;
+  console.log(`line: ${ok ? "OK" : `WRONG (${label ?? "-"})`}  ${check.text.slice(0, 48)}`);
+}
+
 console.log("");
 console.log(`Pages: ${pageResults.length}, chapter top-1: ${chapterHits}/${pageResults.length}`);
 console.log(`Verse text checks: ${verseCorrect}/${verseChecks}`);
@@ -379,7 +414,7 @@ console.log(`Tap checks: ${tapCorrect}/${tapChecks}`);
 const chapterRate = chapterHits / Math.max(1, pageResults.length);
 const verseRate = verseCorrect / Math.max(1, verseChecks);
 const tapRate = tapCorrect / Math.max(1, tapChecks);
-if (chapterRate < 0.9 || verseRate < 0.85 || tapRate < 0.85) {
+if (chapterRate < 0.9 || verseRate < 0.85 || tapRate < 0.85 || lineFailures > 0) {
   console.error("FAIL: accuracy below the gate");
   process.exitCode = 1;
 } else {

@@ -81,6 +81,8 @@ export type ScanResult = {
   header?: ScanHeader;
   candidate?: ScanCandidate;
   candidates: ScanCandidate[];
+  /** Book taken from a page title without a chapter, e.g. "Psaltaren". */
+  bookHint?: string;
   segments: ScanSegment[];
   /** A short top/bottom line that looks like a book name but is not known yet. */
   unknownHeader?: { text: string; chapter?: number };

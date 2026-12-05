@@ -1,7 +1,7 @@
 ﻿import { isBibleVersionId, type BibleVersionId } from "@/features/bible-versions";
 import { verseCountForChapter } from "@/features/bible-canon";
 import { alignLinesToVerses, type Alignment } from "./align";
-import { findHeaderCandidates, findUnknownHeader } from "./book-aliases";
+import { findBookTitle, findHeaderCandidates, findUnknownHeader } from "./book-aliases";
 import {
   clamp,
   distinctiveTokens,
@@ -165,6 +165,8 @@ export async function locatePage(
   }
 
   const headers = findHeaderCandidates(allLines, options.customAliases);
+  const bookTitle = findBookTitle(allLines);
+  const bookHint = bookTitle?.book;
   const headerLines = new Set(headers.map((header) => header.lineIndex));
   const bodyLines = allLines.filter((line, index) => !headerLines.has(index) && !isFurniture(line));
   const searchLines = bodyLines.length >= 3 ? bodyLines : allLines;
@@ -212,7 +214,8 @@ export async function locatePage(
     const headerScore = headerScoreFor(headers, group.book, group.chapter);
     // The header must dominate: a page that says "Psaltaren 2" is Psalm 2 even
     // when a different chapter happens to share more common words with the photo.
-    const score = clamp(0.3 * bodyScore + 0.55 * headerScore + 0.15 * verseScore);
+    const bookBonus = bookHint && group.book === bookHint ? 0.15 : 0;
+    const score = clamp(0.3 * bodyScore + 0.55 * headerScore + 0.15 * verseScore + bookBonus);
     candidates.push({ book: group.book, chapter: group.chapter, translation, score, bodyScore, headerScore, verseScore });
   }
 
@@ -224,6 +227,7 @@ export async function locatePage(
       status: "no-reference",
       page: { ...page, lines: allLines },
       candidates,
+      bookHint,
       segments: [],
       unknownHeader: findUnknownHeader(allLines),
     };
@@ -248,6 +252,7 @@ export async function locatePage(
     header: headerFor(headers, best.book, best.chapter),
     candidate: best,
     candidates: candidates.slice(0, 5),
+    bookHint,
     segments,
     unknownHeader: status === "no-reference" ? findUnknownHeader(allLines) : undefined,
   };

@@ -75,10 +75,10 @@ export function isStopword(token: string) {
 }
 
 /** Distinctive words used for the candidate search, longest first. */
-export function distinctiveTokens(lines: readonly ScanLine[], limit = 16): string[] {
+export function distinctiveWords(value: string, limit = 16): string[] {
   const seen = new Set<string>();
   const ranked: Array<{ token: string; score: number }> = [];
-  for (const token of pageTokens(lines)) {
+  for (const token of textTokens(value)) {
     if (token.length < 4 || seen.has(token) || isStopword(token) || /^\d+$/.test(token)) continue;
     seen.add(token);
     ranked.push({ token, score: token.length + Math.min(6, token.length - 3) * 0.4 });
@@ -87,6 +87,10 @@ export function distinctiveTokens(lines: readonly ScanLine[], limit = 16): strin
     .sort((left, right) => right.score - left.score || left.token.localeCompare(right.token))
     .slice(0, limit)
     .map((entry) => entry.token);
+}
+
+export function distinctiveTokens(lines: readonly ScanLine[], limit = 16): string[] {
+  return distinctiveWords(lines.map((line) => line.text).join(" "), limit);
 }
 
 export function textTokens(value: string): string[] {

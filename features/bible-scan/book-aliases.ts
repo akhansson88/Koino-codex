@@ -417,6 +417,25 @@ export function findHeaderCandidates(
   return [...best.values()].sort((left, right) => left.lineIndex - right.lineIndex);
 }
 
+/**
+ * A page title such as "Psaltaren" without a chapter. It still tells us which
+ * book the whole photo belongs to, which is enough to keep a study Bible page
+ * from drifting into an unrelated book.
+ */
+export function findBookTitle(lines: readonly ScanLine[]): { book: string; lineIndex: number } | undefined {
+  for (let lineIndex = 0; lineIndex < lines.length; lineIndex += 1) {
+    const line = lines[lineIndex];
+    if (!line || line.box.y > 0.18) continue;
+    const tokens = rawTokens(line.text);
+    if (tokens.length === 0 || tokens.length > 3) continue;
+    const match = matchBookAliases(tokens).find(
+      (candidate) => candidate.startIndex === 0 && candidate.tokenLength === tokens.length,
+    );
+    if (match) return { book: match.book, lineIndex };
+  }
+  return undefined;
+}
+
 /** Best guess at a running head the alias table does not know yet. */
 export function findUnknownHeader(lines: readonly ScanLine[]): { text: string; chapter?: number } | undefined {
   for (const line of lines) {

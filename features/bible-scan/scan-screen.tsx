@@ -28,10 +28,12 @@ import { useAppTranslation } from "@/ui/app-language";
 import { colors, radius, typography } from "@/ui/theme";
 
 import { saveCustomBookAlias } from "./book-alias-store";
+import { bibleScanSource } from "./bible-source";
+import { findVerseForText, type LineVerseMatch } from "./line-verse";
 import { disposeScannedPage, resegmentScannedPage, scanBiblePage, type ScannedPage } from "./scan-image";
 import { BibleScanReferencePicker } from "./reference-picker";
 import { clamp } from "./text";
-import type { ScanResult, ScanSegment } from "./types";
+import type { ScanLine, ScanResult, ScanSegment } from "./types";
 
 type Stage = "camera" | "processing" | "result" | "error";
 type DisplayRect = { x: number; y: number; width: number; height: number };
@@ -101,7 +103,12 @@ export function BibleScanScreen() {
         scannedRef.current = page;
         setScanned(page);
         setResult(page.result);
-        setSelected(page.result.segments[0]);
+        const initial = await preferredInitialSegment(page.result);
+        setSelected(initial ?? page.result.segments[0]);
+        if (initial) {
+          const confidence = initial.confidence >= 0.45 ? "ready" : "low-confidence";
+          setResult((current) => (current ? { ...current, status: confidence } : current));
+        }
         setStage("result");
       } catch (caught) {
         const message = caught instanceof Error ? caught.message : "";
@@ -137,6 +144,25 @@ export function BibleScanScreen() {
   }, [runScan]);
 
   const display = useMemo(() => fitImage(viewport, scanned?.width ?? 1, scanned?.height ?? 1), [scanned?.height, scanned?.width, viewport]);
+  const tapRevision = useRef(0);
+
+  const resolveTappedLine = useCallback(
+    async (line: ScanLine) => {
+      const revision = ++tapRevision.current;
+      const printed = /^\s*(\d{1,3})\b/.exec(line.text);
+      try {
+        const match = await findVerseForText(line.text, bibleScanSource, {
+          book: result?.bookHint ?? result?.candidate?.book,
+          printedVerse: printed ? Number(printed[1]) : undefined,
+        });
+        if (!match || revision !== tapRevision.current) return;
+        setSelected(segmentForMatch(match, line));
+      } catch {
+        // Keep the page-level guess if the line search is unavailable.
+      }
+    },
+    [result?.bookHint, result?.candidate?.book],
+  );
 
   const chooseSegmentAt = useCallback(
     (x: number, y: number) => {
@@ -161,6 +187,8 @@ export function BibleScanScreen() {
       }
       if (best) {
         setSelected(best.segment);
+        const line = lineAtPoint(result.page.lines, normalizedX, normalizedY);
+        if (line) void resolveTappedLine(line);
         return;
       }
 
@@ -172,9 +200,13 @@ export function BibleScanScreen() {
           if (distance < 0.045 && (!nearest || distance < nearest.distance)) nearest = { segment, distance };
         }
       }
-      if (nearest) setSelected(nearest.segment);
+      if (nearest) {
+        setSelected(nearest.segment);
+        const line = lineAtPoint(result.page.lines, normalizedX, normalizedY);
+        if (line) void resolveTappedLine(line);
+      }
     },
-    [display.height, display.width, display.x, display.y, result],
+    [display.height, display.width, display.x, display.y, resolveTappedLine, result],
   );
 
   const openSelected = useCallback(() => {
@@ -799,6 +831,54 @@ function BibleScanVerseList({
       </View>
     </View>
   );
+}
+
+function segmentForMatch(match: LineVerseMatch, line: ScanLine): ScanSegment {
+  return {
+    book: match.book,
+    chapter: match.chapter,
+    verse: match.verse,
+    box: line.box,
+    hitBoxes: [line.box],
+    text: line.text,
+    explicit: false,
+    confidence: match.score,
+  };
+}
+
+function lineAtPoint(lines: readonly ScanLine[], x: number, y: number): ScanLine | undefined {
+  let contained: { line: ScanLine; area: number } | undefined;
+  for (const line of lines) {
+    if (x >= line.box.x && x <= line.box.x + line.box.width && y >= line.box.y && y <= line.box.y + line.box.height) {
+      const area = line.box.width * line.box.height;
+      if (!contained || area < contained.area) contained = { line, area };
+    }
+  }
+  if (contained) return contained.line;
+
+  let nearest: { line: ScanLine; distance: number } | undefined;
+  for (const line of lines) {
+    const distance = Math.abs(line.box.y + line.box.height / 2 - y);
+    if (distance < 0.035 && (!nearest || distance < nearest.distance)) nearest = { line, distance };
+  }
+  return nearest?.line;
+}
+
+async function preferredInitialSegment(result: ScanResult): Promise<ScanSegment | undefined> {
+  const lines = result.page.lines.filter(
+    (line) => line.text.trim().length >= 18 && line.box.width > 0.15 && line.box.x < 0.72,
+  );
+  const center = [...lines].sort(
+    (left, right) =>
+      Math.abs(left.box.y + left.box.height / 2 - 0.55) - Math.abs(right.box.y + right.box.height / 2 - 0.55),
+  )[0];
+  if (!center) return undefined;
+  const printed = /^\s*(\d{1,3})\b/.exec(center.text);
+  const match = await findVerseForText(center.text, bibleScanSource, {
+    book: result.bookHint ?? result.candidate?.book,
+    printedVerse: printed ? Number(printed[1]) : undefined,
+  });
+  return match ? segmentForMatch(match, center) : undefined;
 }
 
 function fitImage(viewport: { width: number; height: number }, imageWidth: number, imageHeight: number): DisplayRect {
