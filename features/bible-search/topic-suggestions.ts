@@ -2,13 +2,18 @@ import { swedishTopicAliases } from "./swedish-topics";
 
 type TopicSuggestionAsset = {
   schemaVersion: number;
-  buildFingerprint: string;
+  buildFingerprint?: string;
+  source?: string;
   topics: string[];
 };
 
 const asset = require("../../assets/bible/search/topic-suggestions.json") as TopicSuggestionAsset;
+const swedishAsset = require("../../assets/bible/search/topic-suggestions-sv.json") as TopicSuggestionAsset;
 if (asset.schemaVersion !== 1 || !Array.isArray(asset.topics)) {
   throw new Error("The bundled topic suggestions are invalid.");
+}
+if (swedishAsset.schemaVersion !== 1 || !Array.isArray(swedishAsset.topics)) {
+  throw new Error("The bundled Swedish topic suggestions are invalid.");
 }
 
 const fold = (value: string) => value.normalize("NFKD").replace(/\p{M}/gu, "").toLocaleLowerCase("sv");
@@ -25,8 +30,12 @@ const indexed = asset.topics
   .filter((name) => !hiddenTopicNames.has(fold(name)))
   .map((name) => ({ name, folded: fold(name) }));
 
-const swedishIndexed = Object.keys(swedishTopicAliases)
-  .map((name) => ({ name, folded: fold(name) }));
+const swedishNames = new Map<string, string>();
+for (const name of [...Object.keys(swedishTopicAliases), ...swedishAsset.topics]) {
+  const foldedName = fold(name);
+  if (!swedishNames.has(foldedName)) swedishNames.set(foldedName, name);
+}
+const swedishIndexed = [...swedishNames].map(([foldedName, name]) => ({ name, folded: foldedName }));
 
 function rank(entries: { name: string; folded: string }[], folded: string, limit: number) {
   const matches: { name: string; score: number }[] = [];
