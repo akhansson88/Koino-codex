@@ -13,7 +13,7 @@ from pathlib import Path
 
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
-OUTPUT_PATH = PROJECT_ROOT / "assets" / "bible" / "koino-bible-v6.db"
+OUTPUT_PATH = PROJECT_ROOT / "assets" / "bible" / "koino-bible-v7.db"
 TEMP_PATH = OUTPUT_PATH.with_suffix(".db.tmp")
 ALIGNMENT_SCRIPT = PROJECT_ROOT / "scripts" / "build-bible-alignment.py"
 TRANSLATIONS = (
@@ -393,7 +393,7 @@ def main() -> None:
         create_schema(connection)
         insert_verses(connection)
         insert_cross_references(connection)
-        connection.execute("PRAGMA user_version = 6")
+        connection.execute("PRAGMA user_version = 7")
         connection.execute("ANALYZE")
         connection.execute("PRAGMA optimize")
         connection.commit()
@@ -406,7 +406,7 @@ def main() -> None:
 
     connection = sqlite3.connect(TEMP_PATH)
     try:
-        connection.execute("PRAGMA user_version = 6")
+        connection.execute("PRAGMA user_version = 7")
         connection.execute("ANALYZE")
         connection.execute("PRAGMA optimize")
         connection.commit()

@@ -32,7 +32,7 @@ await build({
 const { locatePage, segmentsForReference } = await import(`${pathToFileURL(bundlePath).href}?v=${Date.now()}`);
 const { buildVerseSegment, findVerseForText } = await import(`${pathToFileURL(lineBundlePath).href}?v=${Date.now()}`);
 
-const databasePath = path.join(root, "assets", "bible", "koino-bible-v6.db");
+const databasePath = path.join(root, "assets", "bible", "koino-bible-v7.db");
 const db = new DatabaseSync(databasePath, { readOnly: true });
 const translations = ["kjv", "reformationsbibeln2026", "sfb15", "nkjv", "bibiliyayera", "louis-segond"];
 

@@ -3,7 +3,7 @@ import { DatabaseSync } from "node:sqlite";
 import path from "node:path";
 
 const root = path.resolve(import.meta.dirname, "..");
-const database = new DatabaseSync(path.join(root, "assets", "bible", "koino-bible-v6.db"), { readOnly: true });
+const database = new DatabaseSync(path.join(root, "assets", "bible", "koino-bible-v7.db"), { readOnly: true });
 
 const books = new Map(database.prepare("SELECT name, id FROM books").all().map((row) => [row.name, row.id]));
 const translationIds = new Map(database.prepare("SELECT code, id FROM translations").all().map((row) => [row.code, row.id]));

@@ -66,7 +66,7 @@ try {
   const extension = process.env.SQLITE_VEC_PATH ?? path.join(root, "scripts/hybrid-search/.deps/sqlite_vec", process.platform === "win32" ? "vec0.dll" : process.platform === "darwin" ? "vec0.dylib" : "vec0.so");
   search = new DatabaseSync(databasePath, { readOnly: true, allowExtension: true });
   search.loadExtension(extension);
-  reader = new DatabaseSync(path.join(root, "assets/bible/koino-bible-v6.db"), { readOnly: true });
+  reader = new DatabaseSync(path.join(root, "assets/bible/koino-bible-v7.db"), { readOnly: true });
   const books = new Map(reader.prepare("SELECT id,name FROM books").all().map(({ id, name }) => [id, name]));
   const sourceVerse = search.prepare("SELECT id FROM documents WHERE translation_id=1 AND kind='verse' AND book=? AND chapter=? AND start_verse>=? AND start_verse<=?");
   const correspondence = search.prepare("SELECT target_verse_id FROM verse_correspondence WHERE source_verse_id=?");

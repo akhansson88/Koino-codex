@@ -20,7 +20,7 @@ Implementation notes:
   wraps its own `ScrollView` in `Gesture.Native().requireExternalGestureToFail(pan)` so
   vertical scrolling still wins;
   the pager skips its whole-page native wrapper (`wrapNativeGesture={false}`).
-- The Bible asset is now `assets/bible/koino-bible-v6.db` (75.5 MB) with all five
+- The Bible asset is now `assets/bible/koino-bible-v7.db` (75.5 MB) with all five
   translations and 249,603 cross-translation links.
 - The alignment is **verse-level structural**, not word-level: merges, splits,
   omitted verses and psalm titles are mapped, and a sub-verse anchor uses the
