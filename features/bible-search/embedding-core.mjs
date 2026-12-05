@@ -67,7 +67,7 @@ export async function createTextEncoder({
   const session = await runtime.InferenceSession.create(modelPath, {
     executionProviders: ["cpu"],
     graphOptimizationLevel: "all",
-    intraOpNumThreads: 2,
+    intraOpNumThreads: 4,
     ...sessionOptions,
   });
   let disposed = false;
