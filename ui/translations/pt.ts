@@ -163,6 +163,7 @@ export const portugueseTranslations: TranslationDictionary = {
   "bible.scan.lowConfidence": "Verifique se a referência está correta",
   "bible.scan.didYouMean": "Você quis dizer:",
   "bible.scan.noReference": "Não consegui colocar a página. Escolha o livro e o capítulo.",
+  "bible.scan.notInBible": "Nenhum versículo bíblico foi encontrado na foto.",
   "bible.scan.change": "Mudar",
   "bible.scan.open": "Abrir",
   "bible.scan.pickBook": "Escolha o livro",

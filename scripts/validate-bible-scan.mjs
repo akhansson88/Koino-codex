@@ -433,6 +433,96 @@ const splitOk = splitSegment?.hitBoxes.length === 2;
 if (!splitOk) lineFailures += 1;
 console.log(`verse block: ${splitOk ? "OK" : `WRONG (${splitSegment?.hitBoxes.length ?? 0} lines)`}  wrapped verse keeps both lines`);
 
+function makeQuotePage(text, reference) {
+  const words = text.split(/\s+/).filter(Boolean);
+  const rows = [];
+  let current = [];
+  for (const word of words) {
+    if (current.length > 0 && current.join(" ").length + word.length > 36) {
+      rows.push(current.join(" "));
+      current = [];
+    }
+    current.push(word);
+  }
+  if (current.length > 0) rows.push(current.join(" "));
+  const lines = rows.map((row, index) => ({
+    text: row,
+    box: { x: 0.08, y: 0.16 + index * 0.075, width: 0.84, height: 0.055 },
+    confidence: 1,
+  }));
+  if (reference) {
+    lines.push({
+      text: reference,
+      box: { x: 0.55, y: 0.2 + rows.length * 0.075, width: 0.35, height: 0.035 },
+      confidence: 1,
+    });
+  }
+  return { width: 700, height: 1000, lines };
+}
+
+const quoteChecks = [
+  {
+    text: "For God so loved the world, that he gave his only begotten Son, that whosoever believeth in him should not perish, but have everlasting life.",
+    reference: "John 3:16",
+    expected: "John 3:16",
+  },
+  {
+    text: "The grass withereth, the flower fadeth: but the word of our God shall stand for ever.",
+    reference: "Isaiah 40:8",
+    expected: "Isaiah 40:8",
+  },
+  {
+    text: "And this commandment have we from him, That he who loveth God love his brother also.",
+    reference: "1 John 4:21",
+    expected: "1 John 4:21",
+  },
+  {
+    text: "He hath made every thing beautiful in his time.",
+    reference: "Ecclesiastes 3:11",
+    expected: "Ecclesiastes 3:11",
+  },
+  {
+    text: "But as it is written, Eye hath not seen, nor ear heard, neither have entered into the heart of man, the things which God hath prepared for them that love him.",
+    reference: "1 Corinthians 2:9",
+    expected: "1 Corinthians 2:9",
+  },
+  {
+    text: "God is in the midst of her; she shall not be moved: God shall help her, and that right early.",
+    reference: "(Psalms 46)",
+    expected: "Psalms 46:5",
+  },
+  {
+    text: "NO EVE AAS SEiN NO EAR HAS AEARD. AND NO MIND AS MACINED WAT HAS PREPARED FOR THOSE WHO LOVE HM",
+    reference: "1Cointhians 29",
+    expected: "1 Corinthians 2:9",
+  },
+  {
+    text: "The quick brown fox jumps over the lazy dog and then goes home to sleep.",
+    reference: undefined,
+    expected: "not-in-bible",
+  },
+];
+let quoteFailures = 0;
+for (const check of quoteChecks) {
+  const result = await locatePage(makeQuotePage(check.text, check.reference), source);
+  const detected =
+    result.status === "not-in-bible"
+      ? "not-in-bible"
+      : result.candidate
+        ? `${result.candidate.book} ${result.candidate.chapter}:${result.suggestedVerse ?? "?"}`
+        : "-";
+  const ok =
+    check.expected === "not-in-bible"
+      ? result.status === "not-in-bible" && result.segments.length === 0
+      : result.status === "ready" &&
+        result.quote === true &&
+        detected === check.expected &&
+        result.segments.length === 1 &&
+        result.segments[0]?.verse === result.suggestedVerse;
+  if (!ok) quoteFailures += 1;
+  console.log(`quote: ${ok ? "OK" : `WRONG (${result.status} ${detected})`}  ${check.reference ?? "no reference"}`);
+}
+
 console.log("");
 console.log(`Pages: ${pageResults.length}, chapter top-1: ${chapterHits}/${pageResults.length}`);
 console.log(`Verse text checks: ${verseCorrect}/${verseChecks}`);
@@ -441,7 +531,7 @@ console.log(`Tap checks: ${tapCorrect}/${tapChecks}`);
 const chapterRate = chapterHits / Math.max(1, pageResults.length);
 const verseRate = verseCorrect / Math.max(1, verseChecks);
 const tapRate = tapCorrect / Math.max(1, tapChecks);
-if (chapterRate < 0.9 || verseRate < 0.85 || tapRate < 0.85 || lineFailures > 0) {
+if (chapterRate < 0.9 || verseRate < 0.85 || tapRate < 0.85 || lineFailures > 0 || quoteFailures > 0) {
   console.error("FAIL: accuracy below the gate");
   process.exitCode = 1;
 } else {

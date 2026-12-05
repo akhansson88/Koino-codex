@@ -163,6 +163,7 @@ export const danishTranslations: TranslationDictionary = {
   "bible.scan.lowConfidence": "Tjek, at referencen er rigtig",
   "bible.scan.didYouMean": "Mente du:",
   "bible.scan.noReference": "Jeg kunne ikke placere siden. Vælg bog og kapitel.",
+  "bible.scan.notInBible": "Der blev ikke fundet noget bibelvers på billedet.",
   "bible.scan.change": "Forandring",
   "bible.scan.open": "Åben",
   "bible.scan.pickBook": "Vælg bog",

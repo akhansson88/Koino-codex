@@ -163,6 +163,7 @@ export const arabicTranslations: TranslationDictionary = {
   "bible.scan.lowConfidence": "تأكد من صحة المرجع",
   "bible.scan.didYouMean": "هل تعني:",
   "bible.scan.noReference": "لم أستطع وضع الصفحة. اختر الكتاب والفصل.",
+  "bible.scan.notInBible": "لم يتم العثور على آية من الكتاب المقدس في الصورة.",
   "bible.scan.change": "يتغير",
   "bible.scan.open": "يفتح",
   "bible.scan.pickBook": "اختر كتابًا",

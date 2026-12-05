@@ -163,6 +163,7 @@ export const swedishTranslations: TranslationDictionary = {
   "bible.scan.lowConfidence": "Kontrollera att referensen stämmer",
   "bible.scan.didYouMean": "Menade du:",
   "bible.scan.noReference": "Jag kunde inte placera sidan. Välj bok och kapitel.",
+  "bible.scan.notInBible": "Ingen bibelvers hittades i bilden.",
   "bible.scan.change": "Ändra",
   "bible.scan.open": "Öppna",
   "bible.scan.pickBook": "Välj bok",

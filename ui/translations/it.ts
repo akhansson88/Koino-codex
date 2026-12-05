@@ -163,6 +163,7 @@ export const italianTranslations: TranslationDictionary = {
   "bible.scan.lowConfidence": "Controlla che il riferimento sia corretto",
   "bible.scan.didYouMean": "Intendevi:",
   "bible.scan.noReference": "Non sono riuscito a posizionare la pagina. Scegli il libro e il capitolo.",
+  "bible.scan.notInBible": "Nella foto non è stato trovato alcun versetto della Bibbia.",
   "bible.scan.change": "Modifica",
   "bible.scan.open": "Aprire",
   "bible.scan.pickBook": "Scegli libro",

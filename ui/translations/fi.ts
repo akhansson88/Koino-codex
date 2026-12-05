@@ -163,6 +163,7 @@ export const finnishTranslations: TranslationDictionary = {
   "bible.scan.lowConfidence": "Tarkista, että viittaus on oikea",
   "bible.scan.didYouMean": "Tarkoititko:",
   "bible.scan.noReference": "En voinut sijoittaa sivua. Valitse kirja ja luku.",
+  "bible.scan.notInBible": "Kuvasta ei löytynyt raamatunkohtaa.",
   "bible.scan.change": "Muuttaa",
   "bible.scan.open": "Avata",
   "bible.scan.pickBook": "Valitse kirja",

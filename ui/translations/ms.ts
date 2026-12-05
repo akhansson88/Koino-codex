@@ -163,6 +163,7 @@ export const malayTranslations: TranslationDictionary = {
   "bible.scan.lowConfidence": "Semak sama ada rujukan itu betul",
   "bible.scan.didYouMean": "Adakah anda maksudkan:",
   "bible.scan.noReference": "Saya tidak dapat meletakkan halaman itu. Pilih buku dan bab.",
+  "bible.scan.notInBible": "Tiada ayat Bible ditemui dalam foto itu.",
   "bible.scan.change": "Berubah",
   "bible.scan.open": "Buka",
   "bible.scan.pickBook": "Pilih buku",

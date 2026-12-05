@@ -163,6 +163,7 @@ export const polishTranslations: TranslationDictionary = {
   "bible.scan.lowConfidence": "Sprawdź, czy odniesienie jest prawidłowe",
   "bible.scan.didYouMean": "Czy miałeś na myśli:",
   "bible.scan.noReference": "Nie mogłem umieścić strony. Wybierz książkę i rozdział.",
+  "bible.scan.notInBible": "Na zdjęciu nie znaleziono żadnego wersetu biblijnego.",
   "bible.scan.change": "Zmiana",
   "bible.scan.open": "Otwarte",
   "bible.scan.pickBook": "Wybierz książkę",

@@ -163,6 +163,7 @@ export const japaneseTranslations: TranslationDictionary = {
   "bible.scan.lowConfidence": "参照が正しいことを確認してください",
   "bible.scan.didYouMean": "ということでしたか：",
   "bible.scan.noReference": "ページを配置できませんでした。本と章を選択してください。",
+  "bible.scan.notInBible": "写真には聖書の一節は見つかりませんでした。",
   "bible.scan.change": "変化",
   "bible.scan.open": "開ける",
   "bible.scan.pickBook": "本を選ぶ",

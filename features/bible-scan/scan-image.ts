@@ -8,6 +8,8 @@ import { clamp } from "./text";
 import type { ScanResult } from "./types";
 
 const MAX_EDGE = 2200;
+/** Small quote cards need more pixels before OCR can read decorative type. */
+const MIN_EDGE = 1600;
 
 export type ScannedPage = {
   photoUri: string;
@@ -42,7 +44,7 @@ export async function scanBiblePage(
   const safeWidth = Math.max(1, Math.round(width));
   const safeHeight = Math.max(1, Math.round(height));
   const longest = Math.max(safeWidth, safeHeight);
-  const scale = longest > MAX_EDGE ? MAX_EDGE / longest : 1;
+  const scale = longest > MAX_EDGE ? MAX_EDGE / longest : longest < MIN_EDGE ? Math.min(3, MIN_EDGE / longest) : 1;
   const resized = await ImageManipulator.manipulateAsync(
     uri,
     [{

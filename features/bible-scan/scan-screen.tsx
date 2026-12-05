@@ -106,7 +106,7 @@ export function BibleScanScreen() {
         const initial = await preferredInitialSegment(page.result);
         setSelected(initial ?? page.result.segments[0]);
         if (initial) {
-          const confidence = initial.confidence >= 0.45 ? "ready" : "low-confidence";
+          const confidence = initial.confidence >= (page.result.quote ? 0.4 : 0.45) ? "ready" : "low-confidence";
           setResult((current) => (current ? { ...current, status: confidence } : current));
         }
         setStage("result");
@@ -149,6 +149,13 @@ export function BibleScanScreen() {
   const resolveTappedLine = useCallback(
     async (line: ScanLine, fallback?: ScanSegment) => {
       if (!result) return;
+      // Every line in a quotation image belongs to the quoted verse. Short
+      // lines such as "Gräset" cannot be searched on their own, so keep the
+      // quotation selection instead of falling back to a guess.
+      if (result.quote && result.segments.length > 0) {
+        setSelected(result.segments[0]);
+        return;
+      }
       const revision = ++tapRevision.current;
       const lineIndex = result.page.lines.indexOf(line);
       const printed = /^\s*(\d{1,3})\b/.exec(line.text);
@@ -255,9 +262,12 @@ export function BibleScanScreen() {
     setViewport({ width, height });
   }, []);
 
+  const notInBible = result?.status === "not-in-bible";
   const reference = selected
     ? displayBibleReference(`${selected.book} ${selected.chapter}:${selected.verse}`, bookLanguage, versionId)
-    : "";
+    : notInBible
+      ? t("bible.scan.notInBible")
+      : "";
 
   if (stage === "camera") {
     return (
@@ -427,13 +437,28 @@ export function BibleScanScreen() {
             <Feather color={colors.ink} name="minus" size={18} />
           </Pressable>
           <View accessibilityLiveRegion="polite" style={{ alignItems: "center", flex: 1, minWidth: 0 }}>
-            <Text style={[typography.caption, { color: colors.muted }]}>{t("bible.scan.chooseVerse")}</Text>
-            <Text numberOfLines={1} style={[typography.heading, { color: colors.ink, fontSize: 22, lineHeight: 28 }]}>
+            <Text style={[typography.caption, { color: colors.muted }]}>
+              {selected ? t("bible.scan.chooseVerse") : null}
+            </Text>
+            <Text
+              numberOfLines={notInBible && !selected ? 3 : 1}
+              style={[
+                typography.heading,
+                {
+                  color: colors.ink,
+                  fontSize: notInBible && !selected ? 17 : 22,
+                  lineHeight: notInBible && !selected ? 23 : 28,
+                  textAlign: "center",
+                },
+              ]}
+            >
               {reference}
             </Text>
-            <Text numberOfLines={1} style={[typography.caption, { color: colors.muted }]}>
-              {t("bible.scan.opensIn", { version: bibleVersion.label })}
-            </Text>
+            {selected ? (
+              <Text numberOfLines={1} style={[typography.caption, { color: colors.muted }]}>
+                {t("bible.scan.opensIn", { version: bibleVersion.label })}
+              </Text>
+            ) : null}
           </View>
           <Pressable
             accessibilityLabel={t("bible.scan.nextVerse")}
@@ -446,7 +471,7 @@ export function BibleScanScreen() {
           </Pressable>
         </View>
 
-        {result.status === "no-reference" || !selected ? (
+        {result.status === "no-reference" || (!selected && !notInBible) ? (
           <View style={{ alignItems: "center", backgroundColor: colors.cream, borderRadius: radius.md, flexDirection: "row", gap: 8, paddingHorizontal: 12, paddingVertical: 9 }}>
             <Feather color={colors.olive} name="alert-circle" size={16} />
             <Text style={[typography.caption, { color: colors.ink, flex: 1 }]}>{t("bible.scan.noReference")}</Text>
@@ -857,6 +882,7 @@ function lineAtPoint(lines: readonly ScanLine[], x: number, y: number): { line: 
 }
 
 async function preferredInitialSegment(result: ScanResult): Promise<ScanSegment | undefined> {
+  if (result.quote && result.segments.length > 0) return result.segments[0];
   const lines = result.page.lines.filter(
     (line) => line.text.trim().length >= 18 && line.box.width > 0.15 && line.box.x < 0.72,
   );

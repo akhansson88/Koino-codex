@@ -163,6 +163,7 @@ export const norwegianTranslations: TranslationDictionary = {
   "bible.scan.lowConfidence": "Sjekk at referansen er riktig",
   "bible.scan.didYouMean": "Mente du:",
   "bible.scan.noReference": "Jeg kunne ikke plassere siden. Velg bok og kapittel.",
+  "bible.scan.notInBible": "Ingen bibelvers ble funnet på bildet.",
   "bible.scan.change": "Endre",
   "bible.scan.open": "Åpne",
   "bible.scan.pickBook": "Velg bok",

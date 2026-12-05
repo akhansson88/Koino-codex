@@ -73,7 +73,7 @@ export type ScanCandidate = {
   verseScore: number;
 };
 
-export type ScanStatus = "ready" | "low-confidence" | "no-reference" | "no-text";
+export type ScanStatus = "ready" | "low-confidence" | "no-reference" | "not-in-bible" | "no-text";
 
 export type ScanResult = {
   status: ScanStatus;
@@ -83,6 +83,10 @@ export type ScanResult = {
   candidates: ScanCandidate[];
   /** Book taken from a page title without a chapter, e.g. "Psaltaren". */
   bookHint?: string;
+  /** Verse to select first when the photo is a quotation or a printed reference gives it. */
+  suggestedVerse?: number;
+  /** True when the photo is one quotation rather than a page of Scripture. */
+  quote?: boolean;
   segments: ScanSegment[];
   /** A short top/bottom line that looks like a book name but is not known yet. */
   unknownHeader?: { text: string; chapter?: number };

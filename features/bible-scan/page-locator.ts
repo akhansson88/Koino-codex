@@ -2,13 +2,15 @@
 import { verseCountForChapter } from "@/features/bible-canon";
 import { alignLinesToVerses, type Alignment } from "./align";
 import { findBookTitle, findHeaderCandidates, findUnknownHeader } from "./book-aliases";
+import { findVerseForText, findVerseInChapter, type LineVerseMatch } from "./line-verse";
 import {
   clamp,
   distinctiveTokens,
   fold,
   orderPageLines,
+  unionBox,
 } from "./text";
-import { segmentByVerseNumbers, type NumberedSegments } from "./verse-numbers";
+import { findVerseAnchors, segmentByVerseNumbers, type NumberedSegments } from "./verse-numbers";
 import type {
   ScanBibleSource,
   ScanCandidate,
@@ -170,6 +172,31 @@ export async function locatePage(
   const headerLines = new Set(headers.map((header) => header.lineIndex));
   const bodyLines = allLines.filter((line, index) => !headerLines.has(index) && !isFurniture(line));
   const searchLines = bodyLines.length >= 3 ? bodyLines : allLines;
+
+  // Quotation images put the reference under the quotation, often with only a
+  // handful of lines. They need a different reading than a photographed page:
+  // the whole block is one quotation, not a column of verse-numbered text.
+  const bodyText = bodyLines.map((line) => line.text).join(" ").replace(/\s+/g, " ").trim();
+  const bodyWords = bodyText.split(/\s+/).filter(Boolean).length;
+  const headerReference = headers.find(
+    (header): header is ScanHeader & { chapter: number } => header.chapter !== undefined,
+  );
+  const referenceLine = headerReference ? allLines[headerReference.lineIndex] : undefined;
+  const bodyBottom = bodyLines.reduce((bottom, line) => Math.max(bottom, line.box.y + line.box.height), 0);
+  const referenceBelowBody = Boolean(referenceLine && referenceLine.box.y >= bodyBottom - 0.01);
+  const printedVerseAnchors = bodyLines.reduce((total, line) => total + findVerseAnchors(line, 150).length, 0);
+  const quoteLike = bodyLines.length > 0 && bodyLines.length <= 10 && bodyWords >= 4;
+  const quoteMatch = quoteLike
+    ? await findVerseForText(bodyText, source, { book: headerReference?.book ?? bookHint })
+    : undefined;
+  const chapterMatch =
+    quoteLike && headerReference && headerReference.verse === undefined
+      ? await findVerseInChapter(bodyText, source, headerReference.book, headerReference.chapter)
+      : undefined;
+  const quote = Boolean(
+    quoteLike && (referenceBelowBody || (!headerReference && quoteMatch && printedVerseAnchors <= 1)),
+  );
+
   const tokens = distinctiveTokens(searchLines, 16);
   const hits = tokens.length >= 2 ? await source.searchVerses(tokens, 140) : [];
   const groups = groupHits(tokens, hits);
@@ -220,7 +247,54 @@ export async function locatePage(
   }
 
   candidates.sort((left, right) => right.score - left.score);
-  const best = candidates[0];
+  let best = candidates[0];
+  let suggestedVerse: number | undefined;
+
+  if (quote) {
+    if (headerReference) {
+      // A printed reference is hard evidence: it wins even when the quotation
+      // uses words from a translation that is not in the bundled database.
+      const existing = candidates.find(
+        (candidate) => candidate.book === headerReference.book && candidate.chapter === headerReference.chapter,
+      );
+      const selected = existing ?? {
+        book: headerReference.book,
+        chapter: headerReference.chapter,
+        translation: best?.translation ?? TRANSLATION_FALLBACK[0],
+        score: 0.95,
+        bodyScore: quoteMatch?.score ?? 0,
+        headerScore: 1,
+        verseScore: 0,
+      };
+      selected.score = Math.max(selected.score, 0.9);
+      selected.headerScore = 1;
+      if (!existing) candidates.unshift(selected);
+      best = selected;
+      suggestedVerse = headerReference.verse ?? chapterMatch?.verse;
+    } else if (quoteMatch) {
+      best = {
+        book: quoteMatch.book,
+        chapter: quoteMatch.chapter,
+        translation: quoteMatch.translation,
+        score: quoteMatch.score,
+        bodyScore: quoteMatch.score,
+        headerScore: 0,
+        verseScore: 0,
+      };
+      candidates.unshift(best);
+      suggestedVerse = quoteMatch.verse;
+    }
+  }
+
+  if (quoteLike && !headerReference && !quoteMatch && printedVerseAnchors <= 1) {
+    return {
+      status: "not-in-bible",
+      page: { ...page, lines: allLines },
+      candidates: candidates.slice(0, 5),
+      bookHint,
+      segments: [],
+    };
+  }
 
   if (!best) {
     return {
@@ -237,13 +311,30 @@ export async function locatePage(
   const verseCount = Math.max(verses.length, verseCountForChapter(best.book, best.chapter, versionIdFor(best.translation)));
   const numbered = segmentByVerseNumbers(searchLines, verseCount);
   const alignment = alignLinesToVerses(searchLines, verses);
-  const segments = applyChapter(
+  let segments = applyChapter(
     bodySegments(alignment, numbered),
     best.book,
     best.chapter,
     headers,
     allLines,
   ).filter((segment) => segment.text.trim().length > 0);
+
+  if (quote && suggestedVerse !== undefined && bodyLines.length > 0) {
+    // The whole quotation belongs to the one verse it quotes. This is what
+    // makes a quote card highlight as a quote and open the right verse even
+    // when its wording comes from an unbundled translation.
+    const hitBoxes = bodyLines.map((line) => line.box);
+    segments = [{
+      book: best.book,
+      chapter: best.chapter,
+      verse: suggestedVerse,
+      box: unionBox(hitBoxes),
+      hitBoxes,
+      text: bodyText,
+      explicit: headerReference?.verse !== undefined,
+      confidence: clamp(Math.max(best.score, quoteMatch?.score ?? 0)),
+    }];
+  }
 
   const status = resultStatus(candidates);
   return {
@@ -253,6 +344,8 @@ export async function locatePage(
     candidate: best,
     candidates: candidates.slice(0, 5),
     bookHint,
+    suggestedVerse,
+    quote,
     segments,
     unknownHeader: status === "no-reference" ? findUnknownHeader(allLines) : undefined,
   };

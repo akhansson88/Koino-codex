@@ -159,6 +159,7 @@ export const englishTranslations = {
   "bible.scan.lowConfidence": "Check that the reference is right",
   "bible.scan.didYouMean": "Did you mean:",
   "bible.scan.noReference": "I couldn't place the page. Choose the book and chapter.",
+  "bible.scan.notInBible": "No Bible verse was found in the photo.",
   "bible.scan.change": "Change",
   "bible.scan.open": "Open",
   "bible.scan.pickBook": "Choose book",

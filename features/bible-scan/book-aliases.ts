@@ -1,4 +1,4 @@
-import { kjvBooks } from "@/features/bible-canon";
+import { kjvBooks, verseCountForChapter } from "@/features/bible-canon";
 import { kinyarwandaBibleBookNames, swedishBibleBookNames } from "@/features/bible-book-names";
 import { rawTokens, tokenKey } from "./text";
 import type { ScanHeader, ScanLine } from "./types";
@@ -197,6 +197,23 @@ for (const book of kjvBooks) {
   }
 }
 
+function editRatio(left: string, right: string): number {
+  if (!left || !right) return 0;
+  const row = Array.from({ length: right.length + 1 }, (_, index) => index);
+  for (let leftIndex = 1; leftIndex <= left.length; leftIndex += 1) {
+    let diagonal = row[0] ?? 0;
+    row[0] = leftIndex;
+    for (let rightIndex = 1; rightIndex <= right.length; rightIndex += 1) {
+      const above = row[rightIndex] ?? 0;
+      const cost = left[leftIndex - 1] === right[rightIndex - 1] ? 0 : 1;
+      row[rightIndex] = Math.min((row[rightIndex] ?? 0) + 1, (row[rightIndex - 1] ?? 0) + 1, diagonal + cost);
+      diagonal = above;
+    }
+  }
+  const distance = row[right.length] ?? Math.max(left.length, right.length);
+  return 1 - distance / Math.max(1, left.length, right.length);
+}
+
 export type BookMatch = { book: string; tokenLength: number; startIndex: number; weight: number };
 
 /** Best book-name matches starting at any token in the line. */
@@ -294,6 +311,34 @@ export function matchBookAliasesFuzzy(tokens: readonly string[]): BookMatch[] {
   return [...found.values()].sort((left, right) => right.tokenLength - left.tokenLength || right.weight - left.weight);
 }
 
+/**
+ * Last-resort book match for badly read decorative type, e.g. "lclesinatas"
+ * for Ecclesiastes. It only accepts a clear winner, so ordinary prose words
+ * do not turn into book names.
+ */
+export function matchBookAliasesApproximate(tokens: readonly string[]): BookMatch[] {
+  const normalized = tokens.map(tokenKey);
+  const found = new Map<string, BookMatch>();
+  for (let startIndex = 0; startIndex <= Math.min(1, normalized.length - 1); startIndex += 1) {
+    const actual = normalized[startIndex] ?? "";
+    if (actual.length < 6) continue;
+    const ranked = new Map<string, number>();
+    for (const candidate of allAliases) {
+      const expected = candidate.tokens.join("");
+      if (expected.length < 6) continue;
+      const ratio = editRatio(actual, expected);
+      if (ratio > (ranked.get(candidate.book) ?? 0)) ranked.set(candidate.book, ratio);
+    }
+    const sorted = [...ranked.entries()].sort((left, right) => right[1] - left[1]);
+    const [book, ratio] = sorted[0] ?? [];
+    const runnerUp = sorted[1]?.[1] ?? 0;
+    if (book && ratio !== undefined && ratio >= 0.56 && ratio - runnerUp >= 0.05) {
+      found.set(book, { book, tokenLength: 1, startIndex, weight: 0.55 });
+    }
+  }
+  return [...found.values()];
+}
+
 function chapterExists(book: string, chapter: number) {
   const canonical = kjvBooks.find((item) => item.name === book);
   return Boolean(canonical?.chapters.includes(chapter));
@@ -306,6 +351,32 @@ function numberFromToken(token: string): { chapter: number; verse?: number } | u
   const verse = match[2] ? Number(match[2]) : undefined;
   if (!Number.isInteger(chapter) || chapter < 1 || chapter > 150) return undefined;
   return { chapter, verse };
+}
+
+/**
+ * OCR often drops the colon in "2:9" and leaves "29". When the whole number
+ * is not a valid chapter for this book, try it as chapter + verse.
+ */
+function numberFromTokenForBook(token: string, book: string): { chapter: number; verse?: number } | undefined {
+  const parsed = numberFromToken(token);
+  if (parsed && chapterExists(book, parsed.chapter)) return parsed;
+
+  // Try every split of a compact "311" as chapter + verse. The valid split for
+  // the book wins, so Ecclesiastes gets 3:11 and John gets 3:16.
+  if (/^\d{2,4}$/.test(token)) {
+    const candidates: Array<{ chapter: number; verse: number }> = [];
+    for (let split = 1; split < token.length; split += 1) {
+      const chapter = Number(token.slice(0, split));
+      const verse = Number(token.slice(split));
+      const verseCount = verseCountForChapter(book, chapter, "kjv");
+      if (chapterExists(book, chapter) && verse >= 1 && (verseCount === 0 || verse <= verseCount)) {
+        candidates.push({ chapter, verse });
+      }
+    }
+    const best = candidates.sort((left, right) => right.chapter - left.chapter)[0];
+    if (best) return best;
+  }
+  return parsed;
 }
 
 function isMarginal(line: ScanLine) {
@@ -335,10 +406,15 @@ export function findHeaderCandidates(
   for (let lineIndex = 0; lineIndex < lines.length; lineIndex += 1) {
     const line = lines[lineIndex];
     if (!line) continue;
-    // OCR often glues the chapter to the book name ("PSALTAREN2").
+    // OCR often glues the chapter to the book name ("PSALTAREN2") or the
+    // book number to the name ("1Cointhians 29").
     const tokens = rawTokens(line.text).flatMap((token) => {
-      const attached = /^(\p{L}{3,})(\d{1,3})$/u.exec(token);
-      return attached ? [attached[1] ?? token, attached[2] ?? ""] : [token];
+      const numbered = /^([123])(\p{L}{3,}?)(\d{1,3}(?::\d{1,3})?)?$/u.exec(token);
+      if (numbered) {
+        return [numbered[1] ?? "", numbered[2] ?? "", ...(numbered[3] ? [numbered[3]] : [])].filter(Boolean);
+      }
+      const attached = /^(\p{L}{3,}?)(\d{1,3}(?::\d{1,3})?)$/u.exec(token);
+      return attached ? [attached[1] ?? token, attached[2] ?? ""].filter(Boolean) : [token];
     });
     // A running head is a short label, never a line of running prose. This is
     // what keeps a close-up of Psalm 2 from reading "2 Kungarna ..." as 2 Kings.
@@ -351,6 +427,7 @@ export function findHeaderCandidates(
       ? [{ book: customBook.book, tokenLength: customBook.tokenLength, startIndex: 0, weight: 1 }]
       : matchBookAliases(tokens);
     if (!customBook && matches.length === 0) matches = matchBookAliasesFuzzy(tokens);
+    if (!customBook && matches.length === 0) matches = matchBookAliasesApproximate(tokens);
     if (matches.length === 0) continue;
 
     for (const match of matches) {
@@ -362,7 +439,7 @@ export function findHeaderCandidates(
       let chapterIndex = -1;
 
       for (let index = match.startIndex + match.tokenLength; index < tokens.length; index += 1) {
-        const parsed = numberFromToken(tokens[index] ?? "");
+        const parsed = numberFromTokenForBook(tokens[index] ?? "", match.book);
         if (parsed && chapterExists(match.book, parsed.chapter)) {
           chapter = parsed.chapter;
           verse = parsed.verse;
@@ -372,7 +449,7 @@ export function findHeaderCandidates(
       }
       if (chapter === undefined) {
         for (let index = 0; index < match.startIndex; index += 1) {
-          const parsed = numberFromToken(tokens[index] ?? "");
+          const parsed = numberFromTokenForBook(tokens[index] ?? "", match.book);
           if (parsed && chapterExists(match.book, parsed.chapter)) {
             chapter = parsed.chapter;
             verse = parsed.verse;

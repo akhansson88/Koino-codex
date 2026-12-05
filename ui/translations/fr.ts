@@ -163,6 +163,7 @@ export const frenchTranslations: TranslationDictionary = {
   "bible.scan.lowConfidence": "Vérifiez que la référence est correcte",
   "bible.scan.didYouMean": "Vouliez-vous dire:",
   "bible.scan.noReference": "Je n'ai pas pu placer la page. Choisissez le livre et le chapitre.",
+  "bible.scan.notInBible": "Aucun verset biblique n’a été trouvé sur la photo.",
   "bible.scan.change": "Changement",
   "bible.scan.open": "Ouvrir",
   "bible.scan.pickBook": "Choisir un livre",

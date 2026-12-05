@@ -163,6 +163,7 @@ export const icelandicTranslations: TranslationDictionary = {
   "bible.scan.lowConfidence": "Athugaðu hvort tilvísunin sé rétt",
   "bible.scan.didYouMean": "Áttirðu við:",
   "bible.scan.noReference": "Ég gat ekki sett síðuna. Veldu bók og kafla.",
+  "bible.scan.notInBible": "Ekkert biblíuvers fannst á myndinni.",
   "bible.scan.change": "Breyta",
   "bible.scan.open": "Opið",
   "bible.scan.pickBook": "Veldu bók",
