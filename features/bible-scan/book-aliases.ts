@@ -131,6 +131,7 @@ const SWEDISH_ORDINALS = ["", "Första", "Andra", "Tredje"];
 const ROMAN = ["", "I", "II", "III"];
 
 const aliasesByFirstToken = new Map<string, BookAlias[]>();
+const allAliases: BookAlias[] = [];
 
 function addAlias(book: string, alias: string, weight: number) {
   const tokens = rawTokens(alias).map(tokenKey);
@@ -139,7 +140,9 @@ function addAlias(book: string, alias: string, weight: number) {
   if (!first) return;
   const list = aliasesByFirstToken.get(first) ?? [];
   if (list.some((entry) => entry.book === book && entry.tokens.join(" ") === tokens.join(" "))) return;
-  list.push({ book, tokens, weight });
+  const entry = { book, tokens, weight };
+  list.push(entry);
+  allAliases.push(entry);
   aliasesByFirstToken.set(first, list);
 }
 
@@ -194,7 +197,7 @@ for (const book of kjvBooks) {
   }
 }
 
-export type BookMatch = { book: string; tokenLength: number; weight: number };
+export type BookMatch = { book: string; tokenLength: number; startIndex: number; weight: number };
 
 /** Best book-name matches starting at any token in the line. */
 export function matchBookAliases(tokens: readonly string[]): BookMatch[] {
@@ -214,7 +217,75 @@ export function matchBookAliases(tokens: readonly string[]): BookMatch[] {
       }
       if (!matches) continue;
       const previous = found.get(candidate.book);
-      const next: BookMatch = { book: candidate.book, tokenLength: candidate.tokens.length, weight: candidate.weight };
+      const next: BookMatch = { book: candidate.book, tokenLength: candidate.tokens.length, startIndex: index, weight: candidate.weight };
+      if (!previous || next.tokenLength > previous.tokenLength || (next.tokenLength === previous.tokenLength && next.weight > previous.weight)) {
+        found.set(candidate.book, next);
+      }
+    }
+  }
+  return [...found.values()].sort((left, right) => right.tokenLength - left.tokenLength || right.weight - left.weight);
+}
+
+function withinOneEdit(left: string, right: string): boolean {
+  if (left === right) return true;
+  if (Math.abs(left.length - right.length) > 1) return false;
+  let leftIndex = 0;
+  let rightIndex = 0;
+  let edits = 0;
+  while (leftIndex < left.length && rightIndex < right.length) {
+    if (left[leftIndex] === right[rightIndex]) {
+      leftIndex += 1;
+      rightIndex += 1;
+      continue;
+    }
+    edits += 1;
+    if (edits > 1) return false;
+    if (left.length > right.length) leftIndex += 1;
+    else if (right.length > left.length) rightIndex += 1;
+    else {
+      leftIndex += 1;
+      rightIndex += 1;
+    }
+  }
+  if (leftIndex < left.length || rightIndex < right.length) edits += 1;
+  return edits <= 1;
+}
+
+/**
+ * Allows one OCR mistake in a long book name, e.g. "PSALTARE" for "PSALTAREN".
+ * Short aliases are never fuzzy-matched, which keeps PS/Ps from matching prose.
+ */
+export function matchBookAliasesFuzzy(tokens: readonly string[]): BookMatch[] {
+  const normalized = tokens.map(tokenKey);
+  const found = new Map<string, BookMatch>();
+  for (const candidate of allAliases) {
+    if (candidate.tokens.join("").length < 5) continue;
+    for (let startIndex = 0; startIndex <= Math.min(1, normalized.length - candidate.tokens.length); startIndex += 1) {
+      if (candidate.tokens.length > normalized.length - startIndex) continue;
+      let edits = 0;
+      let matches = true;
+      for (let offset = 0; offset < candidate.tokens.length; offset += 1) {
+        const actual = normalized[startIndex + offset] ?? "";
+        const expected = candidate.tokens[offset] ?? "";
+        if (actual === expected) continue;
+        if (actual.length < 4 || expected.length < 4 || !withinOneEdit(actual, expected)) {
+          matches = false;
+          break;
+        }
+        edits += 1;
+        if (edits > 1) {
+          matches = false;
+          break;
+        }
+      }
+      if (!matches) continue;
+      const previous = found.get(candidate.book);
+      const next: BookMatch = {
+        book: candidate.book,
+        tokenLength: candidate.tokens.length,
+        startIndex,
+        weight: candidate.weight * 0.75,
+      };
       if (!previous || next.tokenLength > previous.tokenLength || (next.tokenLength === previous.tokenLength && next.weight > previous.weight)) {
         found.set(candidate.book, next);
       }
@@ -260,76 +331,71 @@ export function findHeaderCandidates(
   customAliases?: Readonly<Record<string, string>>,
 ): ScanHeader[] {
   const output: ScanHeader[] = [];
-  const marginalNumbers: Array<{ lineIndex: number; chapter: number; verse?: number; score: number }> = [];
 
   for (let lineIndex = 0; lineIndex < lines.length; lineIndex += 1) {
     const line = lines[lineIndex];
     if (!line) continue;
-    const tokens = rawTokens(line.text);
-    if (tokens.length === 0) continue;
-    const compactNumber = tokens.length === 1 ? numberFromToken(tokens[0] ?? "") : undefined;
-    if (compactNumber && isMarginal(line)) {
-      marginalNumbers.push({ lineIndex, chapter: compactNumber.chapter, verse: compactNumber.verse, score: 0.35 });
-    }
-    if (tokens.length > 7 && !isMarginal(line)) continue;
+    // OCR often glues the chapter to the book name ("PSALTAREN2").
+    const tokens = rawTokens(line.text).flatMap((token) => {
+      const attached = /^(\p{L}{3,})(\d{1,3})$/u.exec(token);
+      return attached ? [attached[1] ?? token, attached[2] ?? ""] : [token];
+    });
+    // A running head is a short label, never a line of running prose. This is
+    // what keeps a close-up of Psalm 2 from reading "2 Kungarna ..." as 2 Kings.
+    if (tokens.length === 0 || tokens.length > 5) continue;
+    const last = tokens[tokens.length - 1] ?? "";
+    if (/[.!?,;:]$/.test(last) && !/\d$/.test(last)) continue;
 
     const customBook = matchCustomHeader(line, customAliases);
-    const matches = customBook
-      ? [{ book: customBook.book, tokenLength: customBook.tokenLength, weight: 1 }]
+    let matches = customBook
+      ? [{ book: customBook.book, tokenLength: customBook.tokenLength, startIndex: 0, weight: 1 }]
       : matchBookAliases(tokens);
+    if (!customBook && matches.length === 0) matches = matchBookAliasesFuzzy(tokens);
     if (matches.length === 0) continue;
 
     for (const match of matches) {
+      // The book name must be at the start, or directly after a leading number.
+      if (match.startIndex > 1) continue;
+
       let chapter: number | undefined;
       let verse: number | undefined;
+      let chapterIndex = -1;
 
-      // The chapter number can sit before or after the book name ("4 FILIPPERBREVET").
-      for (let index = match.tokenLength; index < tokens.length; index += 1) {
+      for (let index = match.startIndex + match.tokenLength; index < tokens.length; index += 1) {
         const parsed = numberFromToken(tokens[index] ?? "");
         if (parsed && chapterExists(match.book, parsed.chapter)) {
           chapter = parsed.chapter;
           verse = parsed.verse;
+          chapterIndex = index;
           break;
         }
       }
       if (chapter === undefined) {
-        for (let index = 0; index < Math.min(2, tokens.length); index += 1) {
+        for (let index = 0; index < match.startIndex; index += 1) {
           const parsed = numberFromToken(tokens[index] ?? "");
           if (parsed && chapterExists(match.book, parsed.chapter)) {
             chapter = parsed.chapter;
             verse = parsed.verse;
+            chapterIndex = index;
             break;
           }
         }
       }
+      // A header must carry its chapter; a book name alone is too weak to trust.
+      if (chapter === undefined) continue;
 
-      // A book name on one line and a large chapter number on the next/previous line.
-      if (chapter === undefined) {
-        for (const offset of [1, -1, 2, -2]) {
-          const neighbour = lines[lineIndex + offset];
-          if (!neighbour) continue;
-          const neighbourTokens = rawTokens(neighbour.text);
-          if (neighbourTokens.length > 3) continue;
-          for (const token of neighbourTokens) {
-            const parsed = numberFromToken(token);
-            if (parsed && chapterExists(match.book, parsed.chapter)) {
-              chapter = parsed.chapter;
-              verse = parsed.verse;
-              break;
-            }
-          }
-          if (chapter !== undefined) break;
-        }
-      }
+      // Everything after the book name must be a page number or empty. A body
+      // line that continues with words is not a running head.
+      const tailStart = Math.max(match.startIndex + match.tokenLength, chapterIndex + 1);
+      const tail = tokens.slice(tailStart);
+      if (tail.some((token) => !numberFromToken(token))) continue;
 
       const marginal = isMarginal(line);
-      let score = 0.45;
-      if (match.weight >= 0.95 || match.tokenLength >= 2) score += 0.2;
-      if (chapter !== undefined) score += 0.15;
-      if (marginal) score += 0.12;
+      let score = 0.55;
+      if (match.weight >= 0.95 || match.tokenLength >= 2) score += 0.15;
+      if (marginal) score += 0.15;
       if (verse !== undefined) score += 0.05;
-      if (tokens.length > 7) score -= 0.25;
-      score = Math.max(0.1, Math.min(1, score));
+      if (match.startIndex === 0) score += 0.1;
 
       output.push({
         book: match.book,
@@ -337,27 +403,8 @@ export function findHeaderCandidates(
         verse,
         rawText: line.text,
         lineIndex,
-        score: chapter === undefined ? score * 0.35 : score,
+        score: Math.max(0.3, Math.min(1, score)),
       });
-    }
-  }
-
-  // Pair a lone marginal chapter number with a lone marginal book name.
-  if (marginalNumbers.length > 0) {
-    const bookOnly = output.filter((candidate) => candidate.score < 0.5);
-    if (bookOnly.length === 1) {
-      for (const number of marginalNumbers) {
-        const book = bookOnly[0];
-        if (!book || !chapterExists(book.book, number.chapter)) continue;
-        output.push({
-          book: book.book,
-          chapter: number.chapter,
-          verse: number.verse,
-          rawText: `${book.rawText} ${number.chapter}`,
-          lineIndex: Math.min(book.lineIndex, number.lineIndex),
-          score: 0.52,
-        });
-      }
     }
   }
 

@@ -161,6 +161,7 @@ export const japaneseTranslations: TranslationDictionary = {
   "bible.scan.nextVerse": "次の詩",
   "bible.scan.opensIn": "{version}にオープン",
   "bible.scan.lowConfidence": "参照が正しいことを確認してください",
+  "bible.scan.didYouMean": "ということでしたか：",
   "bible.scan.noReference": "ページを配置できませんでした。本と章を選択してください。",
   "bible.scan.change": "変化",
   "bible.scan.open": "開ける",

@@ -161,6 +161,7 @@ export const danishTranslations: TranslationDictionary = {
   "bible.scan.nextVerse": "Næste vers",
   "bible.scan.opensIn": "Åbner om {version}",
   "bible.scan.lowConfidence": "Tjek, at referencen er rigtig",
+  "bible.scan.didYouMean": "Mente du:",
   "bible.scan.noReference": "Jeg kunne ikke placere siden. Vælg bog og kapitel.",
   "bible.scan.change": "Forandring",
   "bible.scan.open": "Åben",

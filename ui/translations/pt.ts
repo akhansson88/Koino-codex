@@ -161,6 +161,7 @@ export const portugueseTranslations: TranslationDictionary = {
   "bible.scan.nextVerse": "Próximo versículo",
   "bible.scan.opensIn": "Abre em {version}",
   "bible.scan.lowConfidence": "Verifique se a referência está correta",
+  "bible.scan.didYouMean": "Você quis dizer:",
   "bible.scan.noReference": "Não consegui colocar a página. Escolha o livro e o capítulo.",
   "bible.scan.change": "Mudar",
   "bible.scan.open": "Abrir",

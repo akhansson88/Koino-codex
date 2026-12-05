@@ -161,6 +161,7 @@ export const polishTranslations: TranslationDictionary = {
   "bible.scan.nextVerse": "Następny werset",
   "bible.scan.opensIn": "Otwarte w {version}",
   "bible.scan.lowConfidence": "Sprawdź, czy odniesienie jest prawidłowe",
+  "bible.scan.didYouMean": "Czy miałeś na myśli:",
   "bible.scan.noReference": "Nie mogłem umieścić strony. Wybierz książkę i rozdział.",
   "bible.scan.change": "Zmiana",
   "bible.scan.open": "Otwarte",

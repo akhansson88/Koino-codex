@@ -161,6 +161,7 @@ export const spanishTranslations: TranslationDictionary = {
   "bible.scan.nextVerse": "Siguiente verso",
   "bible.scan.opensIn": "Abre en {version}",
   "bible.scan.lowConfidence": "Comprueba que la referencia es correcta.",
+  "bible.scan.didYouMean": "Querías decir:",
   "bible.scan.noReference": "No pude ubicar la página. Elige el libro y el capítulo.",
   "bible.scan.change": "Cambiar",
   "bible.scan.open": "Abierto",

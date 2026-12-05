@@ -161,6 +161,7 @@ export const norwegianTranslations: TranslationDictionary = {
   "bible.scan.nextVerse": "Neste vers",
   "bible.scan.opensIn": "Åpner om {version}",
   "bible.scan.lowConfidence": "Sjekk at referansen er riktig",
+  "bible.scan.didYouMean": "Mente du:",
   "bible.scan.noReference": "Jeg kunne ikke plassere siden. Velg bok og kapittel.",
   "bible.scan.change": "Endre",
   "bible.scan.open": "Åpne",

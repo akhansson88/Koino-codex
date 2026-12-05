@@ -161,6 +161,7 @@ export const finnishTranslations: TranslationDictionary = {
   "bible.scan.nextVerse": "Seuraava säe",
   "bible.scan.opensIn": "Avautuu {version}",
   "bible.scan.lowConfidence": "Tarkista, että viittaus on oikea",
+  "bible.scan.didYouMean": "Tarkoititko:",
   "bible.scan.noReference": "En voinut sijoittaa sivua. Valitse kirja ja luku.",
   "bible.scan.change": "Muuttaa",
   "bible.scan.open": "Avata",

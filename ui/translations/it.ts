@@ -161,6 +161,7 @@ export const italianTranslations: TranslationDictionary = {
   "bible.scan.nextVerse": "Verso successivo",
   "bible.scan.opensIn": "Apre tra {version}",
   "bible.scan.lowConfidence": "Controlla che il riferimento sia corretto",
+  "bible.scan.didYouMean": "Intendevi:",
   "bible.scan.noReference": "Non sono riuscito a posizionare la pagina. Scegli il libro e il capitolo.",
   "bible.scan.change": "Modifica",
   "bible.scan.open": "Aprire",

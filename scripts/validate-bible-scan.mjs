@@ -100,6 +100,13 @@ function verseAtCharacter(tokens, characterIndex) {
   return tokens[tokens.length - 1]?.verse ?? 1;
 }
 
+function paraphrase(text) {
+  return text
+    .split(" ")
+    .map((word, index) => (index % 3 === 0 && word.length > 3 ? word.split("").reverse().join("") : word))
+    .join(" ");
+}
+
 function wrapVerses(verses, maxCharacters) {
   const tokens = [];
   for (const verse of verses) {
@@ -225,6 +232,9 @@ function bestVerseForText(text, verses) {
 const cases = [
   { translation: "sfb15", book: "Philippians", chapter: 4, header: "Filipperbrevet 4", seed: 11 },
   { translation: "reformationsbibeln2026", book: "Psalms", chapter: 23, header: "Psaltaren 23", seed: 12 },
+  { translation: "sfb15", book: "Psalms", chapter: 2, header: "Psaltaren 2", seed: 21 },
+  { translation: "sfb15", book: "Psalms", chapter: 2, header: "PSALTAREN2", seed: 22 },
+  { translation: "sfb15", book: "Psalms", chapter: 2, header: "PSALTARE 2", seed: 23 },
   { translation: "kjv", book: "John", chapter: 3, header: "JOHN 3", seed: 13 },
   { translation: "nkjv", book: "Romans", chapter: 8, header: "ROMANS 8", seed: 14 },
   { translation: "bibiliyayera", book: "Matthew", chapter: 5, header: "Matayo 5", seed: 15 },
@@ -239,13 +249,24 @@ const results = [];
 for (const testCase of cases) {
   const verses = await source.getChapter(testCase.translation, testCase.book, testCase.chapter);
   if (verses.length === 0) throw new Error(`Missing chapter ${testCase.translation} ${testCase.book} ${testCase.chapter}`);
-  for (const variant of ["clean", "noisy", "headerless"]) {
+  for (const variant of ["clean", "noisy", "headerless", "closeup", "foreign", "foreign-headerless"]) {
     const built = makePage({
       verses,
-      header: variant === "headerless" ? undefined : testCase.header,
-      noise: variant === "clean" ? 0 : 0.035,
+      header: variant === "headerless" || variant === "closeup" || variant === "foreign-headerless" ? undefined : testCase.header,
+      noise: variant === "clean" ? 0 : variant === "closeup" ? 0.02 : 0.035,
       seed: testCase.seed + variant.length,
     });
+    if (variant === "closeup") {
+      built.page.lines = built.page.lines.slice(0, 14);
+      built.lines = built.lines.slice(0, 14);
+      built.lineVerses = built.lineVerses.slice(0, 14);
+    }
+    if (variant === "foreign" || variant === "foreign-headerless") {
+      const firstBodyIndex = built.page.lines.length > 0 && variant === "foreign" ? 1 : 0;
+      built.page.lines = built.page.lines.map((line, index) => (index < firstBodyIndex ? line : { ...line, text: paraphrase(line.text) }));
+      built.lines = [];
+      built.lineVerses = [];
+    }
     const result = await locatePage(built.page, source);
     const correctChapter = result.candidate?.book === testCase.book && result.candidate?.chapter === testCase.chapter;
     let verseChecks = 0;

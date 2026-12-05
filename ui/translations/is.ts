@@ -161,6 +161,7 @@ export const icelandicTranslations: TranslationDictionary = {
   "bible.scan.nextVerse": "Næsta vers",
   "bible.scan.opensIn": "Opnar eftir {version}",
   "bible.scan.lowConfidence": "Athugaðu hvort tilvísunin sé rétt",
+  "bible.scan.didYouMean": "Áttirðu við:",
   "bible.scan.noReference": "Ég gat ekki sett síðuna. Veldu bók og kafla.",
   "bible.scan.change": "Breyta",
   "bible.scan.open": "Opið",

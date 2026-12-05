@@ -157,6 +157,7 @@ export const englishTranslations = {
   "bible.scan.nextVerse": "Next verse",
   "bible.scan.opensIn": "Opens in {version}",
   "bible.scan.lowConfidence": "Check that the reference is right",
+  "bible.scan.didYouMean": "Did you mean:",
   "bible.scan.noReference": "I couldn't place the page. Choose the book and chapter.",
   "bible.scan.change": "Change",
   "bible.scan.open": "Open",

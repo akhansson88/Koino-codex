@@ -425,6 +425,37 @@ export function BibleScanScreen() {
           </View>
         ) : null}
 
+        {result.status === "low-confidence" && result.candidates.length > 1 ? (
+          <View style={{ gap: 6 }}>
+            <Text style={[typography.caption, { color: colors.muted }]}>{t("bible.scan.didYouMean")}</Text>
+            <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
+              {result.candidates
+                .filter((candidate) => candidate.book !== selected?.book || candidate.chapter !== selected?.chapter)
+                .slice(0, 2)
+                .map((candidate) => (
+                  <Pressable
+                    accessibilityRole="button"
+                    key={`${candidate.book}-${candidate.chapter}`}
+                    onPress={() => void applyReference(candidate.book, candidate.chapter)}
+                    style={({ pressed }) => ({
+                      backgroundColor: colors.cream,
+                      borderColor: colors.line,
+                      borderRadius: 999,
+                      borderWidth: 1,
+                      opacity: pressed ? 0.6 : 1,
+                      paddingHorizontal: 14,
+                      paddingVertical: 8,
+                    })}
+                  >
+                    <Text style={[typography.label, { color: colors.ink }]}>
+                      {displayBibleReference(`${candidate.book} ${candidate.chapter}`, bookLanguage, versionId)}
+                    </Text>
+                  </Pressable>
+                ))}
+            </View>
+          </View>
+        ) : null}
+
         <View style={{ flexDirection: "row", gap: 10 }}>
           <SecondaryButton icon="edit-3" onPress={() => setPickerVisible(true)} style={{ flex: 1 }}>
             {t("bible.scan.change")}

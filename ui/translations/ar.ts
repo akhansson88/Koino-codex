@@ -161,6 +161,7 @@ export const arabicTranslations: TranslationDictionary = {
   "bible.scan.nextVerse": "الآية التالية",
   "bible.scan.opensIn": "يفتح في {version}",
   "bible.scan.lowConfidence": "تأكد من صحة المرجع",
+  "bible.scan.didYouMean": "هل تعني:",
   "bible.scan.noReference": "لم أستطع وضع الصفحة. اختر الكتاب والفصل.",
   "bible.scan.change": "يتغير",
   "bible.scan.open": "يفتح",

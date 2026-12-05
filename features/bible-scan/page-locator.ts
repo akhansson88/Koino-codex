@@ -145,10 +145,12 @@ function applyChapter(
   });
 }
 
-function resultStatus(best: ScanCandidate | undefined): ScanStatus {
+function resultStatus(candidates: readonly ScanCandidate[]): ScanStatus {
+  const best = candidates[0];
   if (!best) return "no-reference";
   if (best.score < LOW_SCORE) return "no-reference";
-  if (best.score < READY_SCORE) return "low-confidence";
+  const margin = best.score - (candidates[1]?.score ?? 0);
+  if (best.score < READY_SCORE || margin < 0.04) return "low-confidence";
   return "ready";
 }
 
@@ -170,25 +172,35 @@ export async function locatePage(
   const hits = tokens.length >= 2 ? await source.searchVerses(tokens, 140) : [];
   const groups = groupHits(tokens, hits);
 
-  for (const header of headers) {
-    if (header.chapter === undefined) continue;
-    const key = `${header.book}|${header.chapter}`;
-    if (!groups.some((group) => `${group.book}|${group.chapter}` === key)) {
-      groups.push({
-        book: header.book,
-        chapter: header.chapter,
-        hits: 0,
-        score: header.score,
-        maxOverlap: 0,
-        matchedTokens: new Set<string>(),
-        translations: new Map(),
-      });
-    }
+  const headerKeys = new Set(
+    headers
+      .filter((header) => header.chapter !== undefined)
+      .map((header) => `${header.book}|${header.chapter}`),
+  );
+  for (const key of headerKeys) {
+    if (groups.some((group) => `${group.book}|${group.chapter}` === key)) continue;
+    const [book, chapterText] = key.split("|");
+    groups.push({
+      book: book ?? "",
+      chapter: Number(chapterText),
+      hits: 0,
+      score: 1,
+      maxOverlap: 0,
+      matchedTokens: new Set<string>(),
+      translations: new Map(),
+    });
   }
+
+  // A printed running head is a hard signal: evaluate those chapters first so
+  // a strong generic text match such as Matthew can never push them out.
+  const orderedGroups = [
+    ...groups.filter((group) => headerKeys.has(`${group.book}|${group.chapter}`)),
+    ...groups.filter((group) => !headerKeys.has(`${group.book}|${group.chapter}`)),
+  ];
 
   const candidates: ScanCandidate[] = [];
 
-  for (const group of groups.slice(0, 4)) {
+  for (const group of orderedGroups.slice(0, 6)) {
     const translation = chooseTranslation(group);
     const verses = await chapterVerses(source, translation, group.book, group.chapter);
     if (verses.length === 0) continue;
@@ -198,7 +210,9 @@ export async function locatePage(
     const bodyScore = clamp(alignment.score * 0.68 + alignment.coverage * 0.32);
     const verseScore = clamp(numbered.confidence * 0.72 + (numbered.anchorCount >= 3 ? 0.28 : 0));
     const headerScore = headerScoreFor(headers, group.book, group.chapter);
-    const score = clamp(0.5 * bodyScore + 0.35 * headerScore + 0.15 * verseScore);
+    // The header must dominate: a page that says "Psaltaren 2" is Psalm 2 even
+    // when a different chapter happens to share more common words with the photo.
+    const score = clamp(0.3 * bodyScore + 0.55 * headerScore + 0.15 * verseScore);
     candidates.push({ book: group.book, chapter: group.chapter, translation, score, bodyScore, headerScore, verseScore });
   }
 
@@ -227,7 +241,7 @@ export async function locatePage(
     allLines,
   ).filter((segment) => segment.text.trim().length > 0);
 
-  const status = resultStatus(best);
+  const status = resultStatus(candidates);
   return {
     status,
     page: { ...page, lines: allLines },
