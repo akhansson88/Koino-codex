@@ -23,6 +23,8 @@ test("Swedish topic autocomplete uses reviewed Swedish concepts", () => {
   assert.ok(suggestTopics("förl", 5, "sv").includes("förlåtelse"));
   assert.ok(suggestTopics("ang", 5, "sv").includes("ångest"));
   assert.ok(suggestTopics("tr", 5, "sv").includes("tro"));
+  assert.ok(suggestTopics("Abraham ber", 5, "sv").includes("Abraham ber för Sodom"));
+  assert.ok(suggestTopics("Herren, den gode", 5, "sv").includes("Herren, den gode och rättvise herden"));
   assert.ok(!suggestTopics("förl", 5, "en").includes("förlåtelse"));
   assert.deepEqual(suggestTopics("zzzzzz", 5, "sv"), []);
 });
