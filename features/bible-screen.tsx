@@ -244,6 +244,19 @@ export function BibleScreen() {
   const showVerseNumbers = true;
   const [flowingParagraphText, setFlowingParagraphText] = useState(defaultFlowingParagraphText);
   const [preferencesReady, setPreferencesReady] = useState(false);
+  // Warm the embedding model after the reader has settled. The model is the
+  // slow part of the first search; the 282 MB search database is opened only
+  // when search is actually used, so this stays cheap compared with preloading
+  // the whole index on the Bible tab.
+  useEffect(() => {
+    if (!preferencesReady) return;
+    const timer = setTimeout(() => {
+      void import("@/features/bible-search/semantic-runtime")
+        .then((runtime) => runtime.prepareSemanticRuntime())
+        .catch(() => undefined);
+    }, 8000);
+    return () => clearTimeout(timer);
+  }, [preferencesReady]);
   const [pickerVisible, setPickerVisible] = useState(false);
   const [pickerMounted, setPickerMounted] = useState(false);
   const [pickerInitialStage, setPickerInitialStage] = useState<"home" | "myPlaces" | "search">("home");
