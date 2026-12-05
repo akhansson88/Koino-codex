@@ -69,7 +69,7 @@ export function BibleReaderToolsSheet({
           title={t("bible.scan.title")}
           subtitle={t("bible.scan.subtitle")}
           color={palette.text}
-          onPress={() => openAfterDismiss(onOpenScan)}
+          onPress={onOpenScan}
         />
       ) : null}
       <SheetActionRow icon="columns" title={t("bible.compare.open")} subtitle={t("bible.compare.openHint")} color={palette.text} onPress={() => openAfterDismiss(onOpenCompare)} />
