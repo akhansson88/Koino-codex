@@ -29,7 +29,7 @@ import { colors, radius, typography } from "@/ui/theme";
 
 import { saveCustomBookAlias } from "./book-alias-store";
 import { bibleScanSource } from "./bible-source";
-import { findVerseForText, type LineVerseMatch } from "./line-verse";
+import { buildVerseSegment, findVerseForText } from "./line-verse";
 import { disposeScannedPage, resegmentScannedPage, scanBiblePage, type ScannedPage } from "./scan-image";
 import { BibleScanReferencePicker } from "./reference-picker";
 import { clamp } from "./text";
@@ -147,21 +147,27 @@ export function BibleScanScreen() {
   const tapRevision = useRef(0);
 
   const resolveTappedLine = useCallback(
-    async (line: ScanLine) => {
+    async (line: ScanLine, fallback?: ScanSegment) => {
+      if (!result) return;
       const revision = ++tapRevision.current;
+      const lineIndex = result.page.lines.indexOf(line);
       const printed = /^\s*(\d{1,3})\b/.exec(line.text);
       try {
         const match = await findVerseForText(line.text, bibleScanSource, {
-          book: result?.bookHint ?? result?.candidate?.book,
+          book: result.bookHint ?? result.candidate?.book,
           printedVerse: printed ? Number(printed[1]) : undefined,
         });
-        if (!match || revision !== tapRevision.current) return;
-        setSelected(segmentForMatch(match, line));
+        if (revision !== tapRevision.current) return;
+        if (!match) {
+          if (fallback) setSelected(fallback);
+          return;
+        }
+        setSelected(await buildVerseSegment(result.page.lines, lineIndex, match, bibleScanSource));
       } catch {
-        // Keep the page-level guess if the line search is unavailable.
+        if (fallback) setSelected(fallback);
       }
     },
-    [result?.bookHint, result?.candidate?.book],
+    [result],
   );
 
   const chooseSegmentAt = useCallback(
@@ -185,25 +191,21 @@ export function BibleScanScreen() {
           }
         }
       }
-      if (best) {
-        setSelected(best.segment);
-      } else {
-        let nearest: { segment: ScanSegment; distance: number } | undefined;
-        for (const segment of result.segments) {
-          for (const box of segment.hitBoxes) {
-            const center = box.y + box.height / 2;
-            const distance = Math.abs(center - normalizedY);
-            if (distance < 0.045 && (!nearest || distance < nearest.distance)) nearest = { segment, distance };
-          }
+      let nearest: { segment: ScanSegment; distance: number } | undefined;
+      for (const segment of result.segments) {
+        for (const box of segment.hitBoxes) {
+          const center = box.y + box.height / 2;
+          const distance = Math.abs(center - normalizedY);
+          if (distance < 0.045 && (!nearest || distance < nearest.distance)) nearest = { segment, distance };
         }
-        if (nearest) setSelected(nearest.segment);
       }
+      const fallback = best?.segment ?? nearest?.segment;
 
-      // Even when the page-level segments do not cover this line, the line
-      // itself can be matched against Scripture. This is what makes a study
-      // Bible page with several psalms work.
-      const line = lineAtPoint(result.page.lines, normalizedX, normalizedY);
-      if (line) void resolveTappedLine(line);
+      // The line under the finger is the precise unit. Resolve it first so the
+      // highlight becomes exactly that verse, never a whole page-level block.
+      const hit = lineAtPoint(result.page.lines, normalizedX, normalizedY);
+      if (hit) void resolveTappedLine(hit.line, fallback);
+      else if (fallback) setSelected(fallback);
     },
     [display.height, display.width, display.x, display.y, resolveTappedLine, result],
   );
@@ -832,35 +834,26 @@ function BibleScanVerseList({
   );
 }
 
-function segmentForMatch(match: LineVerseMatch, line: ScanLine): ScanSegment {
-  return {
-    book: match.book,
-    chapter: match.chapter,
-    verse: match.verse,
-    box: line.box,
-    hitBoxes: [line.box],
-    text: line.text,
-    explicit: false,
-    confidence: match.score,
-  };
-}
-
-function lineAtPoint(lines: readonly ScanLine[], x: number, y: number): ScanLine | undefined {
-  let contained: { line: ScanLine; area: number } | undefined;
-  for (const line of lines) {
+function lineAtPoint(lines: readonly ScanLine[], x: number, y: number): { line: ScanLine; index: number } | undefined {
+  let contained: { line: ScanLine; index: number; area: number } | undefined;
+  for (let index = 0; index < lines.length; index += 1) {
+    const line = lines[index];
+    if (!line) continue;
     if (x >= line.box.x && x <= line.box.x + line.box.width && y >= line.box.y && y <= line.box.y + line.box.height) {
       const area = line.box.width * line.box.height;
-      if (!contained || area < contained.area) contained = { line, area };
+      if (!contained || area < contained.area) contained = { line, index, area };
     }
   }
-  if (contained) return contained.line;
+  if (contained) return { line: contained.line, index: contained.index };
 
-  let nearest: { line: ScanLine; distance: number } | undefined;
-  for (const line of lines) {
+  let nearest: { line: ScanLine; index: number; distance: number } | undefined;
+  for (let index = 0; index < lines.length; index += 1) {
+    const line = lines[index];
+    if (!line) continue;
     const distance = Math.abs(line.box.y + line.box.height / 2 - y);
-    if (distance < 0.035 && (!nearest || distance < nearest.distance)) nearest = { line, distance };
+    if (distance < 0.035 && (!nearest || distance < nearest.distance)) nearest = { line, index, distance };
   }
-  return nearest?.line;
+  return nearest ? { line: nearest.line, index: nearest.index } : undefined;
 }
 
 async function preferredInitialSegment(result: ScanResult): Promise<ScanSegment | undefined> {
@@ -872,12 +865,13 @@ async function preferredInitialSegment(result: ScanResult): Promise<ScanSegment 
       Math.abs(left.box.y + left.box.height / 2 - 0.55) - Math.abs(right.box.y + right.box.height / 2 - 0.55),
   )[0];
   if (!center) return undefined;
+  const centerIndex = result.page.lines.indexOf(center);
   const printed = /^\s*(\d{1,3})\b/.exec(center.text);
   const match = await findVerseForText(center.text, bibleScanSource, {
     book: result.bookHint ?? result.candidate?.book,
     printedVerse: printed ? Number(printed[1]) : undefined,
   });
-  return match ? segmentForMatch(match, center) : undefined;
+  return match ? await buildVerseSegment(result.page.lines, centerIndex, match, bibleScanSource) : undefined;
 }
 
 function fitImage(viewport: { width: number; height: number }, imageWidth: number, imageHeight: number): DisplayRect {

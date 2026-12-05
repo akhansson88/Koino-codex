@@ -30,7 +30,7 @@ await build({
 });
 
 const { locatePage, segmentsForReference } = await import(`${pathToFileURL(bundlePath).href}?v=${Date.now()}`);
-const { findVerseForText } = await import(`${pathToFileURL(lineBundlePath).href}?v=${Date.now()}`);
+const { buildVerseSegment, findVerseForText } = await import(`${pathToFileURL(lineBundlePath).href}?v=${Date.now()}`);
 
 const databasePath = path.join(root, "assets", "bible", "koino-bible-v6.db");
 const db = new DatabaseSync(databasePath, { readOnly: true });
@@ -405,6 +405,33 @@ for (const check of lineChecks) {
   if (!ok) lineFailures += 1;
   console.log(`line: ${ok ? "OK" : `WRONG (${label ?? "-"})`}  ${check.text.slice(0, 48)}`);
 }
+
+const psalmChapter = await source.getChapter("sfb15", "Psalms", 2);
+const verse10 = psalmChapter.find((verse) => verse.verse === 10)?.text ?? "";
+const verse11 = psalmChapter.find((verse) => verse.verse === 11)?.text ?? "";
+const makeLine = (text, y) => ({ text, box: { x: 0.1, y, width: 0.8, height: 0.02 }, confidence: 1 });
+
+const oneLineMatch = await findVerseForText(psalmChapter.find((verse) => verse.verse === 10)?.text ?? "", source);
+const oneLineSegment = oneLineMatch
+  ? await buildVerseSegment([makeLine(verse10, 0.1), makeLine(verse11, 0.14)], 0, oneLineMatch, source)
+  : undefined;
+const oneLineOk = oneLineSegment?.hitBoxes.length === 1;
+if (!oneLineOk) lineFailures += 1;
+console.log(`verse block: ${oneLineOk ? "OK" : `WRONG (${oneLineSegment?.hitBoxes.length ?? 0} lines)`}  verse 10 does not swallow verse 11`);
+
+const middle = Math.floor(verse10.length * 0.55);
+const splitMatch = await findVerseForText(verse10, source);
+const splitSegment = splitMatch
+  ? await buildVerseSegment(
+      [makeLine(verse10.slice(0, middle), 0.1), makeLine(verse10.slice(middle), 0.14), makeLine(verse11, 0.18)],
+      0,
+      splitMatch,
+      source,
+    )
+  : undefined;
+const splitOk = splitSegment?.hitBoxes.length === 2;
+if (!splitOk) lineFailures += 1;
+console.log(`verse block: ${splitOk ? "OK" : `WRONG (${splitSegment?.hitBoxes.length ?? 0} lines)`}  wrapped verse keeps both lines`);
 
 console.log("");
 console.log(`Pages: ${pageResults.length}, chapter top-1: ${chapterHits}/${pageResults.length}`);
