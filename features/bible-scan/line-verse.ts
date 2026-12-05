@@ -17,7 +17,7 @@ export type LineVerseMatch = {
   score: number;
 };
 
-const CHAPTER_FALLBACK = ["reformationsbibeln2026", "sfb15", "kjv", "nkjv", "bibiliyayera"] as const;
+const CHAPTER_FALLBACK = ["reformationsbibeln2026", "sfb15", "kjv", "nkjv", "bibiliyayera", "louis-segond"] as const;
 
 function verseSimilarity(text: string, verseText: string) {
   const words = wordDice(contentTokens(text), contentTokens(verseText));

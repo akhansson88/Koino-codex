@@ -42,6 +42,12 @@ TRANSLATIONS = (
         "Bibiliya Yera",
         PROJECT_ROOT / "assets" / "bible" / "bibiliya-yera.json",
     ),
+    (
+        6,
+        "louis-segond",
+        "Louis Segond",
+        PROJECT_ROOT / "assets" / "bible" / "louis-segond.json",
+    ),
 )
 CROSS_REFERENCES_PATH = (
     PROJECT_ROOT / "assets" / "bible" / "cross-references" / "cross_references.json"

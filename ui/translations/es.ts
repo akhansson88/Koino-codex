@@ -201,6 +201,7 @@ export const spanishTranslations: TranslationDictionary = {
   "bible.version.description.sfb15": "Traducción al sueco de 2015.",
   "bible.version.description.nkjv": "Inglés",
   "bible.version.description.bibiliyayera": "Kinyarwanda",
+  "bible.version.description.louis-segond": "Francés",
   "bible.navigator.close": "Cerrar el navegador de la Biblia",
   "bible.navigator.back": "Atrás",
   "bible.navigator.title": "Biblia",

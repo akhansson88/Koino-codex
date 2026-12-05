@@ -1,4 +1,4 @@
-import { bibleBookLanguage, kinyarwandaBibleBookNames, swedishBibleBookNames, type BibleBookLanguage } from "@/features/bible-book-names";
+import { bibleBookLanguage, frenchBibleBookNames, kinyarwandaBibleBookNames, swedishBibleBookNames, type BibleBookLanguage } from "@/features/bible-book-names";
 export { displayBibleBookName, displayBibleReference } from "@/features/bible-book-names";
 export type { BibleBookLanguage } from "@/features/bible-book-names";
 import {
@@ -168,6 +168,73 @@ const swedishBookAliases: ReadonlyArray<readonly [string, string]> = [
   ["Upp", "Revelation"],
 ];
 
+const frenchBookAliases: ReadonlyArray<readonly [string, string]> = [
+  ["Gn", "Genesis"],
+  ["Ex", "Exodus"],
+  ["Lv", "Leviticus"],
+  ["Nb", "Numbers"],
+  ["Dt", "Deuteronomy"],
+  ["Jos", "Joshua"],
+  ["Jg", "Judges"],
+  ["1 S", "1 Samuel"],
+  ["2 S", "2 Samuel"],
+  ["1 R", "1 Kings"],
+  ["2 R", "2 Kings"],
+  ["1 Ch", "1 Chronicles"],
+  ["2 Ch", "2 Chronicles"],
+  ["Esd", "Ezra"],
+  ["Ne", "Nehemiah"],
+  ["Est", "Esther"],
+  ["Ps", "Psalms"],
+  ["Pr", "Proverbs"],
+  ["Ec", "Ecclesiastes"],
+  ["Ct", "Solomon's Song"],
+  ["Es", "Isaiah"],
+  ["Jr", "Jeremiah"],
+  ["Lm", "Lamentations"],
+  ["Ez", "Ezekiel"],
+  ["Dn", "Daniel"],
+  ["Os", "Hosea"],
+  ["Jl", "Joel"],
+  ["Am", "Amos"],
+  ["Ab", "Obadiah"],
+  ["Jon", "Jonah"],
+  ["Mi", "Micah"],
+  ["Na", "Nahum"],
+  ["Ha", "Habakkuk"],
+  ["So", "Zephaniah"],
+  ["Ag", "Haggai"],
+  ["Za", "Zechariah"],
+  ["Ml", "Malachi"],
+  ["Mt", "Matthew"],
+  ["Mc", "Mark"],
+  ["Lc", "Luke"],
+  ["Jn", "John"],
+  ["Ac", "Acts"],
+  ["Rm", "Romans"],
+  ["1 Co", "1 Corinthians"],
+  ["2 Co", "2 Corinthians"],
+  ["Ga", "Galatians"],
+  ["Ep", "Ephesians"],
+  ["Ph", "Philippians"],
+  ["Col", "Colossians"],
+  ["1 Th", "1 Thessalonians"],
+  ["2 Th", "2 Thessalonians"],
+  ["1 Tm", "1 Timothy"],
+  ["2 Tm", "2 Timothy"],
+  ["Tt", "Titus"],
+  ["Phm", "Philemon"],
+  ["He", "Hebrews"],
+  ["Jc", "James"],
+  ["1 P", "1 Peter"],
+  ["2 P", "2 Peter"],
+  ["1 Jn", "1 John"],
+  ["2 Jn", "2 John"],
+  ["3 Jn", "3 John"],
+  ["Jude", "Jude"],
+  ["Ap", "Revelation"],
+];
+
 function bookAliasKey(value: string) {
   return value
     .normalize("NFKC")
@@ -187,15 +254,21 @@ function makeBookAliasMap(language: BibleBookLanguage) {
   if (language === "rw") {
     entries.push(...Object.entries(kinyarwandaBibleBookNames).map(([canonicalName, localizedName]) => [localizedName, canonicalName] as const));
   }
+  if (language === "fr") {
+    entries.push(...Object.entries(frenchBibleBookNames).map(([canonicalName, localizedName]) => [localizedName, canonicalName] as const));
+    entries.push(...frenchBookAliases);
+  }
   return new Map(entries.map(([alias, canonicalName]) => [bookAliasKey(alias), canonicalName]));
 }
 
 const englishAliasMap = makeBookAliasMap("en");
 const swedishAliasMap = makeBookAliasMap("sv");
 const kinyarwandaAliasMap = makeBookAliasMap("rw");
+const frenchAliasMap = makeBookAliasMap("fr");
 
 function canonicalBibleBookName(value: string, language: BibleBookLanguage) {
   return (language === "rw" ? kinyarwandaAliasMap.get(bookAliasKey(value)) : undefined)
+    ?? (language === "fr" ? frenchAliasMap.get(bookAliasKey(value)) : undefined)
     ?? swedishAliasMap.get(bookAliasKey(value))
     ?? englishAliasMap.get(bookAliasKey(value));
 }

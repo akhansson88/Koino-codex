@@ -128,6 +128,7 @@ export function bibleVersionShortLabel(versionId: BibleVersionId) {
   if (versionId === "sfb15") return "SFB15";
   if (versionId === "nkjv") return "NKJV";
   if (versionId === "bibiliyayera") return "BYSB";
+  if (versionId === "louis-segond") return "LSG";
   return "KJV";
 }
 
@@ -136,5 +137,6 @@ export function bibleVersionDescription(versionId: BibleVersionId, t: Translatio
   if (versionId === "sfb15") return t("bible.version.description.sfb15");
   if (versionId === "nkjv") return t("bible.version.description.nkjv");
   if (versionId === "bibiliyayera") return t("bible.version.description.bibiliyayera");
+  if (versionId === "louis-segond") return t("bible.version.description.louis-segond");
   return t("bible.version.description.kjv");
 }

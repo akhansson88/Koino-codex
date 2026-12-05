@@ -8,6 +8,9 @@ export const bibleVersions = [
   { id: "sfb15", label: "Svenska Folkbibeln 2015", translation: "SFB15", databaseId: 3, searchIndexId: 2, hasSearchIndex: true, hasAudio: false },
   { id: "nkjv", label: "NKJV", translation: "NKJV", databaseId: 4, searchIndexId: 1, hasSearchIndex: true, hasAudio: false },
   { id: "bibiliyayera", label: "Bibiliya Yera", translation: "Bibiliya Yera", databaseId: 5, searchIndexId: null, hasSearchIndex: false, hasAudio: false },
+  // Louis Segond shares KJV's exact verse numbering, so the KJV hybrid index
+  // is a direct proxy while the reader shows the French text.
+  { id: "louis-segond", label: "Louis Segond", translation: "Louis Segond", databaseId: 6, searchIndexId: 1, hasSearchIndex: true, hasAudio: false },
 ] as const;
 
 export type BibleVersionId = (typeof bibleVersions)[number]["id"];

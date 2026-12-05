@@ -201,6 +201,7 @@ export const icelandicTranslations: TranslationDictionary = {
   "bible.version.description.sfb15": "Sænsk þýðing frá 2015",
   "bible.version.description.nkjv": "ensku",
   "bible.version.description.bibiliyayera": "Kínjarvanda",
+  "bible.version.description.louis-segond": "Franska",
   "bible.navigator.close": "Lokaðu Biblíunavigator",
   "bible.navigator.back": "Til baka",
   "bible.navigator.title": "Biblían",

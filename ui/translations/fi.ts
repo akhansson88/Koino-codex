@@ -201,6 +201,7 @@ export const finnishTranslations: TranslationDictionary = {
   "bible.version.description.sfb15": "Ruotsinkielinen käännös vuodelta 2015",
   "bible.version.description.nkjv": "englanti",
   "bible.version.description.bibiliyayera": "Kinyarwanda",
+  "bible.version.description.louis-segond": "Ranska",
   "bible.navigator.close": "Sulje Raamatun navigaattori",
   "bible.navigator.back": "Takaisin",
   "bible.navigator.title": "raamattu",

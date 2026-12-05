@@ -15,6 +15,7 @@ const sourcePaths = [
   path.join(projectRoot, "assets", "bible", "sfb15.json"),
   path.join(projectRoot, "assets", "bible", "nkjv-verses.json"),
   path.join(projectRoot, "assets", "bible", "bibiliya-yera.json"),
+  path.join(projectRoot, "assets", "bible", "louis-segond.json"),
   path.join(projectRoot, "assets", "bible", "cross-references", "cross_references.json"),
 ];
 

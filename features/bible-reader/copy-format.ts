@@ -43,7 +43,9 @@ export function formatBibleCopyText({ verses, reference, translation, language }
     ? "SRB26"
     : translation === "Bibiliya Yera"
       ? "BYSB"
-      : translation;
+      : translation === "Louis Segond"
+        ? "LSG"
+        : translation;
   const source = shortTranslation ? `${localizedReference} (${shortTranslation})` : localizedReference;
 
   return `"${body}"${content.length > 1 ? "\n\n" : "\n"}${source}`;

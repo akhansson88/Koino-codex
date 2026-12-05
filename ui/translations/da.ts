@@ -201,6 +201,7 @@ export const danishTranslations: TranslationDictionary = {
   "bible.version.description.sfb15": "Svensk oversættelse fra 2015",
   "bible.version.description.nkjv": "engelsk",
   "bible.version.description.bibiliyayera": "Kinyarwanda",
+  "bible.version.description.louis-segond": "Fransk",
   "bible.navigator.close": "Luk Bibelnavigator",
   "bible.navigator.back": "Tilbage",
   "bible.navigator.title": "Bibel",

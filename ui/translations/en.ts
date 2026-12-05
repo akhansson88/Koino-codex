@@ -197,6 +197,7 @@ export const englishTranslations = {
   "bible.version.description.sfb15": "Swedish translation from 2015",
   "bible.version.description.nkjv": "English",
   "bible.version.description.bibiliyayera": "Kinyarwanda",
+  "bible.version.description.louis-segond": "French",
   "bible.navigator.close": "Close Bible navigator",
   "bible.navigator.back": "Back",
   "bible.navigator.title": "Bible",

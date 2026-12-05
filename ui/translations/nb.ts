@@ -201,6 +201,7 @@ export const norwegianTranslations: TranslationDictionary = {
   "bible.version.description.sfb15": "Svensk oversettelse fra 2015",
   "bible.version.description.nkjv": "engelsk",
   "bible.version.description.bibiliyayera": "Kinyarwanda",
+  "bible.version.description.louis-segond": "Fransk",
   "bible.navigator.close": "Lukk Bibelnavigator",
   "bible.navigator.back": "Tilbake",
   "bible.navigator.title": "bibel",

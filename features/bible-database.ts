@@ -418,7 +418,7 @@ export async function queryBibleScanVerses(tokens: readonly string[], limitPerTr
     .map((token) => `"${token.replaceAll('"', '""')}"`);
   if (terms.length === 0) return [] as BibleScanSearchRow[];
   const matchQuery = terms.join(" OR ");
-  const translations = ["kjv", "reformationsbibeln2026", "sfb15", "nkjv", "bibiliyayera"];
+  const translations = ["kjv", "reformationsbibeln2026", "sfb15", "nkjv", "bibiliyayera", "louis-segond"];
   const batches = await Promise.all(
     translations.map((translation) =>
       requireDatabase().getAllAsync<BibleScanSearchRow>(

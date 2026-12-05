@@ -34,9 +34,10 @@ try {
       { code: "sfb15", count: 31153 },
       { code: "nkjv", count: 31102 },
       { code: "bibiliyayera", count: 31145 },
+      { code: "louis-segond", count: 31102 },
     ],
   );
-  assert.equal(nativeDatabase.prepare("SELECT COUNT(*) AS count FROM chapters").get().count, 5945);
+  assert.equal(nativeDatabase.prepare("SELECT COUNT(*) AS count FROM chapters").get().count, 7134);
   assert.equal(nativeDatabase.prepare("SELECT COUNT(*) AS count FROM chapters WHERE heading IS NOT NULL").get().count, 1162);
   assert.equal(nativeDatabase.prepare("SELECT COUNT(*) AS count FROM chapter_subtitles").get().count, 3804);
   assert.equal(nativeDatabase.prepare("SELECT COUNT(*) AS count FROM verse_footnotes").get().count, 3006);
@@ -261,6 +262,19 @@ try {
   assert.equal(bibiliyaYeraSearch.semanticState, "unavailable", "Bibiliya Yera has no hybrid index");
   assert.equal(bibiliyaYeraSearch.results[0]?.verse.reference, "Genesis 1:1");
   assert.equal(bibiliyaYeraSearch.results[0]?.verse.translation, "Bibiliya Yera");
+
+  const louisSegondGenesis = bibleChapter("Genesis", 1, "louis-segond");
+  assert.equal(louisSegondGenesis.verses[0].text, "Au commencement, Dieu créa les cieux et la terre.");
+  assert.equal(bibleVersionFor("louis-segond").label, "Louis Segond");
+  assert.equal(bibleVersionFor("louis-segond").databaseId, 6);
+  assert.equal(displayBibleBookName("Genesis", "en", "louis-segond"), "Genèse");
+  assert.equal(displayBibleReference("Genesis 1:1", "en", "louis-segond"), "Genèse 1:1");
+  assert.equal(displayBibleBookName("Matthew", "sv", "louis-segond"), "Matthieu");
+  assert.equal(resolveBibleReference("Jean 3:16", "en", "louis-segond")?.book, "John");
+  assert.equal(resolveBibleReference("Genèse 1:1", "en", "louis-segond")?.book, "Genesis");
+  const louisSegondSearch = await runScriptureSearch({ language: "fr", query: "Au commencement, Dieu créa les cieux", versionId: "louis-segond" });
+  assert.equal(louisSegondSearch.results[0]?.verse.reference, "Genesis 1:1");
+  assert.equal(louisSegondSearch.results[0]?.verse.translation, "Louis Segond");
 
   console.log("Bible search validation passed.");
 } finally {

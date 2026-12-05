@@ -34,7 +34,7 @@ const { buildVerseSegment, findVerseForText } = await import(`${pathToFileURL(li
 
 const databasePath = path.join(root, "assets", "bible", "koino-bible-v6.db");
 const db = new DatabaseSync(databasePath, { readOnly: true });
-const translations = ["kjv", "reformationsbibeln2026", "sfb15", "nkjv", "bibiliyayera"];
+const translations = ["kjv", "reformationsbibeln2026", "sfb15", "nkjv", "bibiliyayera", "louis-segond"];
 
 const searchStatement = db.prepare(`
   SELECT books.name AS book, verses.chapter, verses.verse, verses.text,
@@ -255,6 +255,8 @@ const cases = [
   { translation: "kjv", book: "Proverbs", chapter: 3, header: "PROVERBS 3", seed: 18 },
   { translation: "nkjv", book: "Revelation", chapter: 21, header: "REVELATION 21", seed: 19 },
   { translation: "bibiliyayera", book: "1 Corinthians", chapter: 13, header: "1 Abakorinto 13", seed: 20 },
+  { translation: "louis-segond", book: "John", chapter: 3, header: "JEAN 3", seed: 24 },
+  { translation: "louis-segond", book: "Psalms", chapter: 23, header: "Psaume 23", seed: 25 },
 ];
 
 const results = [];

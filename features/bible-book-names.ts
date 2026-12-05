@@ -140,15 +140,86 @@ export const kinyarwandaBibleBookNames: Readonly<Record<string, string>> = {
 
 export type BibleBookLanguage = AppLanguage | "rw";
 
+export const frenchBibleBookNames: Readonly<Record<string, string>> = {
+  Genesis: "Genèse",
+  Exodus: "Exode",
+  Leviticus: "Lévitique",
+  Numbers: "Nombres",
+  Deuteronomy: "Deutéronome",
+  Joshua: "Josué",
+  Judges: "Juges",
+  Ruth: "Ruth",
+  "1 Samuel": "1 Samuel",
+  "2 Samuel": "2 Samuel",
+  "1 Kings": "1 Rois",
+  "2 Kings": "2 Rois",
+  "1 Chronicles": "1 Chroniques",
+  "2 Chronicles": "2 Chroniques",
+  Ezra: "Esdras",
+  Nehemiah: "Néhémie",
+  Esther: "Esther",
+  Job: "Job",
+  Psalms: "Psaumes",
+  Proverbs: "Proverbes",
+  Ecclesiastes: "Ecclésiaste",
+  "Solomon's Song": "Cantique des Cantiques",
+  Isaiah: "Ésaïe",
+  Jeremiah: "Jérémie",
+  Lamentations: "Lamentations",
+  Ezekiel: "Ézéchiel",
+  Daniel: "Daniel",
+  Hosea: "Osée",
+  Joel: "Joël",
+  Amos: "Amos",
+  Obadiah: "Abdias",
+  Jonah: "Jonas",
+  Micah: "Michée",
+  Nahum: "Nahum",
+  Habakkuk: "Habacuc",
+  Zephaniah: "Sophonie",
+  Haggai: "Aggée",
+  Zechariah: "Zacharie",
+  Malachi: "Malachie",
+  Matthew: "Matthieu",
+  Mark: "Marc",
+  Luke: "Luc",
+  John: "Jean",
+  Acts: "Actes",
+  Romans: "Romains",
+  "1 Corinthians": "1 Corinthiens",
+  "2 Corinthians": "2 Corinthiens",
+  Galatians: "Galates",
+  Ephesians: "Éphésiens",
+  Philippians: "Philippiens",
+  Colossians: "Colossiens",
+  "1 Thessalonians": "1 Thessaloniciens",
+  "2 Thessalonians": "2 Thessaloniciens",
+  "1 Timothy": "1 Timothée",
+  "2 Timothy": "2 Timothée",
+  Titus: "Tite",
+  Philemon: "Philémon",
+  Hebrews: "Hébreux",
+  James: "Jacques",
+  "1 Peter": "1 Pierre",
+  "2 Peter": "2 Pierre",
+  "1 John": "1 Jean",
+  "2 John": "2 Jean",
+  "3 John": "3 Jean",
+  Jude: "Jude",
+  Revelation: "Apocalypse",
+};
+
 export function bibleBookLanguage(language: AppLanguage, version?: string): BibleBookLanguage {
   const normalized = version?.toLowerCase();
   if (normalized === "bibiliyayera" || normalized?.startsWith("bibiliya")) return "rw";
+  if (normalized === "louis-segond" || normalized?.startsWith("louis")) return "fr";
   return normalized === "sfb15" || normalized?.startsWith("reformationsbibeln") ? "sv" : language;
 }
 
 export function displayBibleBookName(bookName: string, language: BibleBookLanguage, version?: string) {
   const bookLanguage = bibleBookLanguage(language as AppLanguage, version);
   if (bookLanguage === "rw") return kinyarwandaBibleBookNames[bookName] ?? bookName;
+  if (bookLanguage === "fr") return frenchBibleBookNames[bookName] ?? bookName;
   return bookLanguage === "sv" ? swedishBibleBookNames[bookName] ?? bookName : bookName;
 }
 
@@ -157,6 +228,9 @@ export function displayBibleReference(reference: string, language: BibleBookLang
   const bookLanguage = bibleBookLanguage(language as AppLanguage, version);
   if (bookLanguage === "rw") {
     return reference.replace(kinyarwandaBibleReferenceBookPattern, (_, prefix: string, book: string) => prefix + kinyarwandaBibleBookNames[book]);
+  }
+  if (bookLanguage === "fr") {
+    return reference.replace(frenchBibleReferenceBookPattern, (_, prefix: string, book: string) => prefix + frenchBibleBookNames[book]);
   }
   if (bookLanguage !== "sv") return reference;
   return reference.replace(bibleReferenceBookPattern, (_, prefix: string, book: string) => prefix + swedishBibleBookNames[book]);
@@ -169,5 +243,10 @@ const bibleReferenceBookPattern = new RegExp(
 
 const kinyarwandaBibleReferenceBookPattern = new RegExp(
   `(^|[^\\p{L}\\p{N}])(${Object.keys(kinyarwandaBibleBookNames).sort((a, b) => b.length - a.length).join("|")})(?=\\s+\\d|$)`,
+  "gu",
+);
+
+const frenchBibleReferenceBookPattern = new RegExp(
+  `(^|[^\\p{L}\\p{N}])(${Object.keys(frenchBibleBookNames).sort((a, b) => b.length - a.length).join("|")})(?=\\s+\\d|$)`,
   "gu",
 );

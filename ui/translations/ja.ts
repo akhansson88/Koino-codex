@@ -201,6 +201,7 @@ export const japaneseTranslations: TranslationDictionary = {
   "bible.version.description.sfb15": "2015 年からのスウェーデン語翻訳",
   "bible.version.description.nkjv": "英語",
   "bible.version.description.bibiliyayera": "ルワンダ",
+  "bible.version.description.louis-segond": "フランス語",
   "bible.navigator.close": "聖書ナビゲーターを閉じる",
   "bible.navigator.back": "戻る",
   "bible.navigator.title": "聖書",

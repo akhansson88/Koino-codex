@@ -1,5 +1,5 @@
 import { kjvBooks, verseCountForChapter } from "@/features/bible-canon";
-import { kinyarwandaBibleBookNames, swedishBibleBookNames } from "@/features/bible-book-names";
+import { frenchBibleBookNames, kinyarwandaBibleBookNames, swedishBibleBookNames } from "@/features/bible-book-names";
 import { rawTokens, tokenKey } from "./text";
 import type { ScanHeader, ScanLine } from "./types";
 
@@ -127,6 +127,65 @@ const SWEDISH_BASE_ABBREVIATIONS: Readonly<Record<string, string[]>> = {
   Revelation: ["Upp"],
 };
 
+const FRENCH_BASE_ABBREVIATIONS: Readonly<Record<string, string[]>> = {
+  Genesis: ["Gen", "Gn"],
+  Exodus: ["Ex", "Exo"],
+  Leviticus: ["Lév", "Lev"],
+  Numbers: ["Nb", "Nom"],
+  Deuteronomy: ["Dt", "Deut"],
+  Joshua: ["Jos"],
+  Judges: ["Jug"],
+  Ruth: ["Ruth", "Rt"],
+  Samuel: ["Sam"],
+  Kings: ["Rois", "Roi"],
+  Chronicles: ["Chr"],
+  Ezra: ["Esd"],
+  Nehemiah: ["Né", "Neh"],
+  Esther: ["Est"],
+  Job: ["Job"],
+  Psalms: ["Ps", "Psaume", "Psaumes"],
+  Proverbs: ["Pr", "Prov"],
+  Ecclesiastes: ["Eccl", "Qo"],
+  "Solomon's Song": ["Cant", "Ct"],
+  Isaiah: ["És", "Isa"],
+  Jeremiah: ["Jér", "Jer"],
+  Lamentations: ["Lam"],
+  Ezekiel: ["Éz", "Ezek"],
+  Daniel: ["Dan"],
+  Hosea: ["Os"],
+  Joel: ["Joël"],
+  Amos: ["Am"],
+  Obadiah: ["Abd"],
+  Jonah: ["Jon"],
+  Micah: ["Mi"],
+  Nahum: ["Nah"],
+  Habakkuk: ["Hab"],
+  Zephaniah: ["Sop"],
+  Haggai: ["Agg"],
+  Zechariah: ["Zach"],
+  Malachi: ["Mal"],
+  Matthew: ["Matt", "Mt"],
+  Mark: ["Marc", "Mc"],
+  Luke: ["Luc", "Lc"],
+  John: ["Jean", "Jn"],
+  Acts: ["Actes", "Ac"],
+  Romans: ["Rom", "Rm"],
+  Corinthians: ["Cor"],
+  Galatians: ["Gal"],
+  Ephesians: ["Éph", "Eph"],
+  Philippians: ["Phil"],
+  Colossians: ["Col"],
+  Thessalonians: ["Thess"],
+  Timothy: ["Tim"],
+  Titus: ["Tite", "Tit"],
+  Philemon: ["Phm"],
+  Hebrews: ["Héb", "Heb"],
+  James: ["Jac", "Jc"],
+  Peter: ["Pierre", "Pi"],
+  Jude: ["Jude"],
+  Revelation: ["Ap", "Apoc"],
+};
+
 const SWEDISH_ORDINALS = ["", "Första", "Andra", "Tredje"];
 const ROMAN = ["", "I", "II", "III"];
 
@@ -153,6 +212,7 @@ function withoutOrdinal(name: string) {
 for (const book of kjvBooks) {
   const swedish = swedishBibleBookNames[book.name];
   const kinyarwanda = kinyarwandaBibleBookNames[book.name];
+  const french = frenchBibleBookNames[book.name];
   addAlias(book.name, book.name, 1);
   addAlias(book.name, book.name.replace(/\s+/g, ""), 0.9);
   if (swedish) {
@@ -163,12 +223,17 @@ for (const book of kjvBooks) {
     addAlias(book.name, kinyarwanda, 0.95);
     addAlias(book.name, kinyarwanda.replace(/\s+/g, ""), 0.85);
   }
+  if (french) {
+    addAlias(book.name, french, 0.95);
+    addAlias(book.name, french.replace(/\s+/g, ""), 0.85);
+  }
 
   const numbered = /^([123])\s+(.+)$/.exec(book.name);
   const base = numbered?.[2] ?? book.name;
   const number = numbered ? Number(numbered[1]) : undefined;
   const englishAbbreviations = ENGLISH_BASE_ABBREVIATIONS[base] ?? [];
   const swedishAbbreviations = SWEDISH_BASE_ABBREVIATIONS[base] ?? [];
+  const frenchAbbreviations = FRENCH_BASE_ABBREVIATIONS[base] ?? [];
 
   for (const abbreviation of englishAbbreviations) {
     addAlias(book.name, abbreviation, 0.8);
@@ -186,6 +251,13 @@ for (const book of kjvBooks) {
       addAlias(book.name, `${number}:a ${abbreviation}`, 0.85);
       addAlias(book.name, `${ROMAN[number]} ${abbreviation}`, 0.86);
       addAlias(book.name, `${SWEDISH_ORDINALS[number] ?? ""} ${abbreviation}`, 0.88);
+    }
+  }
+  for (const abbreviation of frenchAbbreviations) {
+    addAlias(book.name, abbreviation, 0.8);
+    if (number !== undefined) {
+      addAlias(book.name, `${number} ${abbreviation}`, 0.9);
+      addAlias(book.name, `${number}${abbreviation}`, 0.82);
     }
   }
   if (number !== undefined && swedish) {

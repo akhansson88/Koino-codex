@@ -1,0 +1,18 @@
+Louis Segond 1910 (French)
+==========================
+
+Source: https://github.com/Beblia/Holy-Bible-XML-Format
+File:   FrenchBible.xml
+
+The XML header identifies the text as
+"French (La Sainte Bible par Louis Segond 1910)" with status "Public Domain".
+
+La Sainte Bible, translated by Louis Segond and published in 1910, is in the
+public domain: the translator died in 1885 and the 1910 edition's copyright has
+expired.
+
+KOINO converts the XML to assets/bible/louis-segond.json with
+scripts/convert-louis-segond.py. The converter only normalises whitespace
+(newlines, tabs and repeated spaces) and never changes words, punctuation or
+letters. The result contains the complete 66-book canon: 31,102 verses in
+1,189 chapters, the same chapter and verse structure as the KJV.

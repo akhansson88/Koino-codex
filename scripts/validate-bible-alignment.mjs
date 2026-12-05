@@ -73,6 +73,10 @@ expect("reformationsbibeln2026", "kjv", "Psalms", 51, 2, 51, 1, { approximate: t
 expect("sfb15", "kjv", "Psalms", 23, 1, 23, 1, { approximate: false });
 expect("sfb15", "kjv", "Psalms", 73, 4, 73, 4, { approximate: false });
 expect("nkjv", "kjv", "Psalms", 3, 1, 3, 1, { approximate: false });
+// Louis Segond uses KJV's exact verse numbering, so it stays 1:1 everywhere.
+expect("louis-segond", "kjv", "Psalms", 3, 1, 3, 1, { approximate: false });
+expect("louis-segond", "kjv", "John", 3, 16, 3, 16, { approximate: false });
+expect("kjv", "louis-segond", "2 Corinthians", 13, 14, 13, 14, { approximate: false });
 expect("sfb15", "kjv", "Psalms", 119, 1, 119, 1, { approximate: false });
 
 // 2 Cor 13: the Swedish v12 merges KJV 12+13; the Swedish grace verse is KJV 14.
@@ -117,7 +121,7 @@ for (const code of ["sfb15", "reformationsbibeln2026", "bibiliyayera"]) {
 }
 
 // Every verse resolves, in both directions.
-for (const code of ["reformationsbibeln2026", "sfb15", "nkjv", "bibiliyayera"]) {
+for (const code of ["reformationsbibeln2026", "sfb15", "nkjv", "bibiliyayera", "louis-segond"]) {
   const missing = database.prepare(
     `SELECT COUNT(*) AS count
        FROM verses v JOIN books b ON b.id = v.book_id
@@ -132,7 +136,7 @@ for (const code of ["reformationsbibeln2026", "sfb15", "nkjv", "bibiliyayera"]) 
   ).get(translationIds.get(code)).count;
   assert.equal(missing, 0, `${code} has ${missing} verses without a link to KJV`);
 }
-for (const code of ["reformationsbibeln2026", "sfb15", "nkjv", "bibiliyayera"]) {
+for (const code of ["reformationsbibeln2026", "sfb15", "nkjv", "bibiliyayera", "louis-segond"]) {
   const missing = database.prepare(
     `SELECT COUNT(*) AS count
        FROM verses v JOIN books b ON b.id = v.book_id
@@ -149,7 +153,7 @@ for (const code of ["reformationsbibeln2026", "sfb15", "nkjv", "bibiliyayera"]) 
 }
 
 // Monotonicity: a later source verse never lands before an earlier one.
-for (const code of ["reformationsbibeln2026", "sfb15", "nkjv"]) {
+for (const code of ["reformationsbibeln2026", "sfb15", "nkjv", "louis-segond"]) {
   for (const direction of [[translationIds.get(code), 1], [1, translationIds.get(code)]]) {
     const rows = database.prepare(
       `SELECT book_id, source_chapter, source_verse, MIN(target_chapter * 1000000 + target_verse) AS target_min,

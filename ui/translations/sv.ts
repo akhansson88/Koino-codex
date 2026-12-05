@@ -201,6 +201,7 @@ export const swedishTranslations: TranslationDictionary = {
   "bible.version.description.sfb15": "Svensk översättning från 2015",
   "bible.version.description.nkjv": "Engelska",
   "bible.version.description.bibiliyayera": "Kinyarwanda",
+  "bible.version.description.louis-segond": "Franska",
   "bible.navigator.close": "Stäng bibelnavigatorn",
   "bible.navigator.back": "Tillbaka",
   "bible.navigator.title": "Bibeln",

@@ -33,7 +33,7 @@ type ChapterGroup = {
   translations: Map<string, number>;
 };
 
-const TRANSLATION_FALLBACK = ["reformationsbibeln2026", "sfb15", "kjv", "nkjv", "bibiliyayera"] as const;
+const TRANSLATION_FALLBACK = ["reformationsbibeln2026", "sfb15", "kjv", "nkjv", "bibiliyayera", "louis-segond"] as const;
 const READY_SCORE = 0.38;
 const LOW_SCORE = 0.22;
 

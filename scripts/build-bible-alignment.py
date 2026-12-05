@@ -27,7 +27,7 @@ from pathlib import Path
 PIVOT = 1  # KJV
 
 # Translations that get their own direct links to and from the pivot.
-TARGETS = (2, 3, 4, 5)  # Reformationsbibeln 2026, SFB15, NKJV, Bibiliya Yera
+TARGETS = (2, 3, 4, 5, 6)  # Reformationsbibeln 2026, SFB15, NKJV, Bibiliya Yera, Louis Segond
 
 # A psalm superscription is a separate verse in the Swedish translations, in
 # Kinyarwanda and not a verse in KJV. It is always at the start and can be one
