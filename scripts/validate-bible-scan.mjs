@@ -497,6 +497,11 @@ const quoteChecks = [
     expected: "1 Corinthians 2:9",
   },
   {
+    text: "Jesus wept.",
+    reference: "John 11:35",
+    expected: "John 11:35",
+  },
+  {
     text: "The quick brown fox jumps over the lazy dog and then goes home to sleep.",
     reference: undefined,
     expected: "not-in-bible",

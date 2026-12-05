@@ -185,7 +185,7 @@ export async function locatePage(
   const bodyBottom = bodyLines.reduce((bottom, line) => Math.max(bottom, line.box.y + line.box.height), 0);
   const referenceBelowBody = Boolean(referenceLine && referenceLine.box.y >= bodyBottom - 0.01);
   const printedVerseAnchors = bodyLines.reduce((total, line) => total + findVerseAnchors(line, 150).length, 0);
-  const quoteLike = bodyLines.length > 0 && bodyLines.length <= 10 && bodyWords >= 4;
+  const quoteLike = bodyLines.length > 0 && bodyLines.length <= 10 && bodyWords >= 2;
   const quoteMatch = quoteLike
     ? await findVerseForText(bodyText, source, { book: headerReference?.book ?? bookHint })
     : undefined;
