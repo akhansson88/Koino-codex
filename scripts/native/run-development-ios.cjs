@@ -135,7 +135,7 @@ function ownsMetroPort(child, port) {
   return true;
 }
 
-async function verifyMetro(child, port, lanHost, root, hasStopped) {
+async function verifyMetro(child, port, expectedOrigin, root, hasStopped) {
   for (let attempt = 0; attempt < 60; attempt++) {
     if (hasStopped()) throw new Error('Dev Metro stopped before verification.');
     if (ownsMetroPort(child, port)) {
@@ -151,7 +151,7 @@ async function verifyMetro(child, port, lanHost, root, hasStopped) {
           manifest.runtimeVersion !== developmentRuntimeVersion ||
           manifest.extra?.expoGo?.developer?.projectRoot !== root ||
           manifest.extra?.expoGo?.packagerOpts?.dev !== true ||
-          launchAsset.origin !== 'http://' + lanHost + ':' + port || launchAsset.username || launchAsset.password ||
+          launchAsset.origin !== expectedOrigin || launchAsset.username || launchAsset.password ||
           launchAsset.searchParams.get('platform') !== 'ios' || launchAsset.searchParams.get('dev') !== 'true' ||
           hasStopped() || !ownsMetroPort(child, port)) {
         throw new Error('Metro did not serve the expected KOINO Dev iOS manifest.');
@@ -167,10 +167,25 @@ async function startMetro(root, options, port, install) {
   const interfaces = os.networkInterfaces();
   const lan = [interfaces.en0 ?? [], ...Object.values(interfaces)].flat()
     .find(address => address.family === 'IPv4' && !address.internal && !address.address.startsWith('169.254.'));
+  if (lan && process.env.KOINO_METRO_HOST) lan.address = process.env.KOINO_METRO_HOST;
   if (!lan) throw new Error('Connect the Mac and iPhone to a reachable local IPv4 network.');
+  const proxyUrl = process.env.KOINO_METRO_PROXY_URL || '';
+  if (proxyUrl) {
+    const url = new URL(proxyUrl);
+    if (url.protocol !== 'https:' ||
+        !url.hostname.endsWith('.ts.net') ||
+        url.username || url.password ||
+        url.pathname !== '/' || url.search || url.hash ||
+        url.port) {
+      throw new Error('Invalid Tailscale HTTPS proxy URL.');
+    }
+  }
+  const expectedOrigin = proxyUrl
+    ? new URL(proxyUrl).origin
+    : 'http://' + lan.address + ':' + port;
   const env = {
     ...options.env, EXPO_OFFLINE: '1', EXPO_NO_DOTENV: '1',
-    EXPO_PACKAGER_PROXY_URL: '', REACT_NATIVE_PACKAGER_HOSTNAME: lan.address,
+    EXPO_PACKAGER_PROXY_URL: proxyUrl, REACT_NATIVE_PACKAGER_HOSTNAME: lan.address,
   };
   // Expo disables Metro watching and Fast Refresh when CI is set.
   delete env.CI;
@@ -191,10 +206,10 @@ async function startMetro(root, options, port, install) {
   process.on('SIGTERM', stop);
   try {
     const hasStopped = () => stopping || result !== undefined || child.exitCode !== null || child.signalCode !== null;
-    await verifyMetro(child, port, lan.address, root, hasStopped);
+    await verifyMetro(child, port, expectedOrigin, root, hasStopped);
     if (hasStopped()) throw new Error('Dev Metro stopped after verification.');
     install?.();
-    console.log('Open your verified KOINO Dev install and enter http://' + lan.address + ':' + port + ' in the Dev Client.');
+    console.log('Open your verified KOINO Dev install and enter ' + expectedOrigin + ' in the Dev Client.');
     await completed;
     if (result.error) throw result.error;
     if (!stopping && result.code !== 0) throw new Error('Dev Metro exited (' + (result.code ?? result.signal) + ').');
