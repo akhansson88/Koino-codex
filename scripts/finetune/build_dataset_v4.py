@@ -119,8 +119,9 @@ def main():
 
     search = sqlite3.connect(SEARCH_DB)
     search.row_factory = sqlite3.Row
-    study = sqlite3.connect(STUDY_DB)
-    study.row_factory = sqlite3.Row
+    study = sqlite3.connect(STUDY_DB) if STUDY_DB.exists() else None
+    if study is not None:
+        study.row_factory = sqlite3.Row
 
     def negative_rows(query, language, positive, count):
         expression = fts_expression(query)
@@ -238,7 +239,9 @@ def main():
     print(json.dumps({"narrative_train": len(training)}), flush=True)
 
     # Entity: referenced verse itself, not the surrounding passage.
-    entities = study.execute("SELECT title,refs FROM entries WHERE kind='dictionary' AND length(title) BETWEEN 3 AND 48 ORDER BY title").fetchall()
+    entities = []
+    if study is not None:
+        entities = study.execute("SELECT title,refs FROM entries WHERE kind='dictionary' AND length(title) BETWEEN 3 AND 48 ORDER BY title").fetchall()
     rng.shuffle(entities)
     used = 0
     for row in entities:
@@ -273,7 +276,8 @@ def main():
         "used_entities": used,
         "out": str(args.output),
     }, indent=2), flush=True)
-    study.close()
+    if study is not None:
+        study.close()
     search.close()
 
 

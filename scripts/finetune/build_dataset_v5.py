@@ -156,8 +156,9 @@ def main():
 
     search = sqlite3.connect(SEARCH_DB)
     search.row_factory = sqlite3.Row
-    study = sqlite3.connect(STUDY_DB)
-    study.row_factory = sqlite3.Row
+    study = sqlite3.connect(STUDY_DB) if STUDY_DB.exists() else None
+    if study is not None:
+        study.row_factory = sqlite3.Row
 
     def negative_rows(query, language, ranges, positive, count):
         expression = fts_expression(query)
@@ -265,7 +266,9 @@ def main():
             add_row(training, [story["sv"]], positive, "sv", "narrative_paraphrase", story["id"], ranges)
     print(json.dumps({"after_narrative": len(training)}), flush=True)
 
-    entities = study.execute("SELECT title,refs FROM entries WHERE kind='dictionary' AND length(title) BETWEEN 3 AND 48 ORDER BY title").fetchall()
+    entities = []
+    if study is not None:
+        entities = study.execute("SELECT title,refs FROM entries WHERE kind='dictionary' AND length(title) BETWEEN 3 AND 48 ORDER BY title").fetchall()
     rng.shuffle(entities)
     used = 0
     for row in entities:
@@ -298,7 +301,8 @@ def main():
     with (args.output / "eval.json").open("w", encoding="utf-8") as handle:
         json.dump({"topics": len(eval_topics), "rows": evaluation}, handle, ensure_ascii=False)
     print(json.dumps({"train_pairs": len(training), "eval_pairs": len(evaluation), "used_entities": used, "out": str(args.output)}, indent=2), flush=True)
-    study.close()
+    if study is not None:
+        study.close()
     search.close()
 
 

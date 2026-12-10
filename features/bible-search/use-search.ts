@@ -4,7 +4,6 @@ import type { BibleVersionId } from "@/features/bible-versions";
 import { biblePassagesFromRanges } from "@/features/bible-kjv";
 import type { AppLanguage } from "@/ui/localization";
 import { prepareSemanticRuntime } from "./semantic-runtime";
-import { searchStudy, type StudyEntry } from "./study";
 
 const emptyResponse: ScriptureSearchResponse = { results: [], mode: "lexical", semanticState: "loading" };
 let searchSessionCounter = 0;
@@ -38,7 +37,6 @@ export function useScriptureSearch({ language, limit, query, versionId, visible,
   const setEngine = useCallback((value: SearchEngine) => { rememberedScope.engine = value; setEngineState(value); }, []);
   const setTestament = useCallback((value: TestamentFilter) => { rememberedScope.testament = value; setTestamentState(value); }, []);
   const [bookOnly, setBookOnly] = useState(false);
-  const [studyResults, setStudyResults] = useState<StudyEntry[]>([]);
   const [state, setState] = useState<SearchState>();
   const request = useRef(0);
   const retainedKey = useRef<string | undefined>(undefined);
@@ -128,20 +126,6 @@ export function useScriptureSearch({ language, limit, query, versionId, visible,
       if (cancelRequest.current === cancel) cancelRequest.current = undefined;
     };
   }, [bookScope, currentBook, eligible, engine, key, language, limit, normalizedQuery, testament, versionId, visible, retainOnHide, suspend]);
-
-  useEffect(() => {
-    if (!eligible || !visible || engine !== "smart") {
-      setStudyResults([]);
-      return;
-    }
-    let active = true;
-    void searchStudy(normalizedQuery, 3).then((rows) => {
-      if (active) setStudyResults(rows);
-    }).catch(() => {
-      if (active) setStudyResults([]);
-    });
-    return () => { active = false; };
-  }, [eligible, engine, key, normalizedQuery, visible]);
 
   const current = state?.key === key ? state : undefined;
   const currentRef = useRef(current);
@@ -251,7 +235,6 @@ export function useScriptureSearch({ language, limit, query, versionId, visible,
 
   return {
     response: current?.response ?? emptyResponse,
-    studyResults,
     loading: eligible && visible && (current?.loading ?? true),
     error: current?.error ?? false,
     interrupted: current?.interrupted ?? false,

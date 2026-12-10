@@ -242,9 +242,7 @@ function ScriptureSearchView({
     if (!normalized) return [];
     return sortBookmarks(savedVerses.filter((verse) => bookmarkMatchesQuery(verse, normalized)), "recent").slice(0, 3);
   }, [query, savedVerses]);
-  const studyResults = !search.loading && !search.error && results.length > 0 ? (search.studyResults ?? []) : [];
   const [inputFocused, setInputFocused] = useState(false);
-  const [expandedStudy, setExpandedStudy] = useState<number | undefined>(undefined);
   const [filtersVisible, setFiltersVisible] = useState(false);
   const synopsis = useMemo(() => buildSearchSynopsis(results, query), [query, results]);
   const uncertain = search.response.queryState === "uncertain";
@@ -516,25 +514,8 @@ function ScriptureSearchView({
             <Text style={{ color: palette.accent, fontSize: 12, fontWeight: "700" }}>{t("bible.search.bookmarks.viewAll")}</Text>
           </Pressable>
         </View> : null}
-        {studyResults.length && !search.error ? <View style={{ backgroundColor: palette.surface, borderColor: palette.line, borderWidth: 1, borderRadius: radius.lg, padding: 16, gap: 12 }}>
-          <Text style={{ color: palette.text, fontSize: 17, fontWeight: "800" }}>{t("bible.search.study.title")}</Text>
-          {studyResults.map((entry) => <View key={entry.id} style={{ gap: 6 }}>
-            <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
-              <View style={{ backgroundColor: palette.peach, borderRadius: 10, paddingHorizontal: 8, paddingVertical: 3 }}>
-                <Text style={{ color: palette.accent, fontSize: 10, fontWeight: "800", textTransform: "uppercase" }}>{t(entry.kind === "dictionary" ? "bible.search.study.dictionary" : "bible.search.study.commentary")}</Text>
-              </View>
-              <Text style={{ flex: 1, color: palette.text, fontSize: 16, fontWeight: "800" }}>{entry.title}</Text>
-            </View>
-            <Text selectable style={{ color: palette.text, fontSize: 14, lineHeight: 21 }}>{expandedStudy === entry.id ? entry.text : entry.snippet}</Text>
-            {entry.refs.length && !(entry.kind === "commentary" && entry.refs.length === 1 && entry.refs[0] === entry.title) ? <Text style={{ color: palette.muted, fontSize: 11, lineHeight: 16 }}>{entry.refs.slice(0, 5).join(" · ")}{entry.refs.length > 5 ? "…" : ""}</Text> : null}
-            <Pressable accessibilityRole="button" accessibilityState={{ expanded: expandedStudy === entry.id }}
-              onPress={() => setExpandedStudy((value) => value === entry.id ? undefined : entry.id)} style={{ minHeight: 36, justifyContent: "center" }}>
-              <Text style={{ color: palette.accent, fontSize: 12, fontWeight: "700" }}>{t(expandedStudy === entry.id ? "bible.search.study.less" : "bible.search.study.read")}</Text>
-            </Pressable>
-          </View>)}
-        </View> : null}
         {!search.eligible ? <Text style={{ color: palette.muted }}>{t("bible.search.minimum")}</Text> : null}
-        {!search.loading && !search.interrupted && search.eligible && !search.error && results.length === 0 && studyResults.length === 0 ? <View accessibilityLiveRegion="polite" style={{ paddingVertical: 24, gap: 10 }}>
+        {!search.loading && !search.interrupted && search.eligible && !search.error && results.length === 0 ? <View accessibilityLiveRegion="polite" style={{ paddingVertical: 24, gap: 10 }}>
           <Text style={{ color: palette.text, fontSize: 17, fontWeight: "800" }}>{t("bible.search.emptyTitle")}</Text>
           <Text style={{ color: palette.muted, fontSize: 14, lineHeight: 22 }}>{t("bible.search.emptyBody")}</Text>
           <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, paddingTop: 4 }}>

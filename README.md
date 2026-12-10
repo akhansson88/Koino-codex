@@ -283,29 +283,6 @@ npm run bible:search:prototypes
 npm run bible:search:suggestions
 ```
 
-## Offline study pack
-
-Search also ships a separate offline study index built from Easton's Bible
-Dictionary (1897) and Matthew Henry's Bible Commentary (1662-1714). Both
-underlying texts are public domain. The dictionary's structured dataset is by
-NEUU under CC BY 4.0; the commentary JSON is from the Free Use Bible API at
-bible.helloao.org under the Creative Commons Public Domain Mark 1.0. Koino
-normalizes the entries and compiles them into
-`assets/bible/study/koino-study-v1.db` with SQLite FTS5: 3,962 dictionary
-entries and 5,280 commentary/chapter comments. Exact title matches are ranked
-first, then BM25 matches across text and scripture references. Results keep at
-least one dictionary and one commentary card when both exist, and cards can be
-expanded in place. Source commits, snapshot date, checksums and entry counts are
-recorded in `assets/bible/study/study-manifest.json`.
-
-Rebuild the study pack when the pinned sources change:
-
-```sh
-npm run bible:study:fetch
-npm run bible:study:build
-node --test scripts/study-search.test.mjs
-```
-
 ## Fine-tuned Bible embeddings (development)
 
 The offline embedding model can be fine-tuned on synthetic topic questions with

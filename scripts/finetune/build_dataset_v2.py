@@ -147,8 +147,9 @@ def main() -> None:
 
     search = sqlite3.connect(SEARCH_DB)
     search.row_factory = sqlite3.Row
-    study = sqlite3.connect(STUDY_DB)
-    study.row_factory = sqlite3.Row
+    study = sqlite3.connect(STUDY_DB) if STUDY_DB.exists() else None
+    if study is not None:
+        study.row_factory = sqlite3.Row
 
     def negative_rows(query: str, language: str, positive_ids: set[int], count: int) -> list[sqlite3.Row]:
         expression = fts_expression(query)
@@ -296,9 +297,11 @@ def main() -> None:
     print(json.dumps({"narrative_train": len(training)}), flush=True)
 
     # Entity pairs from the bundled dictionary. Use the first resolvable refs.
-    entity_rows = study.execute(
-        "SELECT title,refs FROM entries WHERE kind='dictionary' AND length(title) BETWEEN 3 AND 48 ORDER BY title"
-    ).fetchall()
+    entity_rows = []
+    if study is not None:
+        entity_rows = study.execute(
+            "SELECT title,refs FROM entries WHERE kind='dictionary' AND length(title) BETWEEN 3 AND 48 ORDER BY title"
+        ).fetchall()
     rng.shuffle(entity_rows)
     used_entities = 0
     for row in entity_rows:
@@ -365,7 +368,8 @@ def main() -> None:
         "entity_rows": used_entities,
         "out": str(args.output),
     }, indent=2), flush=True)
-    study.close()
+    if study is not None:
+        study.close()
     search.close()
 
 
